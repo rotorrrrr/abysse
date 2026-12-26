@@ -32,7 +32,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <style>
 #home{inset:0;padding:calc(8px + var(--haut)) var(--bord) 18px}#home .barre{color:var(--on);margin-right:-12px}#tag,#bFree,#themes,#menu,#stats,#tour,#duel p,#end p,#end summary,#air,#res h2,#gain,#mot,#claim{text-shadow:2px 0 var(--fond),-2px 0 var(--fond),0 2px var(--fond),0 -2px var(--fond)}#tag{position:absolute;font-size:22px;line-height:1.3;max-width:22em;text-wrap:balance}
 #dock{position:absolute;left:var(--bord);right:var(--bord);bottom:calc(16px + var(--bas));max-width:540px}#dock .go{width:calc(100% - 4px)}#bFree{display:flex;justify-content:space-between;width:100%;padding:12px 18px;font-size:22px;line-height:1.2}#bFree::after{content:"+"}#bFree[aria-expanded=true]::after{content:"−"}
-#themes,#menu{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:0 18px}#themes{padding-bottom:6px}#themes button,#menu button{text-align:left;min-height:44px;padding:4px 0}#menu button{font-size:22px;min-height:48px}#stats{padding:4px 18px 0;opacity:.85}
+#themes,#menu{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:0 18px}#menu{grid-template-columns:minmax(max-content,1fr) 1fr}#themes{padding-bottom:6px}#themes button,#menu button{text-align:left;min-height:44px;padding:4px 0}#menu button{font-size:22px;min-height:48px}#stats{padding:4px 18px 0;opacity:.85}
 </style>
 <section id="home">
 <h1 class="cache">Abysse</h1>
@@ -45,6 +45,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 #hud.ciel{color:var(--on)}#rival{position:absolute;left:var(--bord);top:calc(62px + var(--haut));display:flex;align-items:center;gap:12px}#hud.serre #rival{top:calc(54px + var(--haut))}
 /* En ligne : les deux rangées de points l'une sous l'autre, pour comparer d'un coup d'œil */
 #rival,#hud.course #pts{right:calc(var(--bord) + 90px)}#hud.course #pts{position:absolute}#rival{justify-content:space-between}#rival span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rival b{flex:none}#rival .pts{flex:none;margin-left:auto}.course .pts{gap:4px}.course .pts i{width:6px;height:6px}.course~#ask.loin{animation-delay:.4s}
+/* À trois ou quatre : une colonne par joueur, le nom coupé court, la profondeur, et les points dessous */
+#rival.flotte{right:calc(var(--bord) + 46px);gap:12px;align-items:flex-start}.col{flex:1 1 0}.col p{display:flex;gap:6px;line-height:21px;margin-bottom:3px}#rival .col .pts{margin:0}.col.parti{opacity:.45}
 </style>
 <div id="hud" class="ligne bouts" hidden><b id="prof">0 m</b><div id="pts" class="pts" aria-hidden="true"></div><div class="ligne" style="gap:0"><button class="ic son"></button><button class="ic" id="quit" aria-label="Quitter la plongée"><svg viewBox="0 0 11 11"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H9v1H8v1H7v1h1v1h1v1h1v2H8V9H7V8H6V7H5v1H4v1H3v1H1V8h1V7h1V6h1V5H3V4H2V3H1z"/></svg></button></div><div id="rival" hidden></div></div>
 <style>
@@ -74,10 +76,12 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 #duel .main{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-top:2px dotted rgba(236,232,218,.4);padding:10px 0;margin:0}#duel .main small{display:block;font-size:inherit;opacity:.78}#duel .main b{font-size:22px;line-height:1.25;overflow-wrap:anywhere}#duel .main .p{flex:none;font-size:22px}
 </style>
 <style>
-#salon{inset:0;padding:calc(62px + var(--haut)) var(--bord) calc(18px + var(--bas));display:flex;flex-direction:column;justify-content:space-between}#sHaut{color:var(--on)}#sForm{display:flex;align-items:center;gap:12px}#sHaut label{display:block;flex:1}#sChamp{display:block;width:100%;font:inherit;font-size:22px;height:50px;padding:0;color:inherit;background:none;border:0;border-bottom:2px dotted;border-radius:0;outline:none;caret-color:var(--feu);-webkit-appearance:none}#sChamp:focus{border-bottom-style:solid}#sChamp::placeholder{color:inherit;opacity:.5}#sVa{width:50px;min-height:50px;padding:0;justify-content:center;flex:none;align-self:flex-end}#sDit{font-size:22px;line-height:1.3;max-width:20em}#sForm:not([hidden])+#sDit{font-size:inherit;padding-top:8px}
+#salon{inset:0;padding:calc(62px + var(--haut)) var(--bord) calc(18px + var(--bas));display:flex;flex-direction:column;justify-content:space-between}#sHaut{color:var(--on)}#sForm{display:flex;align-items:center;gap:12px}#sHaut label{display:block;flex:1}#sChamp{display:block;width:100%;font:inherit;font-size:22px;height:50px;padding:0;color:inherit;background:none;border:0;border-bottom:2px dotted;border-radius:0;outline:none;caret-color:var(--feu);-webkit-appearance:none}#sChamp:focus{border-bottom-style:solid}#sChamp::placeholder{color:inherit;opacity:.5}#sVa{width:50px;min-height:50px;padding:0;justify-content:center;flex:none;align-self:flex-end}#sDit{font-size:22px;line-height:1.3;max-width:20em}#sPars{margin-top:12px;min-height:50px}#sForm:not([hidden])+#sDit{font-size:inherit;padding-top:8px}
+/* La nuit, la lune est à cette hauteur : le texte passe dessous */
+:root[data-heure=nuit] #sForm[hidden]+#sDit:not(:empty){padding-top:26px}
 #sBas{text-shadow:2px 0 var(--fond),-2px 0 var(--fond),0 2px var(--fond),0 -2px var(--fond)}#sBas h2{font-size:27.5px;line-height:1.2;margin:2px 0 8px}#sBas p{max-width:32em;margin-bottom:16px;overflow-wrap:anywhere}#sBas .go,#sBas .alt{width:calc(100% - 4px);text-shadow:none}#sBas .alt{margin-top:12px}#sSeul{width:100%;margin-top:6px;padding:0 18px;text-align:left;font-size:22px}
 </style>
-<section id="salon" hidden><div id="sHaut"><div id="sForm"><label><span id="sLabel"></span><input id="sChamp" autocomplete="off" autocorrect="off" spellcheck="false"></label><button class="go" id="sVa" data-f="↓" aria-label="Rejoindre la partie"></button></div><p id="sDit" aria-live="polite"></p></div>
+<section id="salon" hidden><div id="sHaut"><div id="sForm"><label><span id="sLabel"></span><input id="sChamp" autocomplete="off" autocorrect="off" spellcheck="false"></label><button class="go" id="sVa" data-f="↓" aria-label="Rejoindre la partie"></button></div><p id="sDit" aria-live="polite"></p><button class="alt" id="sPars" data-f="↓" hidden>Partir quand même</button></div>
 <div id="sBas"><h2 id="sTitre"></h2><p id="sMot" aria-live="polite"></p><button class="go" id="sOk"></button><button class="alt" id="sAlt" data-f="→"></button><button id="sSeul"></button></div></section>
 <section id="tour" hidden><span id="tourNum"></span><h2 id="tourNom"></h2><p id="tourMot" aria-live="polite"></p><button class="go" id="tourOk" data-f="↓"></button></section>
 <section id="duel" aria-live="polite" hidden><p class="main"><span><small id="nomA"></small><b id="motA"></b></span><span class="p" id="ptA"></span></p><p class="main"><span><small id="nomB"></small><b id="motB"></b></span><span class="p" id="ptB"></span></p><p id="duelMot"></p><button class="go" id="duelOk"></button></section>
@@ -91,7 +95,7 @@ details p{padding-bottom:14px}.perle b{color:#ffd9d0}.tout{opacity:.9}#bas{borde
 #carnet h2{font-size:33px}@media (max-height:700px){#carnet #mois button{min-height:50px}}#carnet h3{font:inherit;font-size:22px;margin:0}#mois{display:grid;grid-template-columns:repeat(7,1fr);max-width:540px;margin:2px 0 14px;text-align:center}#mois span{opacity:.6;padding:4px 0}
 #mois button{min-height:58px;padding:2px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-start}#mois button:disabled{opacity:.28;cursor:default}#mois i{width:8px;height:8px;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}#mois i.fait{box-shadow:none;background:currentColor}#mois button.auj i:not(.fait){box-shadow:none;background:var(--feu)}#mois button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#mois button:active{transform:none}
 #jour{min-height:48px;margin-bottom:10px}#carnet .go{margin-bottom:34px;max-width:540px;width:calc(100% - 4px)}#ecrin{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px;max-width:540px}#ecrin i{width:8px;height:8px;background:rgba(236,232,218,.2)}#ecrin i.vue{background:#ffd9d0}#carnet details p{padding-bottom:12px}
-.deuxprofils{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 4px}.deuxprofils svg{display:block;width:100%;height:150px;overflow:visible;shape-rendering:crispEdges}.deuxprofils g{transition:opacity .12s}.deuxprofils g.non{opacity:0}
+.deuxprofils{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 4px}.deuxprofils svg{display:block;width:100%;height:150px;overflow:visible;shape-rendering:crispEdges}.foule svg{height:110px}.deuxprofils g{transition:opacity .12s}.deuxprofils g.non{opacity:0}summary.foule{display:grid;grid-template-columns:4ch minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.foule small{grid-column:1/-1;margin-bottom:4px}.foule i{font-style:normal;opacity:.78;overflow:hidden;white-space:nowrap}.foule span{overflow-wrap:anywhere}
 </style>
 <section id="end" class="page" hidden></section>
 <section id="help" class="page" hidden></section>
@@ -399,7 +403,7 @@ const TON={jour:{haut:"#d3ddd6",bas:"#f1ecdc",astre:"#f2553a",th:"#07161f",tb:"#
 const VERT="#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}";
 const FRAG=`#version 300 es
 precision highp float;precision highp int;
-uniform vec2 R;uniform float T,C,J,F,NUIT,MI,Q;uniform vec3 S0,S1,SO,TH,TB;uniform vec4 A,B,L[3],E[6];uniform vec3 K[6];uniform sampler2D M;out vec4 o;
+uniform vec2 R;uniform float T,C,J,F,NUIT,MI,Q;uniform vec3 S0,S1,SO,TH,TB;uniform vec4 A,B,L[5],E[6];uniform vec3 K[6];uniform sampler2D M;out vec4 o;
 // Deux gammes d'encre : pétrole près de la surface, indigo dans les grands fonds
 const vec3 V[12]=vec3[12](vec3(.012,.012,.036),vec3(.026,.028,.076),vec3(.046,.052,.13),vec3(.07,.086,.196),vec3(.1,.13,.27),vec3(.14,.19,.35),vec3(.2,.28,.45),vec3(.3,.4,.56),vec3(.43,.53,.67),vec3(.6,.68,.77),vec3(.78,.81,.83),vec3(.925,.91,.855));
 const vec3 W[12]=vec3[12](vec3(.008,.026,.042),vec3(.018,.056,.086),vec3(.032,.096,.134),vec3(.044,.14,.184),vec3(.058,.188,.24),vec3(.08,.246,.3),vec3(.114,.316,.366),vec3(.172,.414,.45),vec3(.278,.54,.548),vec3(.455,.682,.65),vec3(.7,.827,.76),vec3(.925,.91,.855));
@@ -415,7 +419,7 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,R.y-gl_FragCoord.y));float z=C+p.y,
  else{float q=z-s,zm=z+max(0.,z)*Q,qm=q+max(0.,z)*Q,l=.45+J*4.6*exp(-qm/400.)+2.7*exp(-qm/2700.);vec2 v=w;float rg[6];
   for(int i=0;i<6;i++){vec4 e=E[i];rg[i]=0.;if(e.w>0.){float r=distance(w,e.xy),u=r-e.z*62.;float g=e.w*exp(-e.z*1.7)*exp(-u*u/7.);rg[i]=g;l+=g*2.2+e.w*2.2*exp(-r/17.)*exp(-e.z*2.6);v.x+=(w.x-e.x)/(r+1.)*g*9.;}}
   float a=(v.x-R.x*.5)*(1.-q*.0007)-q*.16,f=pow(max(0.,sin(a*.043+T*.13)*.6+sin(a*.021-T*.09+2.)*.6+sin(a*.09+T*.05)*.25),1.5);l+=J*1.7*f*exp(-q/270.)+J*1.2*exp(-q/9.)*step(.5,fract(sin(w.x*.31+T*1.4)*.5+sin(w.x*.13-T)*.5+.5));
-  for(int i=0;i<3;i++){vec4 m=L[i];if(m.w>0.){vec2 u=w-m.xy;l+=m.w*2.7*exp(-length(u)/m.z);if(i==0&&u.y>0.)l+=m.w*1.7*(1.-smoothstep(.12,.62,abs(u.x)/(u.y+7.)))*exp(-u.y/75.);}}
+  for(int i=0;i<5;i++){vec4 m=L[i];if(m.w>0.){vec2 u=w-m.xy;l+=m.w*2.7*exp(-length(u)/m.z);if(i==0&&u.y>0.)l+=m.w*1.7*(1.-smoothstep(.12,.62,abs(u.x)/(u.y+7.)))*exp(-u.y/75.);}}
   vec2 n=vec2(p.x+floor(sin(z*.018+T*.25)*3.),z-floor(T*4.)),g=floor(n/27.);float x=ha(g);if(x>.6&&all(equal(floor(n-g*27.),floor(vec2(ha(g+7.),ha(g+3.))*26.)))){l+=1.6+x;if(zm>900.&&x>.9)l+=4.*smoothstep(.9,1.,sin(T*.9+x*300.));}
   l+=F*4.5;int k=clamp(int(floor(l+d-.004)),0,11);c=mix(W[k],V[k],smoothstep(250.,3600.,zm));
   float rf=J*.8*exp(-q/19.)*(1.-smoothstep(A.z*.35,max(A.z*.4,A.z*(1.05-q*.004)),abs(v.x-A.x+sin(z*.5+T*1.6)*2.5)));if(d<rf&&NUIT<.5&&A.y+A.z>-600.)c=SO;if(q<1.)c=NUIT>.5?W[9]:W[11];
@@ -478,7 +482,7 @@ function grainer(dt){grille();grains=grains.filter(b=>{b.l-=dt;if(b.l<=0||b.z<SU
 // --- La ligne et sa lampe ---
 const CORPS=["......#......",".....#.#.....","......#......","....#####....","...#######...","..#.......#..","..#.ooooo.#..","..#.ooooo.#..","..#.ooooo.#..","..#.ooooo.#..","..#.......#..","...#######...","....#...#...."];
 const bas=()=>[xm(lampe.z)+Math.sin(lampe.a)*bras(lampe.z),lampe.z-haut+Math.sin(t*1.1)*1.2-(1-Math.cos(lampe.a))*20];
-function ligne(dt){const z0=lampe.z;if(duo&&!duo.libre)lampe.z=SURF+canne(0)[1]+24;else lampe.z+=(lampe.but-lampe.z)*(1-Math.exp(-lampe.k*dt));if(duo)plouf(z0,lampe.z,0);lampe.w+=(-Math.sin(lampe.a)*9-lampe.w*.9)*dt;lampe.a+=lampe.w*dt;if(calmeplat()||lampe.vue<=0)return;const[x,y]=bas(),yl=y-7;grille();g.fillStyle=OS;const fin=cap?Math.max(yl,Math.min(H/P,cap.z-haut-mi()-1)):yl,bout=duo?SURF+canne(0)[1]-haut:-99,y1=Math.max(plafond/P,0,bout),long=duo?clamp(yl-bout,6,90):90;
+function ligne(dt){const z0=lampe.z;if(duo&&!duo.libre)lampe.z=SURF+canne(duo)[1]+pend(duo);else lampe.z+=(lampe.but-lampe.z)*(1-Math.exp(-lampe.k*dt));if(duo)plouf(z0,lampe.z,duo);lampe.w+=(-Math.sin(lampe.a)*9-lampe.w*.9)*dt;lampe.a+=lampe.w*dt;if(calmeplat()||lampe.vue<=0)return;const[x,y]=bas(),yl=y-7;grille();g.fillStyle=OS;const fin=cap?Math.max(yl,Math.min(H/P,cap.z-haut-mi()-1)):yl,bout=duo?SURF+canne(duo)[1]-haut:-99,y1=Math.max(plafond/P,0,bout),long=duo?clamp(yl-bout,6,90):90;
  for(let v=Math.floor(y1);v<fin;v++){g.fillStyle=teinte(v);const u=v<yl?clamp((v-yl+long)/long)**2:0;g.globalAlpha=(v<yl?.42:.3)*(y1===bout?1:clamp((v-y1)/14));if(v<yl||v>y+8)g.fillRect(R(v<yl?lerp(xm(haut+v),x,u):L/2),v,1,1)}
  g.globalAlpha=1;if(y<-20||y>H/P+20)return;const chaud=lampe.peur&&Math.sin(t*12)>0,o=chaud?"#f2553a":"#fff3cf",X=R(x)-6,V=R(y)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c===".")return;g.fillStyle=c==="o"?o:teinte(V+j);g.fillRect(X+i,V+j,1,1)}));if(duo)hamecon(R(x)-4,V+13,1)}
 // --- La réponse qui coule ---
@@ -491,42 +495,47 @@ function reponse(dt){if(!cap)return;const f=vite*(calme.matches?6:1);cap.p+=dt*f
 function pose(){const T=cap.T,k=cordes[T];cap.st="pose";cap.t0=t;cap.c=T;k.tenue=1;k.t0=t;k.a=0;hote={T,t0:t};onde(W/2,Y(k.z),1.3+T*.25,TIERS[T].c);grain(W/2,Y(k.z)-10,[8,12,18,26,36,80][T],24+T*9,TIERS[T].c,1.8);if(T===5){flash=1;setTimeout(()=>onde(W/2,Y(k.z),1.1,TIERS[5].c),350);setTimeout(()=>onde(W/2,Y(k.z),.8,TIERS[5].c),800)}const f=cap.fini;cap.fini=null;f?.()}
 function perle(){if(hote?.T!==5||!cap)return;const a=t-hote.t0,e=1-Math.exp(-a*2.6),x=R(L/2),y=R(cap.z-haut-lerp(6,34,e)),r=R(9*e);grille();for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r+r*.8-j*j));g.fillStyle=j>r*.35?"#e3aba4":TIERS[5].c;g.fillRect(x-w,y+j,w*2+1,1)}g.fillStyle="#fff";g.fillRect(x-4,y-5,2,2);g.fillRect(x-2,y-6,2,1)}
 
-// --- Deux bateaux, deux lignes ---
-// À la surface, chaque ligne pend au bout de sa canne ; sous l'eau, la mienne est au milieu et celle de l'autre à droite.
+// --- Les bateaux et leurs lignes : le mien, et jusqu'à trois autres ---
+// À la surface, chaque ligne pend au bout de sa canne ; sous l'eau, la mienne est au milieu et celles des autres à droite.
 const HAM=["....#....","...#.#...","....#....","....#....","....#....","....#....","....#....","#...#....","##..#....","#...#....",".#.##....","..##....."];
-const PECHEUR=["...###....","..#####...","...###....","...###....","....#.....","..####....",".######...",".#######..",".#####.##.",".#####..##",".#####....",".######...",".#######.."];
+const PECHEUR=["...###....","..#####...","...###....","...###....","....#.....","..####....",".######...",".#######..",".#####.##.",".#####..##",".#####....",".######...",".#######.."],PETIT=["..##...",".####..","..##...","..#....",".###...",".####..",".###.#.",".###..#",".####.."];
 const doux=k=>k*k*(3-2*k),dans=z=>doux(clamp((z-SURF-6)/260)),vague=x=>{const T=calme.matches?0:t%900;return Math.sin(x*.026+T*1.1)*1.5+Math.sin(x*.047-T*.8)*.9};
-const coque=i=>i?lerp(L+40,L*.61+35,1-(1-duo.lui.a)**3):lerp(-40,L*.39-35,1-(1-duo.a)**3);
+// À deux, on se fait face. À trois ou quatre, une petite flottille : même sens, et des bateaux assez petits pour tenir dans l'écran. [milieu, sens, taille, place du nom]
+const poste=(i,n)=>{if(n<3)return i?[L*.61+35,-1,1,0]:[L*.39-35,1,1,0];const s=(L-4)/n,k=Math.min(1,s/66);return[2+s*(i+.5)-12*k,1,k,12*k]},FICELLES=[[.76],[.66,.8],[.62,.72,.82]];
+const restent=()=>duo.eux.filter(o=>!o.part),lui=i=>duo?.eux.find(o=>o.id===i),coque=b=>lerp(b===duo?-40:L+40,b.x,1-(1-b.a)**3),pend=b=>(b===duo?24:22)*b.s;
 const angle=j=>j<=0||j>=1?.59:j<.42?lerp(.59,1.95,doux(j/.42)):j<.62?lerp(1.95,.35,(j-.42)/.2):lerp(.35,.59,(j-.62)/.38);
-function canne(i){const d=i?-1:1,x=coque(i),y=vague(x),a=angle(duo.jet);return[x+d*(2+Math.cos(a)*40),y-8-Math.sin(a)*40,x+d*2,y-8]}
-const xm=z=>duo?lerp(canne(0)[0],L/2,dans(z)):L/2,xa=z=>lerp(canne(1)[0],L*.76,dans(z)),bras=z=>duo?46*clamp((z-SURF+30)/120,.12,1):46;
+function canne(b){const x=coque(b),y=vague(x),a=angle(duo.jet);return[x+b.d*(2+Math.cos(a)*40)*b.s,y-(8+Math.sin(a)*40)*b.s,x+b.d*2*b.s,y-8*b.s]}
+const xm=z=>duo?lerp(canne(duo)[0],L/2,dans(z)):L/2,xa=(o,z)=>lerp(canne(o)[0],L*o.u,dans(z)),bras=z=>duo?46*clamp((z-SURF+30)/120,.12,1):46;
 const teinte=y=>duo&&haut+y<SURF-1?Eau.TON.th:OS,hamecon=(x,y,a)=>{g.globalAlpha=a;HAM.forEach((l,j)=>{g.fillStyle=teinte(y+j);[...l].forEach((c,i)=>{if(c==="#")g.fillRect(x+i,y+j,1,1)})});g.globalAlpha=1};
 const etiquette=(s,x,y,a)=>{page();g.font=F16;g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#0a2a36";g.globalAlpha=a*.6;for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2]])g.fillText(s,x+i,y+j);g.fillStyle=OS;g.globalAlpha=a;g.fillText(s,x,y);g.globalAlpha=1};
-const plouf=(a,b,i)=>{if((a<SURF)!==(b<SURF)&&duo.libre){const x=i?xa(SURF):xm(SURF);onde(x*P,Y(SURF)+4,1.1,OS);grain(x*P,Y(SURF)+10,10,26,OS);on.plouf?.(i)}};
-function suit(dt){duo.a=Math.min(1,duo.a+dt/1.5);if(duo.jet>0)duo.jet=duo.jet+dt/1.02>=1?0:duo.jet+dt/1.02;const o=duo.lui,M=duo.monte;if(o)o.r+=(o.w+=(-Math.sin(o.r)*9-o.w*.9)*dt)*dt;if(M)return monte(M,o,dt);if(!o){if(mode==="attente")cam.but=lampe.but;return}o.a=clamp(o.a+(o.part?-1:1)*dt/1.5);if(o.part&&o.a<=0)return duo.lui=null;
- const z0=o.z;if(!duo.libre)o.z=SURF+canne(1)[1]+22;else{o.v=(o.but-o.z)*(1-Math.exp(-o.k*dt));o.z+=o.v;o.fil+=o.v;if(Math.abs(o.v)>1.2&&Math.random()<.5)bulle(xa(o.z),o.z-4);if(o.t!=null&&Math.abs(o.but-o.z)<3){onde(xa(o.z)*P,Y(o.z),.75+o.t*.12,TIERS[o.t].c);on.autre?.(o.t);o.t=null}}plouf(z0,o.z,1);
- // Quand j'ai fini, la caméra regarde l'autre : les deux hameçons s'ils tiennent dans l'écran, sinon le sien
- if(mode==="attente")cam.but=t<duo.fixe||o.part?lampe.but:Math.abs(o.z-lampe.z)<H/P*.45?(o.z+lampe.z)/2:o.z}
-function monte(M,o,dt){M.t=Math.min(1,M.t+dt/M.d);const s=M.t,haute=Math.min(M.m,M.o),u=doux(clamp(s/.24)),v=doux(clamp((s-.17)/.83)),va=(z,i)=>lerp(lerp(z,haute,u),SURF+canne(i)[1]+(i?22:24),v),a=lampe.z;lampe.z=lampe.but=va(M.m,0);plouf(a,lampe.z,0);let b=lampe.z;if(o){const c=o.z;o.z=o.but=va(M.o,1);o.v=o.z-c;o.fil+=o.v;plouf(c,o.z,1);b=Math.max(b,o.z)}
- if(s<1&&Math.random()<.6){bulle(xm(lampe.z),lampe.z+6);if(o)bulle(xa(o.z),o.z+6)}cam.z=cam.but=lerp(M.c,Math.max(SURF,b-8),doux(clamp(s/.2)));if(s>=1){duo.monte=null;duo.libre=false;M.r()}}
-function barque(i){const o=i?duo.lui:duo;if(!o||o.a<=0)return;const c=coque(i),y=SURF-haut+vague(c);if(y<-50||y>H/P+20)return;const d=i?-1:1,pente=(vague(c+16)-vague(c-16))/32,encre=Eau.TON.th;grille();g.fillStyle=encre;
- for(let x=-21;x<=21;x++){const u=Math.abs(x)/21,h=R(4+3.4*u**2.4),b=u>.78?R((u-.78)*23):0;px(c+x,y+x*pente-h,1,h+2-b)}
- const X=R(c-d*2),V=R(y)-16;PECHEUR.forEach((l,j)=>[...l].forEach((q,k)=>{if(q==="#")g.fillRect(X+d*(k-5)-(d<0?1:0),V+j,1,1)}));
- const[bx,by,mx,my]=canne(i),k=Math.cos(angle(duo.jet));for(let s=0;s<=44;s++){const u=s/44;px(lerp(mx,bx,u),SURF-haut+lerp(my,by,u)-Math.sin(u*3.1416)*3*k)}
- const n=i?o.nom:duo.nom,yb=(SURF-haut+17)*P;if(n){etiquette(n,c*P,yb,o.a);if(o.fond!=null)etiquette(o.fond,c*P,yb+24,o.a)}}
-// L'autre ligne passe derrière mes questions. Si l'autre a trop d'avance, on ne voit plus que sa ficelle, qui file quand il descend.
-function autreLigne(){const o=duo.lui;if(!o||o.a<=0||o.a<1&&!duo.libre&&o.part)return;const y=o.z-haut,bout=SURF+canne(1)[1]-haut,x=xa(o.z)+Math.sin(o.r)*bras(o.z)*.7,long=clamp(y-bout,6,90),file=Math.abs(o.v)>.8,cache=mode==="ask"?plafond/P:0;grille();g.fillStyle=OS;
- for(let v=Math.floor(Math.max(0,bout));v<Math.min(H/P,y-1);v++){if(file&&((v-o.fil)%15+15)%15>9)continue;g.fillStyle=teinte(v);const u=clamp((v-y+long)/long)**2;g.globalAlpha=(v<cache?.26:file?.7:.42)*o.a;g.fillRect(R(lerp(xa(haut+v),x,u)),v,1,1)}
- g.globalAlpha=1;if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:.95)*o.a);if(duo.libre&&o.nom&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.nom,x*P,(y+22)*P,.8)}
-const lueur=()=>{const o=duo?.lui;return o&&duo.libre?[xa(o.z)+Math.sin(o.r)*bras(o.z)*.7,o.z+6,19,.62*o.a*(mode==="ask"&&Y(o.z)<plafond?.5:1)]:[0,0,1,0]};
+const plouf=(a,z,b)=>{if((a<SURF)!==(z<SURF)&&duo.libre){const x=b===duo?xm(SURF):xa(b,SURF);onde(x*P,Y(SURF)+4,1.1,OS);grain(x*P,Y(SURF)+10,10,26,OS);on.plouf?.(b===duo?0:1)}};
+function suit(dt){duo.a=Math.min(1,duo.a+dt/1.5);if(duo.jet>0)duo.jet=duo.jet+dt/1.02>=1?0:duo.jet+dt/1.02;const M=duo.monte,l=restent();
+ for(const o of duo.eux){o.r+=(o.w+=(-Math.sin(o.r)*9-o.w*.9)*dt)*dt;o.a=clamp(o.a+(o.part?-1:1)*dt/1.5)}duo.eux=duo.eux.filter(o=>!o.part||o.a>0);
+ [duo,...l].forEach((b,i)=>{const v=poste(i,l.length+1),u=b.x==null?1:1-Math.exp(-3.2*dt);["x","d","s","e"].forEach((k,j)=>b[k]=lerp(b[k]??v[j],v[j],u))});if(M)return monte(M,l,dt);
+ for(const o of duo.eux){const z0=o.z;if(!duo.libre)o.z=SURF+canne(o)[1]+pend(o);else{o.v=(o.but-o.z)*(1-Math.exp(-o.k*dt));o.z+=o.v;o.fil+=o.v;if(Math.abs(o.v)>1.2&&Math.random()<.5)bulle(xa(o,o.z),o.z-4);if(o.t!=null&&Math.abs(o.but-o.z)<3){onde(xa(o,o.z)*P,Y(o.z),.75+o.t*.12,TIERS[o.t].c);on.autre?.(o.t);o.t=null}}plouf(z0,o.z,o)}
+ // Quand j'ai fini, la caméra regarde ceux qui jouent encore : tous avec moi si on tient dans l'écran, sinon entre eux, sinon le dernier qui a bougé
+ if(mode==="attente"){const v=l.filter(o=>!o.fin),d=(v.length?v:l).reduce((a,b)=>!a||b.mu>a.mu?b:a,null),z=(v.length?v:d?[d]:[]).map(o=>o.z),h=H/P*.45,tient=z=>Math.max(...z)-Math.min(...z)<h?(Math.max(...z)+Math.min(...z))/2:null;cam.but=!d||t<duo.fixe?lampe.but:tient([...z,lampe.z])??tient(z)??d.z}}
+// Les hameçons les plus profonds rejoignent le plus haut, puis tous remontent côte à côte
+function monte(M,l,dt){M.t=Math.min(1,M.t+dt/M.d);const s=M.t,b=[duo,...l],haute=Math.min(...b.map(b=>b.z0)),u=doux(clamp(s/.24)),v=doux(clamp((s-.17)/.83));let creux=SURF;for(const x of b){const z=lerp(lerp(x.z0,haute,u),SURF+canne(x)[1]+pend(x),v),a=x===duo?lampe.z:x.z;if(x===duo)lampe.z=lampe.but=z;else{x.v=z-a;x.fil+=x.v;x.z=x.but=z}plouf(a,z,x);creux=Math.max(creux,z)}
+ if(s<1&&Math.random()<.6){bulle(xm(lampe.z),lampe.z+6);for(const o of l)bulle(xa(o,o.z),o.z+6)}cam.z=cam.but=lerp(M.c,Math.max(SURF,creux-8),doux(clamp(s/.2)));if(s>=1){duo.monte=null;duo.libre=false;M.r()}}
+function barque(b){if(b.a<=0)return;const c=coque(b),y=SURF-haut+vague(c);if(y<-50||y>H/P+20)return;const s=b.s,m=R(21*s),d=b.d<0?-1:1,pente=(vague(c+16)-vague(c-16))/32,n=1+restent().length;grille();g.fillStyle=Eau.TON.th;
+ for(let x=-m;x<=m;x++){const u=Math.abs(x)/m,h=R((4+3.4*u**2.4)*s),q=u>.78?R((u-.78)*23*s):0;px(c+x,y+x*pente-h,1,h+2-q)}
+ const F=s<.86?PETIT:PECHEUR,X=R(c-d*2*s),V=R(y)-F.length-(s<.86?2:3),e=s<.86?3:5;F.forEach((l,j)=>[...l].forEach((q,k)=>{if(q==="#")g.fillRect(X+d*(k-e)-(d<0?1:0),V+j,1,1)}));
+ const[bx,by,mx,my]=canne(b),k=Math.cos(angle(duo.jet))*s;for(let i=0;i<=44;i++){const u=i/44;px(lerp(mx,bx,u),SURF-haut+lerp(my,by,u)-Math.sin(u*3.1416)*3*k)}
+ const yb=(SURF-haut+17)*P;if(b.nom){const x=(c+b.e)*P;etiquette(b.nom.slice(0,Math.max(3,Math.floor((W/Math.max(2,n)-14)/10.5))).trim(),x,yb,b.a);if(b.fond!=null)etiquette(b.fond,x,yb+24,b.a)}}
+// Les lignes des autres passent derrière mes questions. Si l'un d'eux a trop d'avance, on ne voit plus que sa ficelle, qui file quand il descend.
+function autreLigne(o){if(o.a<=0||o.a<1&&!duo.libre&&o.part)return;const y=o.z-haut,bout=SURF+canne(o)[1]-haut,x=xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,long=clamp(y-bout,6,90),file=Math.abs(o.v)>.8,cache=mode==="ask"?plafond/P:0;grille();g.fillStyle=OS;
+ for(let v=Math.floor(Math.max(0,bout));v<Math.min(H/P,y-1);v++){if(file&&((v-o.fil)%15+15)%15>9)continue;g.fillStyle=teinte(v);const u=clamp((v-y+long)/long)**2;g.globalAlpha=(v<cache?.26:file?.7:.42)*o.a;g.fillRect(R(lerp(xa(o,haut+v),x,u)),v,1,1)}
+ g.globalAlpha=1;if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:.95)*o.a);if(duo.libre&&o.nom&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.court||o.nom,x*P,(y+22)*P,.8*o.a)}
+const lueurs=()=>[0,1,2].map(i=>{const o=duo?.eux[i];return o&&duo.libre?[xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,o.z+6,19,.62*o.a*(mode==="ask"&&Y(o.z)<plafond?.5:1)]:[0,0,1,0]});
 
 // --- Image ---
 const heure=new Date().getHours()+new Date().getMinutes()/60;
 function astre(){const h=H/P,ciel=cam.ybut/P;if(Eau.HEURE==="nuit"){if(fini||duo)return[R(L*.64),SURF-R(ciel-26-bord/P),16,0];const r=R(Math.min(L*.14,34));return[R(L/2),SURF-R(Math.min(h*.27,ciel-r-6)),r,0]}if(duo){const r=R(Math.min(L*.21,54));return[R(L/2),SURF-R(r*.18),r,0]}if(Eau.HEURE==="soir"){const r=R(Math.min(L*.33,92));return[R(L/2),SURF-R(r*lerp(.45,-.3,clamp((heure-16.5)/3))),r,0]}const r=R(Math.min(L*.2,52));return[R(L/2),SURF-R(Math.min(lerp(.1,.29,Math.sin(Math.PI*clamp((heure-6)/10.5)))*h,ciel-r-6)),r,0]}
 function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-last)/1e3||0);last=ms;if(document.hidden)return;t+=dt;taille();if(cap&&cap.st!=="pose")cam.but=cap.z;cam.z+=(cam.but-cam.z)*(1-Math.exp(-cam.k*dt));cam.y+=(cam.ybut-cam.y)*(1-Math.exp(-5*dt));haut=R(cam.z-cam.y/P+glisse/P);flash=Math.max(0,flash-dt*1.1);ondes=ondes.filter(o=>(o.a+=dt)<3.4);if(cap)on.metres?.((cap.z+mi())/E);if(duo)suit(dt);
  const plonge=!calmeplat(),[lx,ly]=bas(),T=Eau.titre(),k=T.k||4;lampe.vue=clamp(lampe.vue+(plonge?dt*1.6:-dt*4));
- Eau.dessine({t:calme.matches?0:t%900,c:haut,astre:astre(),miroir:fini,titre:SURF-R(mot?.ciel?44+k*8:k*(fini?8:5.2)),echelle:1/E-1,flash,ondes,lampes:[[lx,ly+haut,30,plonge?lampe.vue*(lampe.peur?.75+.25*Math.sin(t*12):1):0],cap?[L/2,cap.z,26,cap.st==="pose"?.9:.7]:[0,0,1,0],lueur()]});
- page();g.clearRect(0,0,W,H);grille();cachalot();poissons(dt);regle();dessineCordes();grainer(dt);if(duo){barque(0);barque(1);autreLigne()}ligne(dt);reponse(dt);perle()}
+ Eau.dessine({t:calme.matches?0:t%900,c:haut,astre:astre(),miroir:fini,titre:SURF-R(mot?.ciel?44+k*8:k*(fini?8:5.2)),echelle:1/E-1,flash,ondes,lampes:[[lx,ly+haut,30,plonge?lampe.vue*(lampe.peur?.75+.25*Math.sin(t*12):1):0],cap?[L/2,cap.z,26,cap.st==="pose"?.9:.7]:[0,0,1,0],...lueurs()]});
+ page();g.clearRect(0,0,W,H);grille();cachalot();poissons(dt);regle();dessineCordes();grainer(dt);if(duo){for(const b of[duo,...duo.eux])barque(b);duo.eux.forEach(autreLigne)}ligne(dt);reponse(dt);perle()}
 let fini=false,tres=0,sans=false;const calmeplat=()=>mode==="home"||mode==="end"||mode==="help";
 // --- Le doigt ---
 function traverse(x0,y0,x1,y1){for(const k of cordes){const y=Y(k.z);if((y0-y)*(y1-y)<=0&&y0!==y1&&!(cap&&cap.st!=="pose"&&cap.i===k.i))pincer(k,Math.abs(y1-y0)/22)}}
@@ -541,23 +550,24 @@ cv.addEventListener("mousedown",e=>e.preventDefault());cv.addEventListener("touc
 addEventListener("pointermove",e=>{const[x,y]=lieu(e);if((doigt.bas||e.pointerType==="mouse")&&e.target===cv){traverse(doigt.x,doigt.y,x,y);if(doigt.bas){if(Z(y)>SURF)grain(x,y,2,8);fuir(x,y);if(Math.hypot(x-trace[0],y-trace[1])>54&&t-trace[2]>.12){trace=[x,y,t];onde(x,y,.55,Z(y)<SURF+40?OS:LUEUR);on.eau?.(clamp(y/H))}}}doigt.x=x;doigt.y=y});
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>doigt.bas=0);
 const tendre=z=>cordes=PTS.slice(0,sans?5:6).map((p,i)=>({i,z:(z+p*10)*E,s:0,a:0,t0:-9}));
-const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,lui:duo.lui&&{z:duo.lui.z,but:duo.lui.but,a:duo.lui.a}},cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
+const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,x:duo.x,eux:duo.eux.map(o=>({id:o.id,nom:o.nom,z:o.z,but:o.but,a:o.a,x:o.x,s:o.s,part:!!o.part}))},cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
  accueil(y){mode="home";fini=false;E=1;duo=mot=null;Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
  bilan(y,m){mode="end";fini=true;E=1;duo=mot=null;Eau.ecrire(m,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";E=1;duo=mot=null;cam.but=lampe.but=z;cam.k=3},
- question(m,y,p,s){const z=m*E;sans=!!s;plafond=p||0;const depart=calmeplat()||mode==="salon";mode="ask";glisse=0;vite=1;cap=hote=null;tendre(m);if(depart&&duo){duo.libre=true;if(duo.lui)duo.lui.but=0}else if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
+ question(m,y,p,s){const z=m*E;sans=!!s;plafond=p||0;const depart=calmeplat()||mode==="salon";mode="ask";glisse=0;vite=1;cap=hote=null;tendre(m);if(depart&&duo){duo.libre=true;duo.eux=restent();duo.fils={};duo.eux.forEach((o,i)=>{o.but=o.mu=0;o.fin=false;duo.fils[o.id]=o.u=FICELLES[duo.eux.length-1][i]})}else if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
  lettre(){const[x,y]=bas();bulle(x,y+haut-6,2);lampe.w+=(Math.random()-.5)*.25},rate(){const[x,y]=bas();lampe.w+=2.2;onde(x*P,y*P,1.1,"#f2553a")},
  lacher(mot,T,z,y){mode="drop";plafond=0;vite=duo?2.5:1;lampe.peur=false;tendre(z);let s=38.5,f,l=[mot],w;const mesure=()=>{s-=5.5;f=s+'px "Departure Mono",monospace';g.font=f;w=Math.max(...l.map(m=>g.measureText(m).width));return w>W-56};while(mesure()&&s>22);if(w>W-56&&mot.includes(" ")){const m=mot.split(" ");let b=1e9;for(let i=1;i<m.length;i++){const a=[m.slice(0,i).join(" "),m.slice(i).join(" ")],n=Math.max(a[0].length,a[1].length);if(n<b){b=n;l=a}}s=27.5}while(w>W-56&&s>8)mesure();cam.k=9;cam.ybut=y||H*.42;cap={l,s,T,f,h:s*l.length*(l.length>1?1.2:1),w,z:z*E+12,c:-1,i:0,p:0};etape();cap.d=.72;bulle(L/2,z*E+12,14);lampe.w+=1.2;return new Promise(r=>cap.fini=r)},
  rejoindre(z,y){mode="res";tres=t;cam.k=4;cam.but=z*E-4;cam.ybut=y;lampe.k=2.8;lampe.but=z*E-(hote?.T===5?78:42)},
  rien(y){mode="res";tres=t;cam.ybut=y},
- // --- À deux : la surface, le lancer, l'autre hameçon, la remontée ---
- salon(y,nom,garde){mode="salon";fini=false;E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={a:duo?duo.a:0,jet:0,libre:false,fixe:0,nom,fond:garde?duo?.fond:null,lui:duo?.lui?{...duo.lui,fond:garde?duo.lui.fond:null,t:null,v:0}:null};lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y},
+ // --- En ligne : la surface, le lancer, les autres hameçons, la remontée ---
+ salon(y,nom,garde){mode="salon";fini=false;E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={...(duo||{a:0,eux:[]}),jet:0,libre:false,fixe:0,monte:null,nom,fond:garde?duo?.fond:null};for(const o of duo.eux){o.t=null;o.v=0;if(!garde)o.fond=null}lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y},
  nomme(n){if(duo)duo.nom=n},ecris(t,k,ciel){mot={ciel};t?Eau.ecrire(t,k):Eau.oublie()},
- arrive(nom){if(!duo)return;if(duo.lui&&!duo.lui.part)return duo.lui.nom=nom;duo.lui={a:duo.lui?.a||0,nom,z:SURF-9,but:SURF-9,k:2.6,v:0,fil:0,r:.1,w:0,t:null}},repart(){if(duo?.lui)duo.lui.part=true},
+ // Qui est là, dans l'ordre : les nouveaux bateaux arrivent, ceux qui manquent s'en vont
+ equipage(l){if(!duo)return;const de=l.map(({id,nom,court,m=0})=>{const o=lui(id);if(o){o.nom=nom;o.court=court;o.part=false;return o}return{id,nom,court,a:0,u:duo.fils?.[id]??.76,z:SURF-9,but:duo.libre?m*E:SURF-9,k:2.6,v:0,fil:0,r:.1,w:0,t:null,mu:0,fond:null}});duo.eux=[...de,...duo.eux.filter(o=>!de.includes(o)&&(o.part=true))]},
  jette(){if(duo)duo.jet=.001},
- autre(m,t){const o=duo?.lui;if(!o||!duo.libre)return;o.but=m*E;o.k=3;o.t=t;if(t==null)o.w+=.6},
- autreLettre(){const o=duo?.lui;if(!o)return;o.w+=(Math.random()-.5)*.9;if(duo.libre)bulle(xa(o.z),o.z-3,1)},autreRate(){const o=duo?.lui;if(!o)return;o.w+=2.6;if(duo.libre)onde(xa(o.z)*P,Y(o.z),.5,"#f2553a")},
+ autre(i,m,c,fin){const o=lui(i);if(!o||!duo.libre)return;o.but=m*E;o.k=3;o.t=c;o.mu=t;o.fin=!!fin;if(c==null)o.w+=.6},
+ autreLettre(i){const o=lui(i);if(!o)return;o.w+=(Math.random()-.5)*.9;if(duo.libre)bulle(xa(o,o.z),o.z-3,1)},autreRate(i){const o=lui(i);if(!o)return;o.w+=2.6;if(duo.libre)onde(xa(o,o.z)*P,Y(o.z),.5,"#f2553a")},
  attente(m,y){mode="attente";plafond=0;cap=hote=null;cordes=[];cam.k=2.4;cam.ybut=y;lampe.k=2.4;lampe.but=m*E;duo.fixe=t+1.9},
- remonterDeux(y,a,b){mode="rise";plafond=0;cap=hote=null;cordes=[];cam.ybut=y;const o=duo.lui;if(o){o.t=null;o.fond=b;o.w-=.9}duo.fond=a;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,m:lampe.z,o:o?o.z:lampe.z,c:cam.z,r})},
+ remonterTous(y,fond,fonds){mode="rise";plafond=0;cap=hote=null;cordes=[];cam.ybut=y;for(const o of duo.eux){o.t=null;o.z0=o.z;o.fond=fonds[o.id]??null;o.w-=.9}duo.fond=fond;duo.z0=lampe.z;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,c:cam.z,r})},
  remonter(){mode="rise";cap=hote=null;cordes=[];cam.but=lampe.but=SURF;cam.k=lampe.k=calme.matches?30:2.1;return new Promise(r=>setTimeout(r,calme.matches?60:1900))}};
 taille();requestAnimationFrame(image);return api})();
 </script>
@@ -640,16 +650,16 @@ async function revele(){const[a,b]=j.map(r=>r.res.at(-1)),meme=a.t>=0&&b.t>=0&&a
 async function suivant(){if(phase!=="duel")return;if(j[0].res.length<7){ordre=ordre.reverse();return tour(0)}phase="rise";montre("");Son.plonge();Son.fond(-1);await Mer.remonter();bilanDuo()}
 function bilanDuo(){const[A,B]=j.map(total),g=A>=B?0:1,y=Math.round(Math.min(210,innerHeight*.3)/2)*2;Mer.bilan(y+marge().haut,Math.max(A,B)*10+" m");
  page({haut:y+Eau.titre().k*12+4,tete:"À deux",titre:A===B?"Égalité parfaite":`${NOMS[g]} gagne`,dire:A===B?"Il va falloir une revanche.":`${fmt(Math.abs(A-B)*10)} m plus bas que ${NOMS[1-g]}.`,noms:NOMS,j,encore:m=>commence(A===B?0:1-g,m),sortir(){j=null;home()}})}
-// Le bilan à deux, sur un seul téléphone ou en ligne (course.js) : qui gagne, les deux profils côte à côte, la revanche, puis chaque question
-function page(o){const{j,noms,plus=[0,0]}=o,el=$("end"),pts=j.map((r,i)=>total(r)+plus[i]),vide={t:-1,p:0,name:""};phase="end";montre("end");
- const cote=(r,i)=>`<div>${esc(noms[i])}${o.nu?"":`<br><span style="font-size:22px">${fmt(pts[i]*10)} m</span>`}<svg role="img" aria-label="Profil de ${esc(noms[i])}"></svg></div>`;
+// Le bilan à plusieurs, sur un seul téléphone ou en ligne (course.js) : qui gagne, la revanche, les profils côte à côte, puis chaque question
+function page(o){const{j,noms,plus=[0,0],courts}=o,foule=j.length>2,el=$("end"),pts=j.map((r,i)=>total(r)+plus[i]),vide={t:-1,p:0,name:""};phase="end";montre("end");
+ const cote=(r,i)=>`<div>${esc(noms[i])}${o.nu?"":foule?`<br>${fmt(pts[i]*10)} m`:`<br><span style="font-size:22px">${fmt(pts[i]*10)} m</span>`}<svg role="img" aria-label="Profil de ${esc(noms[i])}"></svg></div>`;
  el.innerHTML=`<div style="height:${o.haut}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>${o.tete}</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
  <p style="font-size:22px">${o.titre}</p><p>${o.dire}</p>
  <div class="ligne actes"><button class="go" id="encore">Nouvelles questions</button><button class="alt" id="meme">Mêmes questions</button></div><p id="voeu" aria-live="polite">${BIS}</p>
- <div class="deuxprofils">${j.map(cote).join("")}</div><button id="air" style="margin-bottom:14px">Réécouter la plongée</button>
- ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]||vide);return`<details><summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${v.t<0?"Rien":esc(v.name)}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary><p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}<p id="bas">En haut, les réponses de ${esc(noms[0])}. En dessous, celles de ${esc(noms[1])}.</p>`;
+ <div class="deuxprofils${foule?" foule":""}">${j.map(cote).join("")}</div><button id="air" style="margin-bottom:14px">Réécouter la plongée</button>
+ ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]||vide);return`<details>${foule?`<summary class="foule"><small>${esc(k.t)}</small>${x.map((v,n)=>`<i>${esc(courts[n])}</i><span>${v.t<0?"Rien":esc(v.name)}</span><span style="color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</span>`).join("")}</summary>`:`<summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${v.t<0?"Rien":esc(v.name)}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary>`}<p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}${foule?"":`<p id="bas">En haut, les réponses de ${esc(noms[0])}. En dessous, celles de ${esc(noms[1])}.</p>`}`;
  // Un bonus s'ajoute au profil comme une huitième marche
- el.scrollTop=0;const M=Math.max(...pts,60),C=plus.some(Boolean)?8:7,svg=[...el.querySelectorAll(".deuxprofils svg")];svg.forEach((e,i)=>{const w=e.clientWidth/C;let y=0;e.innerHTML=[...j[i].res,...(plus[i]?[{t:9,p:plus[i]}]:[])].map((x,k)=>{const a=Math.round(y/2)*2+2,b=Math.round((y+=x.p/M*144)/2)*2+2,X=Math.round(k*w/2)*2,c=x.t===9?"#ece8da":x.t<0||!x.p?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="4"/><path d="M${X} ${b}H${Math.round((k+1)*w/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/></g>`}).join("")});
+ el.scrollTop=0;const M=Math.max(...pts,60),C=plus.some(Boolean)?8:7,T=foule?104:144,svg=[...el.querySelectorAll(".deuxprofils svg")];svg.forEach((e,i)=>{const w=e.clientWidth/C;let y=0;e.innerHTML=[...j[i].res,...(plus[i]?[{t:9,p:plus[i]}]:[])].map((x,k)=>{const a=Math.round(y/2)*2+2,b=Math.round((y+=x.p/M*T)/2)*2+2,X=Math.round(k*w/2)*2,c=x.t===9?"#ece8da":x.t<0||!x.p?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="4"/><path d="M${X} ${b}H${Math.round((k+1)*w/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/></g>`}).join("")});
  const air=()=>{airs.forEach(clearTimeout);airs=[];const g=svg.map(e=>[...e.querySelectorAll("g")]);g.flat().forEach(e=>e.classList.add("non"));g.forEach((l,i)=>l.forEach((e,k)=>airs.push(setTimeout(()=>{const x=j[i].res[k];e.classList.remove("non");!x?Son.lampe():x.t<0||!x.p?Son.sourd():Son.corde(x.t,.5)},260+k*360+i*180))))};air();
  const part=f=>()=>{airs.forEach(clearTimeout);f()};$("air").onclick=air;$("ferme").onclick=part(o.sortir);$("encore").onclick=part(()=>o.encore(false));$("meme").onclick=part(()=>o.encore(true))}
 return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo,page}})();
@@ -684,115 +694,168 @@ async function ouvre(code,recu,change){const S=crypto.subtle,h=new Uint8Array(aw
 return{ouvre,alea}})();
 </script>
 <script>
-// La course en ligne : deux téléphones, deux bateaux, deux hameçons, les mêmes sept questions, chacun à son rythme.
-// Pas d'arbitre : chaque téléphone envoie tout ce qu'il a joué, et les deux font le même calcul. Chargé seulement dans l'appli (assemble.cjs).
+// La course en ligne : de deux à quatre téléphones, un bateau et un hameçon chacun, les mêmes sept questions, chacun à son rythme.
+// Pas d'arbitre : chaque téléphone envoie tout ce qu'il a joué, et tous font le même calcul. Chargé seulement dans l'appli (assemble.cjs).
 const Course=(()=>{
-const BONUS=500,VERSION=1,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
+const BONUS=500,VERSION=2,PLACES=4,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,OUBLI=45000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
 const ADRESSE=location.protocol==="https:"?location.origin+location.pathname:"https://rotorrrrr.github.io/abysse/";
-// etape : choix, code, attente (l'autre n'est pas là), ensemble, pret, depart, course, fini, monte, bilan
-let etape="",fil=null,code="",hote=false,id="",num=0,relais=0,ouvertA=0,lui=null,prise=false,vieux=false,voeu="",depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
+// etape : choix, code, attente (personne d'autre), ensemble, pret, depart, course, fini, monte, bilan
+let etape="",fil=null,code="",id="",num=0,relais=0,ouvertA=0,place=false,vieux=false,autreVersion=0,eveilA=0,voeu="",force=false,pretA=0,depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
+// salle : ceux qui jouent ensemble. l : dans l'ordre, le premier choisit les questions et donne le départ. t : un de plus à chaque changement
+// Le premier tient la liste, et chacun répète la plus récente qu'il connaît : un téléphone qui revient se remet d'accord avec n'importe lequel des autres
+// place : j'ai déjà eu ma place. Si une liste neuve m'oublie, je garde mon écran et mon choix, le premier va m'y remettre
+// gens : tous ceux qu'on a entendus, par identifiant
+let salle=null,gens=new Map;
 const propre=s=>[...String(s??"").replace(/[\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").trim()].slice(0,12).join("");
-const monNom=()=>propre(load("nom","")),L=()=>lui?.nom||"L'autre",l=()=>lui?.nom||"l'autre",la=()=>!!lui&&!lui.parti,perdu=()=>la()&&ici()-lui.vu>SILENCE;
-const connu=i=>Q.some(q=>q.id===i),eau=()=>quai(),haut=()=>Math.round(marge().haut)+62;
+const monNom=()=>propre(load("nom","")),chef=()=>salle?.l[0]===id,perdu=g=>ici()-g.vu>SILENCE,present=g=>!!g&&!g.part,connu=i=>Q.some(q=>q.id===i);
+const dedans=()=>!!salle&&(salle.l.includes(id)||place&&salle.l.length<PLACES),complet=()=>!!salle&&!dedans()&&salle.l.length>=PLACES;
+const autres=()=>dedans()?salle.l.filter(x=>x!==id).map(x=>gens.get(x)).filter(present):[];
+const surnom=g=>g.nom||(salle?.l.length>2?"Joueur "+(salle.l.indexOf(g.id)+1):"L'autre"),bas1=s=>s==="L'autre"?"l'autre":s;
+// Quelques lettres par joueur, pour tenir côte à côte, et jamais deux fois les mêmes
+const brefs=(noms,n)=>{const pris=new Set;return noms.map(s=>{const l=[...s.replace(/^Joueur (\d)$/,"J$1")],b=c=>(l.slice(0,n-1).join("")+c).trim();let x=b(l[n-1]??"");for(let i=n;pris.has(x)&&i<l.length;i++)x=b(l[i]);for(let i=2;pris.has(x);i++)x=b(i);pris.add(x);return x})};
+const liste=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" et "+l.at(-1),accorde=(l,un,plus)=>`${liste(l)} ${l.length>1?plus:un}`;
+const eau=()=>quai(),haut=()=>Math.round(marge().haut)+62;
 
 // --- La liaison ---
-function envoie(){clearTimeout(plusTard);plusTard=0;if(!fil)return;envoiA=ici();fil.envoie({v:VERSION,q:id,k:++num,h:hote?1:0,a:la()?lui.id:"",nom:monNom(),c:[Math.round(ici()),lui?.c||0,lui?Math.round(ici()-lui.vu):0],voeu,
- ...(hote&&depart?{d:{n:depart.n,g:depart.g,ids:depart.ids,dans:Math.round(depart.t0-ici())}}:{}),...(P?{n:P.n,r:P.moi.res.map(x=>[x.t,x.t<0?"":x.name]),l:P.l,x:P.x,t:Math.round(ici()-P.t0),f:P.f}:{}),...(!hote&&!P?{vu:Moi.recent}:{})})}
-// Les lettres tapées font bouger mon hameçon chez l'autre : pas plus de quatre envois par seconde
+function envoie(){clearTimeout(plusTard);plusTard=0;if(!fil)return;envoiA=ici();const c=chef();fil.envoie({v:VERSION,q:id,k:++num,h:c?1:0,nom:monNom(),c:envoiA,voeu,z:force?1:0,b:occupe()?1:0,
+ ...(salle?{s:salle}:{}),...(c?{e:Object.fromEntries(autres().map(g=>[g.id,[g.c,envoiA-g.vu]])),...(depart?{d:{n:depart.n,g:depart.g,ids:depart.ids,qui:depart.qui,dans:depart.t0-envoiA,...(depart.deja&&envoiA<depart.t0+2e4?{deja:depart.deja}:{})}}:{})}:{}),
+ ...(P?{n:P.n,r:P.moi.res.map(x=>[x.t,x.t<0?"":x.name]),l:P.l,x:P.x,t:envoiA-P.t0,f:P.f}:{}),...(!c&&!P?{vu:Moi.recent}:{})})}
+// Les lettres tapées font bouger mon hameçon chez les autres : pas plus de quatre envois par seconde
 const bientot=()=>{if(!plusTard)plusTard=setTimeout(envoie,Math.max(0,240-(ici()-envoiA)))};
-// L'écran ne s'éteint pas tout seul pendant qu'on attend l'autre
+const occupe=()=>["depart","course","fini","monte"].includes(etape);
+// L'écran ne s'éteint pas tout seul pendant qu'on attend les autres
 async function veille(){if(!id||document.hidden||ecran&&!ecran.released)return;try{ecran=await navigator.wakeLock?.request("screen");if(!id)ecran?.release()}catch{}}
-async function branche(c,h,qui){coupe();code=c;hote=h;id=qui||Ligne.alea(8,"abcdefghijklmnopqrstuvwxyz0123456789");veille();num=Date.now();ouvertA=ici();relais=0;prise=vieux=false;note="";const moi=id;save("salon",{code,hote,id,quand:Date.now()});etape="attente";affiche();
- const f=await Ligne.ouvre(c,o=>{if(id===moi)recu(o)},n=>{if(id!==moi)return;const avant=relais;relais=n;if(n>avant)envoie();if(etape==="attente")affiche()});if(id!==moi)return f.ferme();fil=f;envoie();
- bat=setInterval(()=>{if(ici()-envoiA>1100)envoie();if(perdu()!==!!lui?.muet){lui.muet=!lui.muet;if(lui.muet)fil.reveille();maj()}if(etape==="attente")affiche()},400)}
-function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:hote?1:0,part:1});setTimeout(()=>f.ferme(),500)}lui=depart=P=null;voeu=id=code="";tient=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
-function recu(o){if(!o||typeof o.q!=="string"||o.q===id||!!o.h===hote)return;if(o.v!==VERSION)return vieux=true,affiche();
- // Une seule place : elle ne se libère que si l'autre est parti, ou ne répond plus
- if(lui&&lui.id!==o.q&&!lui.parti&&ici()-lui.vu<SILENCE)return;
- if(o.part){if(lui?.id===o.q&&!lui.parti)partLui();return}
- if(!hote&&o.a&&o.a!==id){prise=true;return affiche()}prise=false;
- const neuf=!lui||lui.id!==o.q||lui.parti;if(neuf&&P&&!["bilan","pret"].includes(etape)&&lui?.id!==o.q)return;if(neuf)lui={id:o.q,k:lui?.id===o.q?lui.k:0,nom:"",voeu:"",vu:0,recent:[],n:0};
- if(!(o.k>lui.k))return;lui.k=o.k;lui.vu=ici();lui.c=+o.c?.[0]||0;if(o.c?.[1]){const a=ici()-o.c[1]-o.c[2];if(a>=0)lui.aller=Math.min(lui.aller??1e4,a)}
- const nom=propre(o.nom),change=nom!==lui.nom||String(o.voeu||"")!==lui.voeu||lui.muet;lui.nom=nom;lui.voeu=String(o.voeu||"");lui.muet=false;lui.n=+o.n||0;const hors=!!P&&["course","fini"].includes(etape)&&lui.n!==P.n&&ici()-P.t0>6000,bouge=hors!==!!lui.hors;lui.hors=hors;if(Array.isArray(o.vu))lui.recent=o.vu.filter(connu).slice(-105);
- if(neuf){Mer.arrive(L());Son.lampe();try{navigator.vibrate?.(30)}catch{}if(etape==="attente")etape="ensemble";envoie()}else if(change)Mer.arrive(L());
- if(P&&o.n===P.n)joueLui(o);if(!hote&&o.d&&o.d.n>(P?.n||0)&&voeu===o.d.n+":"+o.d.g){if(!Array.isArray(o.d.ids)||o.d.ids.length!==7||!o.d.ids.every(connu))return vieux=true,affiche();lance({n:o.d.n,g:o.d.g,ids:o.d.ids,t0:ici()+o.d.dans-(lui.aller||0)/2});return envoie()}
- if(neuf||change||bouge)maj();accord()}
-function partLui(){lui.parti=true;lui.voeu="";Mer.repart();Son.sourd();if(etape==="ensemble"||etape==="pret"&&!P){voeu="";tient=false;etape="attente"}else if(etape==="pret")return bilan();else if(etape==="depart"){voeu="";P=run=null;tient=false;etape="attente"}maj()}
-// Les deux veulent la même chose : celui qui a créé la partie choisit les questions et donne l'heure du départ
-function accord(){if(!hote||!la()||!voeu||lui.voeu!==voeu||etape!=="pret")return;const[n,g]=voeu.split(":");depart={n:+n,g,ids:g==="meme"&&P?P.ids:freeIds("",[...lui.recent,...Moi.recent],auj()),t0:ici()+3800};lance(depart);envoie()}
-function veut(g){veille();voeu=Math.max(P?.n||0,lui?.n||0)+1+":"+g;etape="pret";tient=true;affiche();$("ans").value="";$("ans").focus({preventScroll:true});envoie();accord()}
+async function branche(c,h,qui){coupe();code=c;id=qui||Ligne.alea(8,"abcdefghijklmnopqrstuvwxyz0123456789");veille();num=Date.now();ouvertA=ici();relais=0;place=vieux=false;autreVersion=0;note="";const moi=id;retiens(false);if(h)pose(1,[id]);etape="attente";affiche();
+ const f=await Ligne.ouvre(c,o=>{if(id===moi)recu(o)},n=>{if(id!==moi)return;const avant=relais;relais=n;if(n>avant)envoie();if(etape==="attente")affiche()});if(id!==moi)return f.ferme();fil=f;envoie();bat=setInterval(tic,400)}
+const retiens=h=>save("salon",{code,hote:h,id,quand:Date.now()});
+function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:chef()?1:0,part:1});setTimeout(()=>f.ferme(),500)}salle=depart=P=null;gens=new Map;voeu=id=code="";force=tient=place=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
+// Le temps passé en veille ne compte pas : les autres ne se sont pas tus, c'est moi qui dormais
+function reveil(){const d=ici()-eveilA;eveilA=ici();if(d>2500)for(const g of gens.values())g.vu=Math.min(eveilA,g.vu+d)}
+function tic(){reveil();if(ici()-envoiA>1100)envoie();let bouge=false;for(const g of gens.values())if(present(g)&&perdu(g)!==!!g.muet){g.muet=!g.muet;bouge=true;if(g.muet)fil.reveille()}
+ const s=salle;range();releve();if(bouge||salle!==s){recale();maj()}else if(etape==="attente"||etape==="pret"||autreVersion)affiche();accord()}
+const vit=x=>present(gens.get(x))&&!perdu(gens.get(x));
+function pose(t,l){const c=chef();salle={t,l};if(l.includes(id))place=true;if(chef()!==c)retiens(!c)}
+// La liste la plus récente l'emporte. À égalité, la même pour tout le monde
+function adopte(s){const l=Array.isArray(s.l)?s.l.filter(x=>typeof x==="string").slice(0,PLACES):[],t=+s.t||0;if(l.length&&(!salle||t>salle.t||t===salle.t&&l.join()<salle.l.join()))pose(t,l)}
+// Le premier range la liste : il retire ceux qui sont partis ou muets depuis longtemps, et ajoute ceux qui arrivent. Qui revient reprend sa place.
+// Une appli fermée puis rouverte revient sous le même prénom : l'ancienne place part plus vite. Quand c'est plein, un muet laisse la sienne
+function range(){if(!chef())return;const reste=x=>{const g=gens.get(x);return x===id||present(g)&&ici()-g.vu<OUBLI&&!(perdu(g)&&[...gens.values()].some(h=>vit(h.id)&&h.nom===g.nom))};
+ let l=salle.l.filter(reste);const neufs=[...gens.keys()].filter(x=>vit(x)&&!l.includes(x));if(l.length+neufs.length>PLACES)l=neufs.length?l.filter(x=>x===id||vit(x)):l;l=[...l,...neufs].slice(0,PLACES);if(l.join()!==salle.l.join()){pose(salle.t+1,l);envoie()}}
+// Le premier est parti, ou ne répond plus alors que d'autres attendent : le suivant sur la liste prend sa place, ou à défaut quelqu'un qui attend dehors.
+// Celui qui vient d'entrer n'a pas encore entendu tout le monde : il laisse aux autres le temps de parler
+function releve(){if(!id||chef())return;const l=salle?.l||[],c=gens.get(l[0]),neuf=ici()-ouvertA<12000,la=x=>x===id||(gens.has(x)?vit(x):neuf);if(c?present(c)&&ici()-c.vu<15000:neuf)return;
+ const suite=[...l,...[id,...gens.keys()].filter(x=>!l.includes(x)).sort()].filter(la);if(suite[0]!==id||suite.length<2&&(!c||present(c)))return;pose((salle?.t||0)+1,[id,...l.filter(x=>x!==id&&la(x))]);envoie()}
+
+function recu(o){if(!o||typeof o.q!=="string"||o.q===id)return;reveil();if(o.v!==VERSION){if(dedans())autreVersion=ici();else if(o.h)vieux=true;if(phase==="salon")affiche();return}
+ let g=gens.get(o.q);if(o.part){if(present(g)){g.k=Math.max(g.k,+o.k||0);sen_va(g)}return}
+ if(!g)gens.set(o.q,g={id:o.q,k:0,c:0,vu:0,nom:"",voeu:"",recent:[],n:0,b:0,part:true});if(!(o.k>g.k))return;
+ const avant=autres().map(g=>g.id),nom=propre(o.nom),v=["neuf","meme","libre"].includes(o.voeu)?o.voeu:"";let change=nom!==g.nom||v!==g.voeu||!!o.b!==!!g.b||g.muet||g.part;Object.assign(g,{k:o.k,c:+o.c||0,vu:ici(),nom,voeu:v,force:!!o.z,n:+o.n||0,b:!!o.b,muet:false,part:false,r:lit(o.r)});if(Array.isArray(o.vu))g.recent=o.vu.filter(connu).slice(-105);
+ const s=salle;if(o.s)adopte(o.s);range();if(salle!==s)change=true;
+ if(o.e?.[id]){const a=ici()-o.e[id][0]-o.e[id][1];if(a>=0)g.aller=Math.min(g.aller??1e4,a)}
+ if(autres().some(g=>!avant.includes(g.id))&&!occupe()){Son.lampe();try{navigator.vibrate?.(30)}catch{}}
+ // Sa course : le même numéro que la mienne, sinon il l'a quittée
+ const e=P?.eux.find(e=>e.id===g.id);if(e){const h=["course","fini"].includes(etape)&&g.n!==P.n&&ici()-P.t0>6000;if(h!==e.hors){e.hors=h;change=true}if(g.n===P.n)joue(e,o)}
+ if(o.d&&salle?.l[0]===g.id)prends(o.d,g);if(change){recale();maj()}accord()}
+function sen_va(g){const s=salle,la=dedans()&&s.l.includes(g.id)||P?.eux.some(e=>e.id===g.id);g.part=true;g.voeu="";g.force=g.b=false;if(la)note=autres().length?"":`${surnom(g)} a quitté la partie`;range();releve();if(la)Son.sourd();if(la||salle!==s){recale();maj();accord()}}
+// Selon qui est là, le salon change d'étape
+function recale(){const n=autres().length;if(etape==="attente"&&n)etape="ensemble";else if(etape==="ensemble"&&!n)etape="attente";else if(etape==="pret"&&!n){voeu="";force=tient=false;$("ans").blur();if(P)return bilan();etape="attente"}else if(etape==="depart"&&P.eux.every(absent)){voeu="";P=run=null;tient=false;$("ans").blur();etape=n?"ensemble":"attente"}if(n)note=""}
+
+// --- Le départ : quand tous ceux qui sont là veulent la même chose ---
+// Un joueur qui ne se décide pas ne bloque pas les autres : « Partir quand même » (z) lance la course avec ceux qui sont prêts
+const enJeu=l=>l.some(g=>g.b&&!g.muet);
+function accord(){if(!chef()||occupe()||depart&&ici()<depart.t0+1500)return;const l=autres(),moi=etape==="pret",presse=moi&&force||l.some(g=>g.voeu&&g.force),prets=l.filter(g=>g.voeu&&!(presse&&g.muet)),qui=[...(moi?[id]:[]),...prets.map(g=>g.id)];if(qui.length<2||enJeu(l)||!presse&&!(moi&&prets.length===l.length))return;
+ const v=[...new Set([moi?voeu:"libre",...prets.map(g=>g.voeu)].filter(x=>x!=="libre"))];if(v.length>1)return;
+ // Les mêmes questions : celles de la dernière course, même si je ne l'ai pas jouée.
+ // Le numéro d'une course grandit toujours, et finit au hasard : deux téléphones qui en lancent une chacun de leur côté ne les confondent pas
+ const vieille=depart?.n>(P?.n||0)?depart:P,g=v[0]==="meme"&&vieille?"meme":"neuf",joue=vieille&&(vieille===P?joueurs():[{ids:vieille.ids,res:[],deja:vieille.deja},...vieille.qui.map(x=>gens.get(x)).filter(g=>g?.n===vieille.n).map(g=>({ids:vieille.ids,res:g.r}))]);
+ depart={n:(Math.floor(Math.max(P?.n||0,depart?.n||0,...l.map(g=>g.n))/1e6)+1)*1e6+Math.floor(Math.random()*1e6),g,ids:g==="meme"?vieille.ids:freeIds("",[...prets.flatMap(g=>g.recent),...Moi.recent,...(depart?.ids||[])],auj()),qui,deja:g==="meme"?dejaDonnees(joue):null,t0:ici()+3800};if(moi)lance(depart);envoie();if(!moi)maj()}
+// On peut encore entrer dans une course partie depuis peu, si quelqu'un y joue toujours
+function prends(d,g){if(!(d.n>(P?.n||0))||!Array.isArray(d.qui)||!Array.isArray(d.ids)||d.ids.length!==7)return;const j=etape==="pret"&&d.qui.includes(id)&&(d.dans>0||d.dans>-2e4&&d.qui.some(x=>x!==id&&gens.get(x)?.b));if(!d.ids.every(connu)){if(j){vieux=true;affiche()}return}
+ depart={n:+d.n,g:d.g==="meme"?"meme":"neuf",ids:d.ids,qui:d.qui.filter(x=>typeof x==="string").slice(0,PLACES),deja:Array.isArray(d.deja)?d.deja:depart?.n===d.n?depart.deja:null,t0:ici()+d.dans-(g.aller||0)/2};if(j){lance(depart);envoie()}}
+function veut(g){veille();voeu=g;force=false;pretA=ici();etape="pret";tient=true;affiche();$("ans").value="";$("ans").focus({preventScroll:true});envoie();accord()}
 
 // --- Le salon, à la surface ---
 const ferme=()=>{save("nom",propre($("sChamp").value));Mer.nomme(monNom()||"Toi");bientot()};
-function affiche(){if(["course","fini","monte","bilan"].includes(etape))return maj();phase="salon";run=etape==="depart"?run:null;const neuf=$("salon").hidden;montre("salon");$("prof").textContent="À deux";$("pts").replaceChildren();if(neuf){Mer.salon(eau(),monNom()||"Toi");Son.fond(-1)}else Mer.ancre(eau());
+function affiche(){if(["course","fini","monte","bilan"].includes(etape))return maj();phase="salon";run=etape==="depart"?run:null;const neuf=$("salon").hidden,l=autres(),noms=l.map(surnom);montre("salon");$("prof").textContent=["ensemble","pret","depart"].includes(etape)?"Code "+code:"À plusieurs";$("pts").replaceChildren();if(neuf){Mer.salon(eau(),monNom()||"Toi");Son.fond(-1)}else Mer.ancre(eau());etape==="depart"?flotte():Mer.equipage(l.map((g,i)=>({id:g.id,nom:noms[i]})));
  const cree=etape==="code",nomme=etape==="choix"||etape==="ensemble",c=$("sChamp"),avant=c.dataset.k||"",quoi=cree?"code":nomme?"nom":"";$("sForm").hidden=!quoi;if(quoi!==avant){c.dataset.k=quoi;c.value=quoi==="nom"?monNom():"";c.maxLength=quoi==="nom"?12:8;c.placeholder=quoi==="nom"?"Facultatif":"Quatre lettres";c.setAttribute("autocapitalize",quoi==="nom"?"words":"characters");c.setAttribute("enterkeyhint",quoi==="nom"?"done":"go")}
- $("sLabel").textContent=cree?"Le code de la partie":"Ton prénom";$("sVa").hidden=!cree;
- const dit=(haut,titre,mot,ok,alt,seul,f="↓")=>{$("sDit").textContent=haut;$("sTitre").textContent=titre;$("sTitre").hidden=!titre;$("sMot").textContent=mot;for(const[b,t]of[["sOk",ok],["sAlt",alt],["sSeul",seul]]){$(b).hidden=!t;$(b).textContent=t||""}$("sOk").dataset.f=f};
- const ciel=(t,k)=>Mer.ecris(t,k,true),long=ici()-ouvertA;
- if(vieux){ciel("");return dit("","Pas la même version","Retournez tous les deux à l'accueil et attendez un instant : Abysse se met à jour tout seul.")}
- if(etape==="choix"){ciel("");dit("","","Chacun son téléphone, les mêmes questions. Tu vois l'hameçon de l'autre en direct.","Créer une partie","J'ai un code","Sur un seul téléphone")}
+ $("sLabel").textContent=cree?"Le code de la partie":"Ton prénom";$("sVa").hidden=!cree;$("sPars").hidden=true;
+ const pose=(b,t)=>{b=$(b);b.hidden=!t;if(b.textContent!==(t||""))b.textContent=t||""},dit=(haut,titre,mot,ok,alt,seul,f="↓")=>{for(const[b,t]of[["sTitre",titre],["sOk",ok],["sAlt",alt],["sSeul",seul]])pose(b,t);for(const[b,t]of[["sDit",haut],["sMot",mot]])if($(b).textContent!==t)$(b).textContent=t;$("sOk").dataset.f=f};
+ const ciel=(t,k)=>Mer.ecris(t,k,true),long=ici()-ouvertA,inviter=ici()-copieA<2500?"Invitation copiée":"Envoyer l'invitation",ancien=ici()-autreVersion<8000?"Quelqu'un arrive avec une ancienne version d'Abysse, qu'il faut fermer et rouvrir.":"";
+ if(vieux){ciel("");return dit("","Pas la même version","Retournez tous à l'accueil et attendez un instant : Abysse se met à jour tout seul.")}
+ if(etape==="choix"){ciel("");dit("","","De deux à quatre joueurs, chacun son téléphone. Tu vois leurs hameçons en direct.","Créer une partie","J'ai un code","Un téléphone pour deux")}
  else if(cree){ciel("");dit("","","")}
  else if(etape==="attente"){ciel(code,5);const net=relais?"":long>8000?"Pas de connexion. Vérifie Internet.":"Connexion…";
-  if(hote)dit("",lui?.parti?`${L()} a quitté la partie`:"En attente",note||net||"Donne ce code, ou envoie le lien. Garde Abysse ouvert.",ici()-copieA<2500?"Invitation copiée":"Envoyer l'invitation","","","→");
-  else dit("",lui?.parti?`${L()} a quitté la partie`:prise?"Partie complète":"On cherche la partie",prise?"Quelqu'un joue déjà avec ce code.":net||(lui?.parti?"":long>14000?"Personne pour l'instant. Vérifie le code, et que l'autre a bien Abysse ouvert.":"L'autre doit garder Abysse ouvert."))}
- else if(etape==="ensemble"){ciel("");dit("",`${L()} est là`,lui.voeu?`${L()} t'attend.`:`Le premier à finir les sept questions gagne ${BONUS} m. Le plus profond gagne la partie.`,"Lancer ma ligne")}
- else if(etape==="pret"){ciel("");dit(perdu()?`${L()} ne répond plus. Son appli est peut-être fermée.`:lui?.voeu&&lui.voeu!==voeu?`${L()} préfère ${lui.voeu.endsWith("meme")?"les mêmes":"de nouvelles"} questions. La croix pour changer.`:`On attend ${l()}.`,"","")}
+  if(dedans())dit("",note||"En attente",ancien||copie||net||"Donne ce code, ou envoie le lien. Garde Abysse ouvert.",inviter,"","","→");
+  else dit("",complet()?"Partie complète":"On cherche la partie",complet()?"Vous seriez plus de quatre avec ce code.":net||(long>14000?"Personne pour l'instant. Vérifie le code, et que l'autre a bien Abysse ouvert.":"L'autre doit garder Abysse ouvert."))}
+ else if(etape==="ensemble"){ciel("");const prets=l.filter(g=>g.voeu).map(surnom),place=salle.l.length<PLACES,jouent=l.some(g=>g.b);
+  dit("",jouent?"Course en cours":l.length>1?`Vous êtes ${["trois","quatre"][l.length-2]}`:`${noms[0]} est là`,ancien||copie||(jouent?"Tu joueras la prochaine, dès qu'ils remontent.":prets.length?accorde(prets,"t'attend.","t'attendent."):chef()&&place?`Tout le monde est là\u00a0? Lance ta ligne. Le premier à finir gagne ${BONUS}\u00a0m.`:`Le premier à finir gagne ${BONUS}\u00a0m. Le plus profond l'emporte.`),"Lancer ma ligne",place?inviter:"");$("sAlt").dataset.f="→"}
+ else if(etape==="pret"){ciel("");const muets=l.filter(g=>g.muet).map(surnom),veulent=w=>l.filter(g=>g.voeu===w).map(surnom),contre=voeu==="neuf"?veulent("meme"):voeu==="meme"?veulent("neuf"):[],lents=l.filter(g=>!g.voeu),mixte=voeu==="libre"&&veulent("meme").length&&veulent("neuf").length;
+  dit(contre.length?`${accorde(contre,"préfère","préfèrent")} ${voeu==="neuf"?"les mêmes":"de nouvelles"} questions. La croix pour changer.`:mixte?"Les autres se mettent d'accord sur les questions.":muets.length?`${accorde(muets,"ne répond plus. Son appli est peut-être fermée.","ne répondent plus.")}`:l.some(g=>g.b)?"On attend la fin de la course.":lents.length?`On attend ${liste(lents.map(surnom).map(bas1))}.`:"C'est parti.","","");
+  $("sPars").hidden=!(!force&&!contre.length&&!mixte&&lents.length&&lents.length<l.length&&!enJeu(l)&&ici()-pretA>6000)}
  else if(etape==="depart")dit("","","")}
 const salon=()=>{coupe();etape="choix";affiche()};
 const rejoint=c=>{c=String(c).toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4||[...c].some(x=>!LETTRES.includes(x)))return false;$("sChamp").blur();branche(c,false);return true};
 function cree(){let c;do c=Ligne.alea(4,LETTRES);while(/FDP|NTM|PD|TG|SS|KK/.test(c));branche(c,true)}
-async function invite(){const url=ADRESSE+"?r="+code,text=`Viens jouer avec moi sur Abysse. Code : ${code}`;try{if(navigator.share)await navigator.share({title:"Abysse",text,url});else{await navigator.clipboard.writeText(text+"\n"+url);copieA=ici();Son.corde(3);affiche()}}catch(e){if(e?.name!=="AbortError"){note=url;affiche()}}}
+let copie="";
+async function invite(){const url=ADRESSE+"?r="+code,text=`Viens jouer avec moi sur Abysse. Code : ${code}`;try{if(navigator.share)await navigator.share({title:"Abysse",text,url});else{await navigator.clipboard.writeText(text+"\n"+url);copieA=ici();Son.corde(3);affiche();setTimeout(()=>phase==="salon"&&affiche(),2600)}}catch(e){if(e?.name!=="AbortError"){copie=url;affiche();setTimeout(()=>copie="",2e4)}}}
 
 // --- La course ---
 const milieu=()=>{const b=$("res").hidden?haut()+60:$("res").offsetTop+$("res").offsetHeight,v=vue();return Math.round(Math.max(Math.min(b+130,v-44),(b+v)/2))};
-function lance(d){const bis=d.g==="meme"&&P,deja=bis?dejaDonnees([P.moi,P.eux]):null;clearTimeout(suite);
- run={day:0,ligne:1,theme:"",ids:d.ids,res:[],...(bis?{bis:1,deja}:{})};P={n:d.n,ids:d.ids,t0:d.t0,l:0,x:0,f:null,sans:false,prem:null,moi:run,eux:{ids:d.ids,res:[]},b:{l:0,x:0,t:0,f:null}};vues(d.ids);garde();voeu="";etape="depart";affiche();
- const p=P;let s=0,jete=false;const tic=()=>{if(P!==p||etape!=="depart")return;const r=p.t0-ici(),n=Math.ceil((r-800)/1e3);if(r<=0){etape="course";Mer.ecris("");$("rival").hidden=false;demande(true);return maj()}
-  if(n>0&&n<4&&n!==s){s=n;Mer.ecris(String(n),innerHeight<700?6:8,true);Son.coeur(n)}else if(n<=0&&!jete){jete=true;Mer.ecris("");Mer.jette();Son.lance()}setTimeout(tic,Math.min(40,r))};tic()}
-const absent=()=>!la()||!!lui.hors;
-// Le premier à finir, mesuré depuis le même départ : 0 c'est moi, 1 c'est l'autre, null on ne sait pas encore
-const premier=()=>{const a=P.f,b=P.b.f;if(a!=null&&b!=null)return a<b||a===b&&hote?0:1;if(a!=null)return P.b.t>=a||P.sans||absent()?0:null;return b!=null&&ici()-P.t0>b?1:null};
-const fond=i=>total(i?P.eux:P.moi)*10+(P.prem===i?BONUS:0);
-function joueLui(o){const b=P.b,n=P.eux.res.length,r=(Array.isArray(o.r)?o.r:[]).slice(0,7).map(x=>{const t=Number.isInteger(x?.[0])&&x[0]>=0&&x[0]<6?x[0]:-1;return{t,p:t<0?0:PTS[t],name:t<0?"":String(x[1]??"").slice(0,70),raw:""}});if(r.length<n)return;
- b.t=Math.max(b.t,+o.t||0);if(r.length===7&&Number.isFinite(o.f)&&b.f==null){b.f=o.f;envoie()}P.eux.res=r;if(o.x>b.x)Mer.autreRate();else if(o.l>b.l)Mer.autreLettre();b.l=+o.l||0;b.x=+o.x||0;
- if(r.length>n){const d=r.at(-1);d.t<0?Mer.autreRate():Mer.autre(fond(1),d.t)}maj()}
-// Tout ce qui dépend des deux joueurs : le bonus, la ligne de l'autre en haut de l'écran, l'attente, la fin
-function maj(){if(["choix","code","attente","ensemble","pret","depart"].includes(etape))return affiche();if(!P)return;
- if(P.prem==null&&(P.prem=premier())!=null){if(P.prem){Mer.autre(fond(1),null);Son.lampe();if(etape==="course"&&phase==="ask"&&!$("msg").textContent)dit(`${L()} a fini, +${BONUS} m. Coule plus bas !`)}}
- const e=P.eux,etat=absent()?"a quitté":lui.muet?"hors réseau":fmt(fond(1))+" m";$("rival").replaceChildren(...[["span",L()],["b",etat]].map(([b,t])=>Object.assign(document.createElement(b),{textContent:t})),Object.assign(document.createElement("div"),{className:"pts",innerHTML:points(e)}));
- if(etape==="bilan")return voeux();if(etape!=="fini")return;const n=Math.min(7,e.res.length+1),seul=absent()||lui.muet;prime();
- $("sTitre").hidden=false;$("sTitre").textContent=P.prem===0?"Fini en tête":"Tout en bas";$("sMot").textContent=(P.prem===0?`+${BONUS} m. `:"")+(P.b.f!=null?"On remonte ensemble.":absent()?`${L()} a quitté la course.`:lui.muet?`${L()} a perdu le réseau. Ça peut revenir.`:`${L()} en est à la question\u00a0${n}.`);$("sOk").hidden=!seul||P.b.f!=null;$("sOk").textContent="Remonter sans attendre";$("sOk").dataset.f="↑";if(P.b.f!=null)remonte()}
+function lance(d){const deja=d.g==="meme"?d.deja||(P?dejaDonnees(joueurs()):[]):null;clearTimeout(suite);run={day:0,ligne:1,theme:"",ids:d.ids,res:[],...(deja?{bis:1,deja}:{})};
+ P={n:d.n,ids:d.ids,qui:d.qui,t0:d.t0,l:0,x:0,f:null,sans:false,prem:null,moi:run,eux:d.qui.filter(x=>x!==id).map(x=>{if(!gens.has(x))gens.set(x,{id:x,k:0,c:0,vu:ici(),nom:"",voeu:"",recent:[],n:0});return{id:x,nom:gens.get(x).nom||(d.qui.length>2?"Joueur "+(d.qui.indexOf(x)+1):"L'autre"),ids:d.ids,res:[],l:0,x:0,t:0,f:null,hors:false}})};
+ const c=brefs(P.eux.map(e=>e.nom),P.eux.length>2?3:P.eux.length>1?4:12);P.eux.forEach((e,i)=>e.court=c[i]);vues(d.ids);garde();voeu="";force=false;etape="depart";affiche();const p=P;let s=0,jete=false;const top=()=>{if(P!==p||etape!=="depart")return;const r=p.t0-ici(),n=Math.ceil((r-800)/1e3);if(r<=0){etape="course";Mer.ecris("");$("rival").hidden=false;demande(true);return maj()}
+  if(n>0&&n<4&&n!==s){s=n;Mer.ecris(String(n),innerHeight<700?6:8,true);Son.coeur(n)}else if(n<=0&&!jete){jete=true;Mer.ecris("");Mer.jette();Son.lance()}setTimeout(top,Math.min(40,r))};top()}
+const joueurs=()=>[P.moi,...P.eux],absent=e=>!present(gens.get(e.id))||e.hors,muet=e=>!!gens.get(e.id)?.muet;
+// Le premier à finir, mesuré depuis le même départ : 0 c'est moi, puis les autres. null : quelqu'un a peut-être fini avant, on ne sait pas encore
+const premier=()=>{const l=[{id,f:P.f,t:ici()-P.t0,moi:1},...P.eux],c=l.filter(x=>x.f!=null).sort((a,b)=>a.f-b.f||P.qui.indexOf(a.id)-P.qui.indexOf(b.id))[0];return c&&l.every(x=>x===c||x.f!=null||x.t>=c.f||!x.moi&&(P.sans||absent(x)))?l.indexOf(c):null};
+const fond=i=>total(joueurs()[i])*10+(P.prem===i?BONUS:0),flotte=()=>Mer.equipage(P.eux.map((e,i)=>({...e,m:fond(i+1)})).filter(e=>!absent(e)));
+function lit(r){return(Array.isArray(r)?r:[]).slice(0,7).map(x=>{const t=Number.isInteger(x?.[0])&&x[0]>=0&&x[0]<6?x[0]:-1;return{t,p:t<0?0:PTS[t],name:t<0?"":String(x[1]??"").slice(0,70),raw:""}})}
+function joue(e,o){const n=e.res.length,r=lit(o.r);if(r.length<n)return;
+ e.t=Math.max(e.t,+o.t||0);if(r.length===7&&Number.isFinite(o.f)&&e.f==null){e.f=o.f;envoie()}e.res=r;if(o.x>e.x)Mer.autreRate(e.id);else if(o.l>e.l)Mer.autreLettre(e.id);e.l=+o.l||0;e.x=+o.x||0;
+ if(r.length>n){const d=r.at(-1);d.t<0?Mer.autreRate(e.id):Mer.autre(e.id,fond(P.eux.indexOf(e)+1),d.t,e.f!=null)}maj()}
+// Tout ce qui dépend des autres : le bonus, leurs lignes en haut de l'écran, l'attente, la fin
+function maj(){if(["choix","code","attente","ensemble","pret","depart"].includes(etape))return affiche();if(!P)return;const duel=P.eux.length<2;
+ if(P.prem==null&&(P.prem=premier())!=null&&P.prem){const e=P.eux[P.prem-1];Mer.autre(e.id,fond(P.prem),null,true);Son.lampe();if(etape==="course"&&phase==="ask"&&!$("msg").textContent)dit(`${e.nom} a fini, +${BONUS}\u00a0m.${e.nom.length<10?" Coule plus bas\u00a0!":""}`)}
+ const R=$("rival"),trois=P.eux.length>2,noms=duel?P.eux.map(e=>e.nom):brefs(P.eux.map(e=>e.nom),trois?3:6),h=P.eux.map((e,i)=>{const m=fond(i+1),z=absent(e)?duel?"a quitté":"×":muet(e)?duel?"hors réseau":"…":duel?fmt(m)+" m":trois&&innerWidth<390?m:fmt(m),nom=`<span>${esc(noms[i])}</span><b>${z}</b>`,pts=`<div class="pts">${points(e)}</div>`;return duel?nom+pts:`<div class="col${absent(e)?" parti":""}"><p>${nom}</p>${pts}</div>`}).join("");R.classList.toggle("flotte",!duel);if(R.dataset.h!==h){R.dataset.h=h;R.innerHTML=h}
+ if(etape==="course"||etape==="fini")flotte();if(etape==="bilan")return voeux();if(etape!=="fini")return;
+ const reste=P.eux.filter(e=>e.f==null&&!absent(e)),vus=reste.filter(e=>!muet(e)),fini=P.sans||!reste.length&&P.eux.some(e=>e.f!=null),q=e=>`la question\u00a0${Math.min(7,e.res.length+1)}`;prime();
+ $("sTitre").hidden=false;$("sTitre").textContent=P.prem===0?"Fini en tête":"Tout en bas";$("sMot").textContent=(P.prem===0?`+${BONUS}\u00a0m. `:"")+(fini?P.eux.some(e=>!absent(e))?"On remonte ensemble.":"On remonte.":vus.length?vus.map((e,i)=>i?`${e.nom} à ${q(e)}`:`${e.nom} en est à ${q(e)}`).join(", ")+".":reste.length?accorde(reste.map(e=>e.nom),"a perdu le réseau. Ça peut revenir.","ont perdu le réseau. Ça peut revenir."):duel?`${P.eux[0].nom} a quitté la course.`:"Tout le monde a quitté la course.");
+ $("sOk").hidden=fini||vus.length>0;$("sOk").textContent="Remonter sans attendre";$("sOk").dataset.f="↑";if(fini)remonte()}
 function prime(){if(P.prem!==0||P.fete||phase!=="attente")return;P.fete=true;Son.arrive(3);profondeur(fond(0));Mer.attente(fond(0),milieuFini())}
 const milieuFini=()=>Math.round((haut()+40+innerHeight-$("sBas").offsetHeight-18-marge().bas)/2);
+const rangs=z=>z.map(v=>1+z.filter(w=>w>v).length),monRang=()=>{const z=joueurs().map((_,i)=>fond(i)),r=rangs(z)[0];return r===1?"En tête":`${r}e sur ${z.length}`};
 // Ma réponse coule, puis la question suivante arrive toute seule. Le clavier reste ouvert : on enchaîne
-async function recoit(x,titre,mot){const r=run,p=P,z=total(r)*10;clearTimeout(suite);r.res.push(x);if(r.res.length===7)p.f=Math.round(ici()-p.t0);envoie();perles();Mer.peur(false);$("sur").hidden=true;$("pied").hidden=false;phase="drop";$("res").hidden=true;montre("drop");
+async function recoit(x,titre,mot){const r=run,p=P,z=total(r)*10;clearTimeout(suite);r.res.push(x);if(r.res.length===7)p.f=ici()-p.t0;envoie();perles();Mer.peur(false);$("sur").hidden=true;$("pied").hidden=false;phase="drop";$("res").hidden=true;montre("drop");
  const encore=()=>run===r&&P===p&&phase==="drop";if(x.t<0){Son.perdu();Mer.rien(milieu())}else{Son.lache();await Mer.lacher(x.name,x.t,z,milieu());if(!encore())return;Son.arrive(x.t);try{navigator.vibrate?.(x.t>3?[30,40,80]:25)}catch{}profondeur(z+x.p*10)}
  if(r.res.length===7){await pause(x.t<0?500:900);return encore()&&arrivee()}
- phase="res";$("tier").textContent=titre;$("tier").style.color=$("gain").style.color=x.t<0?"":TIERS[x.t].c;$("gain").textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("mot").textContent=mot||"";montre("res");x.t<0?Mer.ancre(milieu()):Mer.rejoindre(z+x.p*10,milieu());suite=setTimeout(saute,mot?2300:1150)}
+ phase="res";$("tier").textContent=titre;$("tier").style.color=$("gain").style.color=x.t<0?"":TIERS[x.t].c;$("gain").textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("mot").textContent=mot||(p.eux.length>1?monRang():"");montre("res");x.t<0?Mer.ancre(milieu()):Mer.rejoindre(z+x.p*10,milieu());suite=setTimeout(saute,mot?2300:1150)}
 function saute(){clearTimeout(suite);if(phase==="res"&&run?.ligne)demande()}
-function arrivee(){etape="fini";phase="attente";tient=false;$("ans").blur();$("sForm").hidden=$("sAlt").hidden=$("sSeul").hidden=$("sOk").hidden=true;$("sDit").textContent="";montre("salon");Mer.attente(total(run)*10,milieuFini());maj()}
-async function remonte(){if(etape!=="fini")return;etape="monte";const p=P;await pause(P.prem===0?2300:1300);if(P!==p||etape!=="monte")return;phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterDeux(enTete(),fmt(fond(0))+" m",fmt(fond(1))+" m");if(P===p&&etape==="monte")bilan()}
+function arrivee(){etape="fini";phase="attente";tient=false;$("ans").blur();$("sForm").hidden=$("sAlt").hidden=$("sSeul").hidden=$("sOk").hidden=$("sPars").hidden=true;$("sDit").textContent="";montre("salon");Mer.attente(total(run)*10,milieuFini());maj()}
+async function remonte(){if(etape!=="fini")return;etape="monte";const p=P;await pause(P.prem===0?2300:1300);if(P!==p||etape!=="monte")return;phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterTous(enTete(),fmt(fond(0))+" m",Object.fromEntries(P.eux.map((e,i)=>[e.id,fmt(fond(i+1))+" m"])));if(P===p&&etape==="monte")bilan()}
 
-// --- Le bilan : les deux bateaux en haut, puis la revanche ---
+// --- Le bilan : les bateaux en haut, puis la revanche ---
 const enTete=()=>Math.round(Math.max(marge().haut+150,Math.min(230+marge().haut,innerHeight*.34))/2)*2;
-function bilan(){etape="bilan";voeu="";tient=false;$("ans").blur();run=P.moi;const a=fond(0),b=fond(1),y=enTete(),prem=P.prem===0?`Tu as fini en premier, +${BONUS} m.`:P.prem===1?`${L()} a fini en premier, +${BONUS} m.`:"";
- Duo.page({haut:y+78-marge().haut,tete:"À deux",titre:a===b?"Égalité parfaite":a>b?"Tu gagnes":`${esc(L())} gagne`,dire:esc(`${a===b?"Personne ne lâche.":`${fmt(Math.abs(a-b))} m ${a>b?"plus bas que "+l():"de plus que toi"}.`} ${prem}`),noms:[monNom()||"Toi",L()],j:[P.moi,P.eux],plus:[0,1].map(i=>P.prem===i?BONUS/10:0),nu:1,encore:m=>veut(m?"meme":"neuf"),sortir:quitte});Mer.salon(y,monNom()||"Toi",true);a===b||Son[a>b?"arrive":"sourd"](4);voeux()}
-function voeux(){const v=$("voeu");if(!v)return;const p=!la(),g=lui?.voeu===(P.n+1)+":meme"?"meme":lui?.voeu===(P.n+1)+":neuf"?"neuf":"";for(const b of["encore","meme"])$(b).disabled=p;v.textContent=p?`${L()} a quitté la partie.`:g?`${L()} veut ${g==="meme"?"rejouer les mêmes questions":"de nouvelles questions"}.`:BIS;v.classList.toggle("appel",!!g&&!p)}
+function bilan(){etape="bilan";voeu="";tient=false;$("ans").blur();run=P.moi;const y=enTete(),l=joueurs(),n=l.length,z=l.map((_,i)=>fond(i)),r=rangs(z),noms=[monNom()||"Toi",...P.eux.map(e=>e.nom)],ordre=z.map((_,i)=>i);if(n>2)ordre.sort((a,b)=>z[b]-z[a]||a-b);
+ const tete=ordre.filter(i=>r[i]===1),seul=tete.length<2,autre=Math.max(...z.filter((_,i)=>i!==tete[0])),prem=P.prem===0?`Tu as fini en premier, +${BONUS}\u00a0m.`:P.prem?`${P.eux[P.prem-1].nom} a fini en premier, +${BONUS}\u00a0m.`:"";
+ const titre=!seul?n>2?`${liste(tete.map(i=>i?noms[i]:"Toi"))} à égalité`:"Égalité parfaite":tete[0]?`${noms[tete[0]]} gagne`:"Tu gagnes",ecart=!seul?r[0]===1?"Il va falloir une revanche.":`Tu es ${r[0]}e.`:tete[0]?n>2?`Tu es ${r[0]}e, ${fmt(z[tete[0]]-z[0])} m plus haut.`:`${fmt(z[1]-z[0])} m de plus que toi.`:`${fmt(z[0]-autre)} m plus bas que ${n>2?liste(ordre.filter(i=>r[i]===2).map(i=>noms[i])):bas1(noms[1])}.`;
+ Duo.page({haut:y+78-marge().haut,tete:["À deux","À trois","À quatre"][n-2],titre:esc(titre),dire:esc(`${ecart} ${prem}`),noms:ordre.map(i=>noms[i]),courts:brefs(ordre.map(i=>noms[i]),4),j:ordre.map(i=>l[i]),plus:ordre.map(i=>P.prem===i?BONUS/10:0),nu:n<3,encore:m=>veut(m?"meme":"neuf"),sortir:quitte});Mer.salon(y,monNom()||"Toi",true);Mer.equipage(autres().map(g=>({id:g.id,nom:surnom(g)})));seul&&Son[tete[0]?"sourd":"arrive"](4);voeux()}
+function voeux(){const v=$("voeu");if(!v)return;const l=autres(),veulent=w=>l.filter(g=>g.voeu===w).map(surnom),a=veulent("neuf"),b=veulent("meme"),dits=[a.length&&accorde(a,"veut","veulent")+" de nouvelles questions.",b.length&&accorde(b,"veut","veulent")+" rejouer les mêmes questions."].filter(Boolean).join(" ");for(const x of["encore","meme"])$(x).disabled=!l.length;
+ const partis=l.some(g=>g.b&&g.n>P.n);v.textContent=partis?"Course en cours. Tu joueras la prochaine.":l.length?dits||BIS:complet()?"La partie est complète.":P.eux.length<2?`${P.eux[0].nom} a quitté la partie.`:"Tout le monde est parti.";v.classList.toggle("appel",!!dits||partis);Mer.equipage(l.map(g=>({id:g.id,nom:surnom(g)})))}
 
 // --- La croix, le réveil, le lien ---
 function quitte(){coupe();etape="";home()}
-function croix(){if(etape==="code"){etape="choix";return affiche()}if(etape==="pret"){voeu="";tient=false;$("ans").blur();envoie();if(P)return bilan();etape=la()?"ensemble":"attente";return affiche()}
- if(la()&&etape!=="choix"&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";if(phase==="ask")dit(m,true);else if(etape==="depart")$("sDit").textContent=m;else if(phase==="salon"||phase==="attente")$("sMot").textContent=m;else $("rival").textContent=m;return}sur=-9e9;quitte()}
+function croix(){if(etape==="code"){etape="choix";return affiche()}if(etape==="pret"){voeu="";force=tient=false;$("ans").blur();envoie();if(P)return bilan();etape=autres().length?"ensemble":"attente";return affiche()}
+ if(etape!=="choix"&&(autres().length||occupe()&&P.eux.some(e=>!absent(e)))&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";if(phase==="ask")dit(m,true);else if(etape==="depart")$("sDit").textContent=m;else if(phase==="salon"||phase==="attente")$("sMot").textContent=m;else{$("rival").textContent=m;delete $("rival").dataset.h}return}sur=-9e9;quitte()}
 const relie=()=>!!fil;
-document.addEventListener("visibilitychange",()=>{if(document.hidden||!fil)return;if(lui)lui.vu=Math.max(lui.vu,ici()-SILENCE+5000);fil.reveille();envoie();veille()});addEventListener("online",()=>fil?.reveille());
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!fil)return;reveil();fil.reveille();envoie();veille()});addEventListener("online",()=>fil?.reveille());
 // Une invitation ouverte depuis un message, ou un salon que le téléphone a fermé pendant qu'on envoyait le code
 function rouvre(){const c=new URLSearchParams(location.search).get("r"),s=load("salon",null);if(c){try{history.replaceState(null,"",location.pathname)}catch{}if(rejoint(c))return true}if(s?.code&&s.hote&&Date.now()-s.quand<6e5){branche(String(s.code),true,String(s.id));return true}return false}
 return{BONUS,salon,rejoint,rouvre,recoit,saute,croix,relie,envoie,place:()=>Mer.ancre(phase==="attente"?milieuFini():eau()),milieu,
  lettre(){if(P){P.l++;bientot()}},rate(){if(P){P.x++;bientot()}},
- pret(){$("sOk").onclick=()=>{if(etape==="choix")cree();else if(etape==="attente")invite();else if(etape==="ensemble")veut("neuf");else if(etape==="fini"){P.sans=true;maj();if(etape==="fini"){P.b.f=Infinity;maj()}}};$("sAlt").onclick=()=>{if(etape!=="choix")return;etape="code";affiche();$("sChamp").focus({preventScroll:true})};$("sSeul").onclick=()=>{etape="";Mer.accueil();Duo.commence()};
+ pret(){$("bDuo").textContent="À plusieurs";$("sOk").onclick=()=>{if(etape==="choix")cree();else if(etape==="attente")invite();else if(etape==="ensemble")veut("libre");else if(etape==="fini"){P.sans=true;maj()}};$("sAlt").onclick=()=>{if(etape==="ensemble")return invite();if(etape!=="choix")return;etape="code";affiche();$("sChamp").focus({preventScroll:true})};$("sSeul").onclick=()=>{etape="";Mer.accueil();Duo.commence()};$("sPars").onclick=()=>{$("ans").focus({preventScroll:true});force=true;envoie();accord();if(etape==="pret")affiche()};
   const va=()=>{if(etape!=="code")return $("sChamp").blur();if(!rejoint($("sChamp").value)){$("sDit").textContent="Un code a quatre lettres, sans voyelle.";Son.non()}};$("sVa").onclick=va;$("sChamp").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();va()}};
   $("sChamp").oninput=()=>{Son.touche();if(etape!=="code")return ferme();const c=$("sChamp").value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);$("sChamp").value=c;$("sDit").textContent="";if(c.length===4)va()};$("mer").addEventListener("pointerdown",()=>{if(phase==="res")saute();else if(phase==="salon")$("sChamp").blur()})},
- _test:()=>({etape,code,hote,id,relais,lui,voeu,P,fond:P&&[fond(0),fond(1)]})}})();
+ _test:()=>({etape,code,id,relais,salle,chef:chef(),gens:[...gens.values()],autres:autres(),voeu,P,fond:P&&joueurs().map((_,i)=>fond(i))})}})();
 </script>
 <script>
 // Déroulé d'une plongée : question, correction à confirmer, chute de la réponse, résultat, bilan.
