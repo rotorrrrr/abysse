@@ -41,9 +41,12 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <div id="dock"><button class="go" id="daily" data-f="↓"></button><button id="bFree" aria-expanded="false" aria-controls="themes">Plongée libre</button><div id="themes" hidden></div><div id="menu"><button id="bDuo">À deux</button><button id="bCarnet">Carnet</button></div><p id="stats"></p></div>
 </section>
 <style>
-#hud{top:0;left:0;right:0;padding:calc(8px + var(--haut)) calc(var(--bord) - 12px) 0 var(--bord)}#prof{font-size:22px;min-width:7ch}#pts{display:flex;gap:6px}#pts i{width:8px;height:8px;background:rgba(236,232,218,.28)}#pts i.ici{background:var(--os);animation:clin 1s steps(2) infinite}#pts i.rate{background:none;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}@keyframes clin{50%{opacity:.35}}#hud.deux #pts{display:none}
+#hud{top:0;left:0;right:0;padding:calc(8px + var(--haut)) calc(var(--bord) - 12px) 0 var(--bord)}#prof{font-size:22px;min-width:7ch}.pts{display:flex;gap:6px}.pts i{width:8px;height:8px;background:rgba(236,232,218,.28)}.pts i.ici{background:var(--os);animation:clin 1s steps(2) infinite}.pts i.rate{background:none;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}@keyframes clin{50%{opacity:.35}}#hud.deux #pts{display:none}
+#hud.ciel{color:var(--on)}#rival{position:absolute;left:var(--bord);top:calc(62px + var(--haut));display:flex;align-items:center;gap:12px}#hud.serre #rival{top:calc(54px + var(--haut))}
+/* En ligne : les deux rangées de points l'une sous l'autre, pour comparer d'un coup d'œil */
+#rival,#hud.course #pts{right:calc(var(--bord) + 90px)}#hud.course #pts{position:absolute}#rival{justify-content:space-between}#rival span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rival b{flex:none}#rival .pts{flex:none;margin-left:auto}.course .pts{gap:4px}.course .pts i{width:6px;height:6px}.course~#ask.loin{animation-delay:.4s}
 </style>
-<div id="hud" class="ligne bouts" hidden><b id="prof">0 m</b><div id="pts" aria-hidden="true"></div><div class="ligne" style="gap:0"><button class="ic son"></button><button class="ic" id="quit" aria-label="Quitter la plongée"><svg viewBox="0 0 11 11"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H9v1H8v1H7v1h1v1h1v1h1v2H8V9H7V8H6V7H5v1H4v1H3v1H1V8h1V7h1V6h1V5H3V4H2V3H1z"/></svg></button></div></div>
+<div id="hud" class="ligne bouts" hidden><b id="prof">0 m</b><div id="pts" class="pts" aria-hidden="true"></div><div class="ligne" style="gap:0"><button class="ic son"></button><button class="ic" id="quit" aria-label="Quitter la plongée"><svg viewBox="0 0 11 11"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H9v1H8v1H7v1h1v1h1v1h1v2H8V9H7V8H6V7H5v1H4v1H3v1H1V8h1V7h1V6h1V5H3V4H2V3H1z"/></svg></button></div><div id="rival" hidden></div></div>
 <style>
 #ask{top:calc(62px + var(--haut));left:var(--bord);right:var(--bord)}#ask.vient{animation:vient .3s steps(5) both}#ask.loin{animation-delay:.9s}@keyframes vient{from{opacity:0;transform:translateY(10px)}}
 #sec{font-size:22px}#q{font-size:27.5px;line-height:1.2;margin:4px 0 8px}#form{display:flex;align-items:center;gap:12px}
@@ -52,6 +55,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 #ask.non form{animation:non .3s steps(6)}@keyframes non{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 #pied{min-height:48px}#skip{flex:none}#pied.err #msg{color:#ffb09d}#sur{padding-top:12px;animation:vient .2s steps(3)}#sur p{font-size:22px;line-height:1.3;margin-bottom:12px;overflow-wrap:anywhere}#sur b{color:#fff;border-bottom:2px solid var(--feu)}#sur .ligne{flex-wrap:wrap}#sur button{flex:1 1 110px;max-width:220px;justify-content:center}#sur .liste button{flex:1 1 100%;max-width:none;justify-content:flex-start}
 .serre#ask{top:calc(54px + var(--haut))}.serre #q{font-size:22px;margin:0}.serre #ans{height:50px}.serre #sur{padding-top:8px}.serre #sur p{margin-bottom:8px}.serre #sur button{min-height:48px}.tasse #q,.tasse #sur p,.tasse #sur .liste button{font-size:16.5px}
+#ask.fantome{opacity:0;animation:none}.fantome *{pointer-events:none!important}
 </style>
 <section id="ask" hidden>
 <div class="ligne bouts"><span id="num"></span><b id="sec" role="timer"></b></div><h2 id="q"></h2>
@@ -62,25 +66,32 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 </section>
 <style>
 #res{left:var(--bord);right:var(--bord);bottom:calc(18px + var(--bas));animation:vient .3s steps(5)}#tier{font-size:22px}#gain{display:block;font-size:55px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}#mot{max-width:32em;margin-bottom:16px}#res .go{width:calc(100% - 4px)}#claim{width:100%;margin-top:4px}
+#res.court{top:calc(94px + var(--haut));bottom:auto}#res.court #gain{font-size:33px;margin:0}#res.court #mot{margin:6px 0 0}#res.court button{display:none}
 </style>
 <section id="res" aria-live="polite" hidden><h2 id="tier"></h2><b id="gain"></b><p id="mot"></p><button class="go" id="next"></button><button id="claim" hidden>Ma réponse était juste</button></section>
 <style>
 #tour,#duel{left:var(--bord);right:var(--bord);bottom:calc(18px + var(--bas));animation:vient .3s steps(5)}#tour h2,#duel h2{font-size:27.5px;line-height:1.2;margin:2px 0 8px}#tour p,#duel>p{max-width:32em;margin-bottom:16px}#tour .go,#duel .go{width:calc(100% - 4px)}
 #duel .main{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-top:2px dotted rgba(236,232,218,.4);padding:10px 0;margin:0}#duel .main small{display:block;font-size:inherit;opacity:.78}#duel .main b{font-size:22px;line-height:1.25;overflow-wrap:anywhere}#duel .main .p{flex:none;font-size:22px}
 </style>
+<style>
+#salon{inset:0;padding:calc(62px + var(--haut)) var(--bord) calc(18px + var(--bas));display:flex;flex-direction:column;justify-content:space-between}#sHaut{color:var(--on)}#sForm{display:flex;align-items:center;gap:12px}#sHaut label{display:block;flex:1}#sChamp{display:block;width:100%;font:inherit;font-size:22px;height:50px;padding:0;color:inherit;background:none;border:0;border-bottom:2px dotted;border-radius:0;outline:none;caret-color:var(--feu);-webkit-appearance:none}#sChamp:focus{border-bottom-style:solid}#sChamp::placeholder{color:inherit;opacity:.5}#sVa{width:50px;min-height:50px;padding:0;justify-content:center;flex:none;align-self:flex-end}#sDit{font-size:22px;line-height:1.3;max-width:20em}#sForm:not([hidden])+#sDit{font-size:inherit;padding-top:8px}
+#sBas{text-shadow:2px 0 var(--fond),-2px 0 var(--fond),0 2px var(--fond),0 -2px var(--fond)}#sBas h2{font-size:27.5px;line-height:1.2;margin:2px 0 8px}#sBas p{max-width:32em;margin-bottom:16px;overflow-wrap:anywhere}#sBas .go,#sBas .alt{width:calc(100% - 4px);text-shadow:none}#sBas .alt{margin-top:12px}#sSeul{width:100%;margin-top:6px;padding:0 18px;text-align:left;font-size:22px}
+</style>
+<section id="salon" hidden><div id="sHaut"><div id="sForm"><label><span id="sLabel"></span><input id="sChamp" autocomplete="off" autocorrect="off" spellcheck="false"></label><button class="go" id="sVa" data-f="↓" aria-label="Rejoindre la partie"></button></div><p id="sDit" aria-live="polite"></p></div>
+<div id="sBas"><h2 id="sTitre"></h2><p id="sMot" aria-live="polite"></p><button class="go" id="sOk"></button><button class="alt" id="sAlt" data-f="→"></button><button id="sSeul"></button></div></section>
 <section id="tour" hidden><span id="tourNum"></span><h2 id="tourNom"></h2><p id="tourMot" aria-live="polite"></p><button class="go" id="tourOk" data-f="↓"></button></section>
 <section id="duel" aria-live="polite" hidden><p class="main"><span><small id="nomA"></small><b id="motA"></b></span><span class="p" id="ptA"></span></p><p class="main"><span><small id="nomB"></small><b id="motB"></b></span><span class="p" id="ptB"></span></p><p id="duelMot"></p><button class="go" id="duelOk"></button></section>
 <style>
 .page{inset:0;overflow-y:auto;pointer-events:auto;padding:calc(8px + var(--haut)) var(--bord) calc(40px + var(--bas));-webkit-overflow-scrolling:touch}.page h2{font-size:22px}
-#profil{display:block;width:100%;height:210px;margin:24px 0 2px;overflow:visible;shape-rendering:crispEdges}#profil text{font:16.5px "Departure Mono",monospace}#profil g{transition:opacity .12s}#profil g.non{opacity:0}
-.actes{flex-wrap:wrap;gap:14px;margin:24px 0 30px}.actes button{flex:1 1 280px}
+#profil{display:block;width:100%;height:clamp(120px,calc(100vh - 512px - var(--haut) - var(--bas)),210px);margin:24px 0 2px;overflow:visible;shape-rendering:crispEdges}#profil text{font:16.5px "Departure Mono",monospace}#profil g{transition:opacity .12s}#profil g.non{opacity:0}
+.actes{align-items:stretch;gap:14px;margin:18px 0 14px}.aide,#voeu{max-width:32em;margin-bottom:28px}.aide{opacity:.8}#voeu.appel{font-size:22px;line-height:1.3}.actes button:disabled{opacity:.35}#outils{gap:22px}.actes button{flex:1 1 0;padding:9px 10px}.actes button::after{display:none}@media (max-width:359px){.actes button{font-size:16.5px}}
 details{border-top:2px dotted rgba(236,232,218,.4)}summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;min-height:56px}summary::-webkit-details-marker{display:none}summary small{display:block;font-size:inherit;opacity:.78}summary b{font-size:22px;line-height:1.25;overflow-wrap:anywhere}summary .p{font-size:22px;flex:none}
 details p{padding-bottom:14px}.perle b{color:#ffd9d0}.tout{opacity:.9}#bas{border-top:2px dotted rgba(236,232,218,.4);padding-top:16px}.copie{flex:1 1 100%;font:inherit;color:var(--encre);background:var(--os);border:0;border-radius:0;padding:12px}
 #help h2{font-size:33px;margin-bottom:12px}#help p{margin:0 0 18px;max-width:34em}#echelle{list-style:none;margin:4px 0 22px;max-width:540px}#echelle button{display:flex;justify-content:space-between;width:100%;min-height:50px;padding:0;align-items:center;font-size:22px;border-bottom:2px dotted}#echelle button:active{border-bottom-style:solid}
 #carnet h2{font-size:33px}@media (max-height:700px){#carnet #mois button{min-height:50px}}#carnet h3{font:inherit;font-size:22px;margin:0}#mois{display:grid;grid-template-columns:repeat(7,1fr);max-width:540px;margin:2px 0 14px;text-align:center}#mois span{opacity:.6;padding:4px 0}
 #mois button{min-height:58px;padding:2px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-start}#mois button:disabled{opacity:.28;cursor:default}#mois i{width:8px;height:8px;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}#mois i.fait{box-shadow:none;background:currentColor}#mois button.auj i:not(.fait){box-shadow:none;background:var(--feu)}#mois button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#mois button:active{transform:none}
 #jour{min-height:48px;margin-bottom:10px}#carnet .go{margin-bottom:34px;max-width:540px;width:calc(100% - 4px)}#ecrin{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px;max-width:540px}#ecrin i{width:8px;height:8px;background:rgba(236,232,218,.2)}#ecrin i.vue{background:#ffd9d0}#carnet details p{padding-bottom:12px}
-.deuxprofils{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0 4px}.deuxprofils svg{display:block;width:100%;height:150px;overflow:visible;shape-rendering:crispEdges}.deuxprofils g{transition:opacity .12s}.deuxprofils g.non{opacity:0}
+.deuxprofils{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 4px}.deuxprofils svg{display:block;width:100%;height:150px;overflow:visible;shape-rendering:crispEdges}.deuxprofils g{transition:opacity .12s}.deuxprofils g.non{opacity:0}
 </style>
 <section id="end" class="page" hidden></section>
 <section id="help" class="page" hidden></section>
@@ -388,7 +399,7 @@ const TON={jour:{haut:"#d3ddd6",bas:"#f1ecdc",astre:"#f2553a",th:"#07161f",tb:"#
 const VERT="#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}";
 const FRAG=`#version 300 es
 precision highp float;precision highp int;
-uniform vec2 R;uniform float T,C,J,F,NUIT,MI;uniform vec3 S0,S1,SO,TH,TB;uniform vec4 A,B,L[2],E[6];uniform vec3 K[6];uniform sampler2D M;out vec4 o;
+uniform vec2 R;uniform float T,C,J,F,NUIT,MI,Q;uniform vec3 S0,S1,SO,TH,TB;uniform vec4 A,B,L[3],E[6];uniform vec3 K[6];uniform sampler2D M;out vec4 o;
 // Deux gammes d'encre : pétrole près de la surface, indigo dans les grands fonds
 const vec3 V[12]=vec3[12](vec3(.012,.012,.036),vec3(.026,.028,.076),vec3(.046,.052,.13),vec3(.07,.086,.196),vec3(.1,.13,.27),vec3(.14,.19,.35),vec3(.2,.28,.45),vec3(.3,.4,.56),vec3(.43,.53,.67),vec3(.6,.68,.77),vec3(.78,.81,.83),vec3(.925,.91,.855));
 const vec3 W[12]=vec3[12](vec3(.008,.026,.042),vec3(.018,.056,.086),vec3(.032,.096,.134),vec3(.044,.14,.184),vec3(.058,.188,.24),vec3(.08,.246,.3),vec3(.114,.316,.366),vec3(.172,.414,.45),vec3(.278,.54,.548),vec3(.455,.682,.65),vec3(.7,.827,.76),vec3(.925,.91,.855));
@@ -401,12 +412,12 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,R.y-gl_FragCoord.y));float z=C+p.y,
  if(z<s){float k=clamp((s-z)/(R.y*.42),0.,1.);c=d<k*k*(3.-2.*k)?S0:S1;
   if(NUIT>.5){vec2 g=floor(w/19.);if(ha(g)>.8&&all(equal(floor(w-g*19.),floor(vec2(ha(g+3.),ha(g+5.))*18.)))&&s-z>16.)c=mix(S0,SO,.35+.5*ha(g+9.)*(.6+.4*sin(T*1.3+ha(g)*50.)));}
   float r=distance(w,A.xy);if(r<A.z)c=SO;else if(NUIT>.5&&d<.5*exp(-(r-A.z)/18.))c=mix(S1,SO,.22);}
- else{float q=z-s,l=.45+J*4.6*exp(-q/400.)+2.7*exp(-q/2700.);vec2 v=w;float rg[6];
+ else{float q=z-s,zm=z+max(0.,z)*Q,qm=q+max(0.,z)*Q,l=.45+J*4.6*exp(-qm/400.)+2.7*exp(-qm/2700.);vec2 v=w;float rg[6];
   for(int i=0;i<6;i++){vec4 e=E[i];rg[i]=0.;if(e.w>0.){float r=distance(w,e.xy),u=r-e.z*62.;float g=e.w*exp(-e.z*1.7)*exp(-u*u/7.);rg[i]=g;l+=g*2.2+e.w*2.2*exp(-r/17.)*exp(-e.z*2.6);v.x+=(w.x-e.x)/(r+1.)*g*9.;}}
   float a=(v.x-R.x*.5)*(1.-q*.0007)-q*.16,f=pow(max(0.,sin(a*.043+T*.13)*.6+sin(a*.021-T*.09+2.)*.6+sin(a*.09+T*.05)*.25),1.5);l+=J*1.7*f*exp(-q/270.)+J*1.2*exp(-q/9.)*step(.5,fract(sin(w.x*.31+T*1.4)*.5+sin(w.x*.13-T)*.5+.5));
-  for(int i=0;i<2;i++){vec4 m=L[i];if(m.w>0.){vec2 u=w-m.xy;l+=m.w*2.7*exp(-length(u)/m.z);if(i==0&&u.y>0.)l+=m.w*1.7*(1.-smoothstep(.12,.62,abs(u.x)/(u.y+7.)))*exp(-u.y/75.);}}
-  vec2 n=vec2(p.x+floor(sin(z*.018+T*.25)*3.),z-floor(T*4.)),g=floor(n/27.);float x=ha(g);if(x>.6&&all(equal(floor(n-g*27.),floor(vec2(ha(g+7.),ha(g+3.))*26.)))){l+=1.6+x;if(z>900.&&x>.9)l+=4.*smoothstep(.9,1.,sin(T*.9+x*300.));}
-  l+=F*4.5;int k=clamp(int(floor(l+d-.004)),0,11);c=mix(W[k],V[k],smoothstep(250.,3600.,z));
+  for(int i=0;i<3;i++){vec4 m=L[i];if(m.w>0.){vec2 u=w-m.xy;l+=m.w*2.7*exp(-length(u)/m.z);if(i==0&&u.y>0.)l+=m.w*1.7*(1.-smoothstep(.12,.62,abs(u.x)/(u.y+7.)))*exp(-u.y/75.);}}
+  vec2 n=vec2(p.x+floor(sin(z*.018+T*.25)*3.),z-floor(T*4.)),g=floor(n/27.);float x=ha(g);if(x>.6&&all(equal(floor(n-g*27.),floor(vec2(ha(g+7.),ha(g+3.))*26.)))){l+=1.6+x;if(zm>900.&&x>.9)l+=4.*smoothstep(.9,1.,sin(T*.9+x*300.));}
+  l+=F*4.5;int k=clamp(int(floor(l+d-.004)),0,11);c=mix(W[k],V[k],smoothstep(250.,3600.,zm));
   float rf=J*.8*exp(-q/19.)*(1.-smoothstep(A.z*.35,max(A.z*.4,A.z*(1.05-q*.004)),abs(v.x-A.x+sin(z*.5+T*1.6)*2.5)));if(d<rf&&NUIT<.5&&A.y+A.z>-600.)c=SO;if(q<1.)c=NUIT>.5?W[9]:W[11];
   for(int i=0;i<6;i++)if(rg[i]*.95>d)c=K[i];}
  vec2 u=vec2(p.x-B.x,z-B.y);float q=z-s,m=1.;if(MI>.5&&q>=0.){u.y=2.*s-z-B.y;m=.6-q/B.w*1.1;}if(q>=0.)u.x+=floor(sin(z*.33+T*1.8)*min(q*.11,2.4)+.5);
@@ -424,7 +435,7 @@ cv.addEventListener("webglcontextlost",e=>{e.preventDefault();pret=false});cv.ad
 function ecrire(t,max=8){const k=Math.max(2,Math.min(max,Math.floor((W-10)/(t.length*7-1))));if(titre.t===t&&titre.k===k)return;const c=document.createElement("canvas"),w=(t.length*7-1)*k,h=11*k,x=c.getContext("2d",{willReadFrequently:true});c.width=w;c.height=h;x.font=`${11*k}px "Departure Mono",monospace`;x.fillStyle="#fff";x.fillText(t,0,8*k);titre={t,k,w,h,max};
  if(pret){const d=x.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=d[i*4+3];gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,m)}}
 return{HEURE,heure,TON,rvb,ecrire,oublie(){titre={t:"",w:0,h:0}},titre:()=>titre,taille(w,h){W=Math.ceil(w/2);H=Math.ceil(h/2);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;const{t,max}=titre;titre.t="";if(t)ecrire(t,max)}},
- dessine(s){if(!pret)return;gl.viewport(0,0,W,H);gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,s.t);gl.uniform1f(U.C,s.c);gl.uniform1f(U.F,s.flash||0);gl.uniform1f(U.MI,s.miroir?1:0);gl.uniform4f(U.A,...s.astre);gl.uniform4f(U.B,...(s.titre?[Math.floor((W-titre.w)/2),s.titre,titre.w,titre.h]:[0,0,0,0]));gl.uniform4fv(U["L[0]"],s.lampes.flat());
+ dessine(s){if(!pret)return;gl.viewport(0,0,W,H);gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,s.t);gl.uniform1f(U.C,s.c);gl.uniform1f(U.F,s.flash||0);gl.uniform1f(U.MI,s.miroir?1:0);gl.uniform1f(U.Q,s.echelle||0);gl.uniform4f(U.A,...s.astre);gl.uniform4f(U.B,...(s.titre?[Math.floor((W-titre.w)/2),s.titre,titre.w,titre.h]:[0,0,0,0]));gl.uniform4fv(U["L[0]"],s.lampes.flat());
   const E=new Float32Array(24),K=new Float32Array(18);s.ondes.slice(-6).forEach((e,i)=>{E.set([e.x,e.z,e.a,e.f],i*4);K.set(e.c,i*3)});gl.uniform4fv(U["E[0]"],E);gl.uniform3fv(U["K[0]"],K);gl.drawArrays(gl.TRIANGLES,0,3)}}})();
 </script>
 <script>
@@ -432,7 +443,7 @@ return{HEURE,heure,TON,rvb,ecrire,oublie(){titre={t:"",w:0,h:0}},titre:()=>titre
 const Mer=(()=>{
 const cv=document.getElementById("mer"),g=cv.getContext("2d"),P=2,SURF=-600,calme=matchMedia("(prefers-reduced-motion:reduce)"),OS="#ece8da",ENCRE="#040c13",LUEUR="#9ff2e0",F16='16.5px "Departure Mono",monospace',F22='22px "Departure Mono",monospace';
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)},R=Math.round;
-let W=1,H=1,L=1,D=1,t=0,last=0,mode="home",vite=1,on={},cap=null,hote=null,cordes=[],plafond=0,bord=0,haut=SURF,flash=0,glisse=0;
+let W=1,H=1,L=1,D=1,t=0,last=0,mode="home",vite=1,E=1,duo=null,mot=null,on={},cap=null,hote=null,cordes=[],plafond=0,bord=0,haut=SURF,flash=0,glisse=0;
 const cam={z:SURF,but:SURF,y:300,ybut:300,k:3},lampe={z:SURF,but:SURF,k:3,a:0,w:0,vue:0,peur:false,fin:0},doigt={x:0,y:0,bas:0};
 let ondes=[],grains=[];
 const Y=z=>(z-haut)*P,Z=y=>haut+y/P,G=()=>Math.max(20,W/2-270);
@@ -454,8 +465,8 @@ function cachalot(){if(mode==="help"||mode==="end")return;for(const b of baleine
 
 // --- Repères ---
 const NOTES=[[93,"Statue de la Liberté"],[200,"Zone crépusculaire"],[330,"Tour Eiffel, à l'envers"],[828,"Burj Khalifa, à l'envers"],[1000,"Zone de minuit"],[1200,"Territoire des cachalots"],[2992,"Record d'une baleine à bec"],[3800,"Épave du Titanic"],[4000,"Zone abyssale"],[4806,"Mont Blanc, à l'envers"],[5895,"Kilimandjaro, à l'envers"],[6000,"Zone hadale"],[6500,"Limite du Shinkai 6500"],[7000,"Le fond. Plongée parfaite"]];
-function regle(){if(calmeplat())return;grille();g.fillStyle=OS;for(let z=Math.max(0,Math.ceil(haut/10)*10);z<=Math.min(7000,Z(H));z+=10){const c=z%100===0,m=z%50===0;g.globalAlpha=c?.8:m?.5:.25;px(L-(c?8:m?5:3),z-haut,8)}
- page();g.font=F16;g.textBaseline="middle";g.textAlign="right";g.globalAlpha=.7;for(let z=Math.max(0,Math.ceil(haut/100)*100);z<=Math.min(7000,Z(H));z+=100)if(Y(z)>(mode==="ask"?plafond+6:64+bord)&&!cordes.some(k=>k.z===z)&&!(mode==="res"&&Y(z)>cam.y+10))g.fillText(z.toLocaleString("fr-FR").replace(/\u202f/g," "),W-22,Y(z)+1);
+function regle(){if(calmeplat())return;grille();g.fillStyle=OS;const p=E<1?50:10;for(let z=Math.max(0,Math.ceil(haut/E/p)*p);z<=Math.min(7000,Z(H)/E);z+=p){const c=z%(p*10)===0,m=z%(p*5)===0;g.globalAlpha=c?.8:m?.5:.25;px(L-(c?8:m?5:3),z*E-haut,8)}
+ page();g.font=F16;g.textBaseline="middle";g.textAlign="right";g.globalAlpha=.7;for(let z=Math.max(0,Math.ceil(haut/E/p/10)*p*10);z<=Math.min(7000,Z(H)/E);z+=p*10)if(Y(z*E)>(mode==="ask"?plafond+6:64+bord)&&!cordes.some(k=>Math.abs(k.z-z*E)<.1)&&!(mode==="res"&&Y(z*E)>cam.y+10))g.fillText(z.toLocaleString("fr-FR").replace(/\u202f/g," "),W-22,Y(z*E)+1);if(E<1)return g.globalAlpha=1;
  g.textAlign="left";for(const[z,s]of NOTES){const y=Y(z);if(y<78+bord||y>H-20||cordes.some(k=>Math.abs(k.z-z)<19)||(mode==="ask"&&y<plafond+30)||(mode==="res"&&y>cam.y+10))continue;g.globalAlpha=.5*(G()+g.measureText(s).width>W/2-30?clamp((Math.abs(y-Y(lampe.z))-56)/26):1);g.fillText(s,G(),y)}g.globalAlpha=1}
 // Une corde : pointillés au repos ; elle plie sous la réponse, puis vibre. On peut aussi la pincer au doigt.
 const pli=(k,x)=>{const a=t-k.t0,v=k.a?k.a*Math.exp(-a*2.4)*Math.cos(a*32):0,w=k.a?k.a*.35*Math.exp(-a*4)*Math.cos(a*59):0;const e=Math.max(0,Math.abs(x-L/2)-(k.l||0))/(L/2-(k.l||0));return k.s*Math.pow(1-Math.min(1,e),1.3)+v*Math.sin(Math.PI*x/L)+w*Math.sin(2*Math.PI*x/L)};
@@ -466,28 +477,57 @@ function pincer(k,f=1){if(t-k.t0<.09)return;k.a=clamp(f,.35,1)*8;k.t0=t;on.corde
 function grainer(dt){grille();grains=grains.filter(b=>{b.l-=dt;if(b.l<=0||b.z<SURF+3)return false;b.x+=(b.vx+(b.p?Math.sin(t*4+b.p)*5:0))*dt;b.z+=b.vz*dt;if(!b.p){b.vx*=.97;b.vz*=.97}const y=b.z-haut;if(y<plafond/P)return true;g.globalAlpha=clamp(b.l/b.d*1.5)*(b.p?.55:.95)*clamp((y-plafond/P)/16);g.fillStyle=b.c;px(b.x,y);return true});g.globalAlpha=1}
 // --- La ligne et sa lampe ---
 const CORPS=["......#......",".....#.#.....","......#......","....#####....","...#######...","..#.......#..","..#.ooooo.#..","..#.ooooo.#..","..#.ooooo.#..","..#.ooooo.#..","..#.......#..","...#######...","....#...#...."];
-const bas=()=>[L/2+Math.sin(lampe.a)*46,lampe.z-haut+Math.sin(t*1.1)*1.2-(1-Math.cos(lampe.a))*20];
-function ligne(dt){lampe.z+=(lampe.but-lampe.z)*(1-Math.exp(-lampe.k*dt));lampe.w+=(-Math.sin(lampe.a)*9-lampe.w*.9)*dt;lampe.a+=lampe.w*dt;if(calmeplat()||lampe.vue<=0)return;const[x,y]=bas(),yl=y-7;grille();g.fillStyle=OS;const fin=cap?Math.max(yl,Math.min(H/P,cap.z-haut-mi()-1)):yl,y1=Math.max(plafond/P,0);
- for(let v=Math.floor(y1);v<fin;v++){const u=v<yl?clamp((v-yl+90)/90)**2:0;g.globalAlpha=(v<yl?.42:.3)*clamp((v-y1)/14);if(v<yl||v>y+8)g.fillRect(R(v<yl?lerp(L/2,x,u):L/2),v,1,1)}
- g.globalAlpha=1;if(y<-20||y>H/P+20)return;const chaud=lampe.peur&&Math.sin(t*12)>0,o=chaud?"#f2553a":"#fff3cf",X=R(x)-6,V=R(y)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c===".")return;g.fillStyle=c==="o"?o:OS;g.fillRect(X+i,V+j,1,1)}))}
+const bas=()=>[xm(lampe.z)+Math.sin(lampe.a)*bras(lampe.z),lampe.z-haut+Math.sin(t*1.1)*1.2-(1-Math.cos(lampe.a))*20];
+function ligne(dt){const z0=lampe.z;if(duo&&!duo.libre)lampe.z=SURF+canne(0)[1]+24;else lampe.z+=(lampe.but-lampe.z)*(1-Math.exp(-lampe.k*dt));if(duo)plouf(z0,lampe.z,0);lampe.w+=(-Math.sin(lampe.a)*9-lampe.w*.9)*dt;lampe.a+=lampe.w*dt;if(calmeplat()||lampe.vue<=0)return;const[x,y]=bas(),yl=y-7;grille();g.fillStyle=OS;const fin=cap?Math.max(yl,Math.min(H/P,cap.z-haut-mi()-1)):yl,bout=duo?SURF+canne(0)[1]-haut:-99,y1=Math.max(plafond/P,0,bout),long=duo?clamp(yl-bout,6,90):90;
+ for(let v=Math.floor(y1);v<fin;v++){g.fillStyle=teinte(v);const u=v<yl?clamp((v-yl+long)/long)**2:0;g.globalAlpha=(v<yl?.42:.3)*(y1===bout?1:clamp((v-y1)/14));if(v<yl||v>y+8)g.fillRect(R(v<yl?lerp(xm(haut+v),x,u):L/2),v,1,1)}
+ g.globalAlpha=1;if(y<-20||y>H/P+20)return;const chaud=lampe.peur&&Math.sin(t*12)>0,o=chaud?"#f2553a":"#fff3cf",X=R(x)-6,V=R(y)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c===".")return;g.fillStyle=c==="o"?o:teinte(V+j);g.fillRect(X+i,V+j,1,1)}));if(duo)hamecon(R(x)-4,V+13,1)}
 // --- La réponse qui coule ---
 const mi=()=>R(cap.h/P*.5)+2,etape=()=>{const k=cordes[cap.i];cap.st="chute";cap.p=0;cap.de=cap.z;cap.a=k.z-mi();cap.d=.36+(cap.a-cap.de)/700};
 function reponse(dt){if(!cap)return;const f=vite*(calme.matches?6:1);cap.p+=dt*f/cap.d;const k=cordes[cap.i];
- if(cap.st==="chute"){const p=clamp(cap.p),e=p<.5?2*p*p:1-(2-2*p)**2/2;cap.z=lerp(cap.de,cap.a,e);if(Math.random()<.5)bulle(L/2+(Math.random()-.5)*20,cap.z-8);if(p>=1){cap.st="appui";cap.p=0;cap.d=[.26,.3,.42,.54,.66,.8][cap.i]+(cap.i===cap.T?.14:0)}}
- else if(cap.st==="appui"){const p=clamp(cap.p);k.l=Math.min(L/2-14,cap.w/P/2+3);k.s=17*Math.sin(p*1.571);cap.z=k.z-mi()+k.s;if(p>=1){if(cap.i<cap.T){k.a=11;k.t0=t;k.s=0;cap.c=cap.i;onde(W/2,Y(k.z),.9,TIERS[cap.i].c);on.passe?.(cap.i);cap.i++;etape()}else pose()}}
+ if(cap.st==="chute"){const p=clamp(cap.p),e=p<.5?2*p*p:1-(2-2*p)**2/2;cap.z=lerp(cap.de,cap.a,e);if(Math.random()<.5/vite)bulle(L/2+(Math.random()-.5)*20,cap.z-8);if(p>=1){cap.st="appui";cap.p=0;cap.d=[.26,.3,.42,.54,.66,.8][cap.i]+(cap.i===cap.T?.14:0)}}
+ else if(cap.st==="appui"){const p=clamp(cap.p);k.l=Math.min(L/2-14,cap.w/P/2+3);k.s=17*E**.45*Math.sin(p*1.571);cap.z=k.z-mi()+k.s;if(p>=1){if(cap.i<cap.T){k.a=11;k.t0=t;k.s=0;cap.c=cap.i;onde(W/2,Y(k.z),.9,TIERS[cap.i].c);on.passe?.(cap.i);cap.i++;etape()}else pose()}}
  else{const a=t-cap.t0;k.s=8+Math.exp(-a*3)*Math.cos(a*15)*10;cap.z=k.z-mi()+k.s}
  const y=R(cap.z-haut)*P;if(y<-40||y>H+40)return;page();g.font=cap.f;g.textAlign="center";g.textBaseline="middle";g.fillStyle=ENCRE;g.globalAlpha=.55;const mots=(a,b)=>cap.l.forEach((m,i)=>g.fillText(m,W/2+a,y+b+R((i-(cap.l.length-1)/2)*cap.s*1.2)));for(const[a,b]of[[-2,0],[2,0],[0,2],[0,-2]])mots(a,b);g.globalAlpha=1;g.fillStyle=cap.c<0?OS:TIERS[cap.c].c;mots(0,0)}
 function pose(){const T=cap.T,k=cordes[T];cap.st="pose";cap.t0=t;cap.c=T;k.tenue=1;k.t0=t;k.a=0;hote={T,t0:t};onde(W/2,Y(k.z),1.3+T*.25,TIERS[T].c);grain(W/2,Y(k.z)-10,[8,12,18,26,36,80][T],24+T*9,TIERS[T].c,1.8);if(T===5){flash=1;setTimeout(()=>onde(W/2,Y(k.z),1.1,TIERS[5].c),350);setTimeout(()=>onde(W/2,Y(k.z),.8,TIERS[5].c),800)}const f=cap.fini;cap.fini=null;f?.()}
 function perle(){if(hote?.T!==5||!cap)return;const a=t-hote.t0,e=1-Math.exp(-a*2.6),x=R(L/2),y=R(cap.z-haut-lerp(6,34,e)),r=R(9*e);grille();for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r+r*.8-j*j));g.fillStyle=j>r*.35?"#e3aba4":TIERS[5].c;g.fillRect(x-w,y+j,w*2+1,1)}g.fillStyle="#fff";g.fillRect(x-4,y-5,2,2);g.fillRect(x-2,y-6,2,1)}
 
+// --- Deux bateaux, deux lignes ---
+// À la surface, chaque ligne pend au bout de sa canne ; sous l'eau, la mienne est au milieu et celle de l'autre à droite.
+const HAM=["....#....","...#.#...","....#....","....#....","....#....","....#....","....#....","#...#....","##..#....","#...#....",".#.##....","..##....."];
+const PECHEUR=["...###....","..#####...","...###....","...###....","....#.....","..####....",".######...",".#######..",".#####.##.",".#####..##",".#####....",".######...",".#######.."];
+const doux=k=>k*k*(3-2*k),dans=z=>doux(clamp((z-SURF-6)/260)),vague=x=>{const T=calme.matches?0:t%900;return Math.sin(x*.026+T*1.1)*1.5+Math.sin(x*.047-T*.8)*.9};
+const coque=i=>i?lerp(L+40,L*.61+35,1-(1-duo.lui.a)**3):lerp(-40,L*.39-35,1-(1-duo.a)**3);
+const angle=j=>j<=0||j>=1?.59:j<.42?lerp(.59,1.95,doux(j/.42)):j<.62?lerp(1.95,.35,(j-.42)/.2):lerp(.35,.59,(j-.62)/.38);
+function canne(i){const d=i?-1:1,x=coque(i),y=vague(x),a=angle(duo.jet);return[x+d*(2+Math.cos(a)*40),y-8-Math.sin(a)*40,x+d*2,y-8]}
+const xm=z=>duo?lerp(canne(0)[0],L/2,dans(z)):L/2,xa=z=>lerp(canne(1)[0],L*.76,dans(z)),bras=z=>duo?46*clamp((z-SURF+30)/120,.12,1):46;
+const teinte=y=>duo&&haut+y<SURF-1?Eau.TON.th:OS,hamecon=(x,y,a)=>{g.globalAlpha=a;HAM.forEach((l,j)=>{g.fillStyle=teinte(y+j);[...l].forEach((c,i)=>{if(c==="#")g.fillRect(x+i,y+j,1,1)})});g.globalAlpha=1};
+const etiquette=(s,x,y,a)=>{page();g.font=F16;g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#0a2a36";g.globalAlpha=a*.6;for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2]])g.fillText(s,x+i,y+j);g.fillStyle=OS;g.globalAlpha=a;g.fillText(s,x,y);g.globalAlpha=1};
+const plouf=(a,b,i)=>{if((a<SURF)!==(b<SURF)&&duo.libre){const x=i?xa(SURF):xm(SURF);onde(x*P,Y(SURF)+4,1.1,OS);grain(x*P,Y(SURF)+10,10,26,OS);on.plouf?.(i)}};
+function suit(dt){duo.a=Math.min(1,duo.a+dt/1.5);if(duo.jet>0)duo.jet=duo.jet+dt/1.02>=1?0:duo.jet+dt/1.02;const o=duo.lui,M=duo.monte;if(o)o.r+=(o.w+=(-Math.sin(o.r)*9-o.w*.9)*dt)*dt;if(M)return monte(M,o,dt);if(!o){if(mode==="attente")cam.but=lampe.but;return}o.a=clamp(o.a+(o.part?-1:1)*dt/1.5);if(o.part&&o.a<=0)return duo.lui=null;
+ const z0=o.z;if(!duo.libre)o.z=SURF+canne(1)[1]+22;else{o.v=(o.but-o.z)*(1-Math.exp(-o.k*dt));o.z+=o.v;o.fil+=o.v;if(Math.abs(o.v)>1.2&&Math.random()<.5)bulle(xa(o.z),o.z-4);if(o.t!=null&&Math.abs(o.but-o.z)<3){onde(xa(o.z)*P,Y(o.z),.75+o.t*.12,TIERS[o.t].c);on.autre?.(o.t);o.t=null}}plouf(z0,o.z,1);
+ // Quand j'ai fini, la caméra regarde l'autre : les deux hameçons s'ils tiennent dans l'écran, sinon le sien
+ if(mode==="attente")cam.but=t<duo.fixe||o.part?lampe.but:Math.abs(o.z-lampe.z)<H/P*.45?(o.z+lampe.z)/2:o.z}
+function monte(M,o,dt){M.t=Math.min(1,M.t+dt/M.d);const s=M.t,haute=Math.min(M.m,M.o),u=doux(clamp(s/.24)),v=doux(clamp((s-.17)/.83)),va=(z,i)=>lerp(lerp(z,haute,u),SURF+canne(i)[1]+(i?22:24),v),a=lampe.z;lampe.z=lampe.but=va(M.m,0);plouf(a,lampe.z,0);let b=lampe.z;if(o){const c=o.z;o.z=o.but=va(M.o,1);o.v=o.z-c;o.fil+=o.v;plouf(c,o.z,1);b=Math.max(b,o.z)}
+ if(s<1&&Math.random()<.6){bulle(xm(lampe.z),lampe.z+6);if(o)bulle(xa(o.z),o.z+6)}cam.z=cam.but=lerp(M.c,Math.max(SURF,b-8),doux(clamp(s/.2)));if(s>=1){duo.monte=null;duo.libre=false;M.r()}}
+function barque(i){const o=i?duo.lui:duo;if(!o||o.a<=0)return;const c=coque(i),y=SURF-haut+vague(c);if(y<-50||y>H/P+20)return;const d=i?-1:1,pente=(vague(c+16)-vague(c-16))/32,encre=Eau.TON.th;grille();g.fillStyle=encre;
+ for(let x=-21;x<=21;x++){const u=Math.abs(x)/21,h=R(4+3.4*u**2.4),b=u>.78?R((u-.78)*23):0;px(c+x,y+x*pente-h,1,h+2-b)}
+ const X=R(c-d*2),V=R(y)-16;PECHEUR.forEach((l,j)=>[...l].forEach((q,k)=>{if(q==="#")g.fillRect(X+d*(k-5)-(d<0?1:0),V+j,1,1)}));
+ const[bx,by,mx,my]=canne(i),k=Math.cos(angle(duo.jet));for(let s=0;s<=44;s++){const u=s/44;px(lerp(mx,bx,u),SURF-haut+lerp(my,by,u)-Math.sin(u*3.1416)*3*k)}
+ const n=i?o.nom:duo.nom,yb=(SURF-haut+17)*P;if(n){etiquette(n,c*P,yb,o.a);if(o.fond!=null)etiquette(o.fond,c*P,yb+24,o.a)}}
+// L'autre ligne passe derrière mes questions. Si l'autre a trop d'avance, on ne voit plus que sa ficelle, qui file quand il descend.
+function autreLigne(){const o=duo.lui;if(!o||o.a<=0||o.a<1&&!duo.libre&&o.part)return;const y=o.z-haut,bout=SURF+canne(1)[1]-haut,x=xa(o.z)+Math.sin(o.r)*bras(o.z)*.7,long=clamp(y-bout,6,90),file=Math.abs(o.v)>.8,cache=mode==="ask"?plafond/P:0;grille();g.fillStyle=OS;
+ for(let v=Math.floor(Math.max(0,bout));v<Math.min(H/P,y-1);v++){if(file&&((v-o.fil)%15+15)%15>9)continue;g.fillStyle=teinte(v);const u=clamp((v-y+long)/long)**2;g.globalAlpha=(v<cache?.26:file?.7:.42)*o.a;g.fillRect(R(lerp(xa(haut+v),x,u)),v,1,1)}
+ g.globalAlpha=1;if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:.95)*o.a);if(duo.libre&&o.nom&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.nom,x*P,(y+22)*P,.8)}
+const lueur=()=>{const o=duo?.lui;return o&&duo.libre?[xa(o.z)+Math.sin(o.r)*bras(o.z)*.7,o.z+6,19,.62*o.a*(mode==="ask"&&Y(o.z)<plafond?.5:1)]:[0,0,1,0]};
+
 // --- Image ---
 const heure=new Date().getHours()+new Date().getMinutes()/60;
-function astre(){const h=H/P,ciel=cam.ybut/P;if(Eau.HEURE==="nuit"){if(fini)return[R(L*.64),SURF-R(ciel-26),16,0];const r=R(Math.min(L*.14,34));return[R(L/2),SURF-R(Math.min(h*.27,ciel-r-6)),r,0]}if(Eau.HEURE==="soir"){const r=R(Math.min(L*.33,92));return[R(L/2),SURF-R(r*lerp(.45,-.3,clamp((heure-16.5)/3))),r,0]}const r=R(Math.min(L*.2,52));return[R(L/2),SURF-R(Math.min(lerp(.1,.29,Math.sin(Math.PI*clamp((heure-6)/10.5)))*h,ciel-r-6)),r,0]}
-function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-last)/1e3||0);last=ms;if(document.hidden)return;t+=dt;taille();if(cap&&cap.st!=="pose")cam.but=cap.z;cam.z+=(cam.but-cam.z)*(1-Math.exp(-cam.k*dt));cam.y+=(cam.ybut-cam.y)*(1-Math.exp(-5*dt));haut=R(cam.z-cam.y/P+glisse/P);flash=Math.max(0,flash-dt*1.1);ondes=ondes.filter(o=>(o.a+=dt)<3.4);if(cap)on.metres?.(cap.z+mi());
+function astre(){const h=H/P,ciel=cam.ybut/P;if(Eau.HEURE==="nuit"){if(fini||duo)return[R(L*.64),SURF-R(ciel-26-bord/P),16,0];const r=R(Math.min(L*.14,34));return[R(L/2),SURF-R(Math.min(h*.27,ciel-r-6)),r,0]}if(duo){const r=R(Math.min(L*.21,54));return[R(L/2),SURF-R(r*.18),r,0]}if(Eau.HEURE==="soir"){const r=R(Math.min(L*.33,92));return[R(L/2),SURF-R(r*lerp(.45,-.3,clamp((heure-16.5)/3))),r,0]}const r=R(Math.min(L*.2,52));return[R(L/2),SURF-R(Math.min(lerp(.1,.29,Math.sin(Math.PI*clamp((heure-6)/10.5)))*h,ciel-r-6)),r,0]}
+function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-last)/1e3||0);last=ms;if(document.hidden)return;t+=dt;taille();if(cap&&cap.st!=="pose")cam.but=cap.z;cam.z+=(cam.but-cam.z)*(1-Math.exp(-cam.k*dt));cam.y+=(cam.ybut-cam.y)*(1-Math.exp(-5*dt));haut=R(cam.z-cam.y/P+glisse/P);flash=Math.max(0,flash-dt*1.1);ondes=ondes.filter(o=>(o.a+=dt)<3.4);if(cap)on.metres?.((cap.z+mi())/E);if(duo)suit(dt);
  const plonge=!calmeplat(),[lx,ly]=bas(),T=Eau.titre(),k=T.k||4;lampe.vue=clamp(lampe.vue+(plonge?dt*1.6:-dt*4));
- Eau.dessine({t:calme.matches?0:t%900,c:haut,astre:astre(),miroir:fini,titre:SURF-R(k*(fini?8:5.2)),flash,ondes,lampes:[[lx,ly+haut,30,plonge?lampe.vue*(lampe.peur?.75+.25*Math.sin(t*12):1):0],cap?[L/2,cap.z,26,cap.st==="pose"?.9:.7]:[0,0,1,0]]});
- page();g.clearRect(0,0,W,H);grille();cachalot();poissons(dt);regle();dessineCordes();grainer(dt);ligne(dt);reponse(dt);perle()}
-let fini=false,tres=0;const calmeplat=()=>mode==="home"||mode==="end"||mode==="help";
+ Eau.dessine({t:calme.matches?0:t%900,c:haut,astre:astre(),miroir:fini,titre:SURF-R(mot?.ciel?44+k*8:k*(fini?8:5.2)),echelle:1/E-1,flash,ondes,lampes:[[lx,ly+haut,30,plonge?lampe.vue*(lampe.peur?.75+.25*Math.sin(t*12):1):0],cap?[L/2,cap.z,26,cap.st==="pose"?.9:.7]:[0,0,1,0],lueur()]});
+ page();g.clearRect(0,0,W,H);grille();cachalot();poissons(dt);regle();dessineCordes();grainer(dt);if(duo){barque(0);barque(1);autreLigne()}ligne(dt);reponse(dt);perle()}
+let fini=false,tres=0,sans=false;const calmeplat=()=>mode==="home"||mode==="end"||mode==="help";
 // --- Le doigt ---
 function traverse(x0,y0,x1,y1){for(const k of cordes){const y=Y(k.z);if((y0-y)*(y1-y)<=0&&y0!==y1&&!(cap&&cap.st!=="pose"&&cap.i===k.i))pincer(k,Math.abs(y1-y0)/22)}}
 let trace=[0,0,0];
@@ -500,15 +540,24 @@ cv.addEventListener("pointerdown",e=>{[doigt.x,doigt.y]=lieu(e);doigt.bas=1;touc
 cv.addEventListener("mousedown",e=>e.preventDefault());cv.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 addEventListener("pointermove",e=>{const[x,y]=lieu(e);if((doigt.bas||e.pointerType==="mouse")&&e.target===cv){traverse(doigt.x,doigt.y,x,y);if(doigt.bas){if(Z(y)>SURF)grain(x,y,2,8);fuir(x,y);if(Math.hypot(x-trace[0],y-trace[1])>54&&t-trace[2]>.12){trace=[x,y,t];onde(x,y,.55,Z(y)<SURF+40?OS:LUEUR);on.eau?.(clamp(y/H))}}}doigt.x=x;doigt.y=y});
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>doigt.bas=0);
-const tendre=z=>cordes=PTS.map((p,i)=>({i,z:z+p*10,s:0,a:0,t0:-9}));
-const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
- accueil(y){mode="home";fini=false;Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
- bilan(y,mot){mode="end";fini=true;Eau.ecrire(mot,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";cam.but=lampe.but=z;cam.k=3},
- question(z,y,p){plafond=p||0;const depart=calmeplat();mode="ask";glisse=0;vite=1;cap=hote=null;tendre(z);if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
+const tendre=z=>cordes=PTS.slice(0,sans?5:6).map((p,i)=>({i,z:(z+p*10)*E,s:0,a:0,t0:-9}));
+const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,lui:duo.lui&&{z:duo.lui.z,but:duo.lui.but,a:duo.lui.a}},cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
+ accueil(y){mode="home";fini=false;E=1;duo=mot=null;Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
+ bilan(y,m){mode="end";fini=true;E=1;duo=mot=null;Eau.ecrire(m,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";E=1;duo=mot=null;cam.but=lampe.but=z;cam.k=3},
+ question(m,y,p,s){const z=m*E;sans=!!s;plafond=p||0;const depart=calmeplat()||mode==="salon";mode="ask";glisse=0;vite=1;cap=hote=null;tendre(m);if(depart&&duo){duo.libre=true;if(duo.lui)duo.lui.but=0}else if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
  lettre(){const[x,y]=bas();bulle(x,y+haut-6,2);lampe.w+=(Math.random()-.5)*.25},rate(){const[x,y]=bas();lampe.w+=2.2;onde(x*P,y*P,1.1,"#f2553a")},
- lacher(mot,T,z){mode="drop";plafond=0;vite=1;lampe.peur=false;tendre(z);let s=38.5,f,l=[mot],w;const mesure=()=>{s-=5.5;f=s+'px "Departure Mono",monospace';g.font=f;w=Math.max(...l.map(m=>g.measureText(m).width));return w>W-56};while(mesure()&&s>22);if(w>W-56&&mot.includes(" ")){const m=mot.split(" ");let b=1e9;for(let i=1;i<m.length;i++){const a=[m.slice(0,i).join(" "),m.slice(i).join(" ")],n=Math.max(a[0].length,a[1].length);if(n<b){b=n;l=a}}s=27.5}while(w>W-56&&s>8)mesure();cam.k=9;cam.ybut=H*.42;cap={l,s,T,f,h:s*l.length*(l.length>1?1.2:1),w,z:z+12,c:-1,i:0,p:0};etape();cap.d=.72;bulle(L/2,z+12,14);lampe.w+=1.2;return new Promise(r=>cap.fini=r)},
- rejoindre(z,y){mode="res";tres=t;cam.k=4;cam.but=z-4;cam.ybut=y;lampe.k=2.8;lampe.but=z-(hote?.T===5?78:42)},
+ lacher(mot,T,z,y){mode="drop";plafond=0;vite=duo?2.5:1;lampe.peur=false;tendre(z);let s=38.5,f,l=[mot],w;const mesure=()=>{s-=5.5;f=s+'px "Departure Mono",monospace';g.font=f;w=Math.max(...l.map(m=>g.measureText(m).width));return w>W-56};while(mesure()&&s>22);if(w>W-56&&mot.includes(" ")){const m=mot.split(" ");let b=1e9;for(let i=1;i<m.length;i++){const a=[m.slice(0,i).join(" "),m.slice(i).join(" ")],n=Math.max(a[0].length,a[1].length);if(n<b){b=n;l=a}}s=27.5}while(w>W-56&&s>8)mesure();cam.k=9;cam.ybut=y||H*.42;cap={l,s,T,f,h:s*l.length*(l.length>1?1.2:1),w,z:z*E+12,c:-1,i:0,p:0};etape();cap.d=.72;bulle(L/2,z*E+12,14);lampe.w+=1.2;return new Promise(r=>cap.fini=r)},
+ rejoindre(z,y){mode="res";tres=t;cam.k=4;cam.but=z*E-4;cam.ybut=y;lampe.k=2.8;lampe.but=z*E-(hote?.T===5?78:42)},
  rien(y){mode="res";tres=t;cam.ybut=y},
+ // --- À deux : la surface, le lancer, l'autre hameçon, la remontée ---
+ salon(y,nom,garde){mode="salon";fini=false;E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={a:duo?duo.a:0,jet:0,libre:false,fixe:0,nom,fond:garde?duo?.fond:null,lui:duo?.lui?{...duo.lui,fond:garde?duo.lui.fond:null,t:null,v:0}:null};lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y},
+ nomme(n){if(duo)duo.nom=n},ecris(t,k,ciel){mot={ciel};t?Eau.ecrire(t,k):Eau.oublie()},
+ arrive(nom){if(!duo)return;if(duo.lui&&!duo.lui.part)return duo.lui.nom=nom;duo.lui={a:duo.lui?.a||0,nom,z:SURF-9,but:SURF-9,k:2.6,v:0,fil:0,r:.1,w:0,t:null}},repart(){if(duo?.lui)duo.lui.part=true},
+ jette(){if(duo)duo.jet=.001},
+ autre(m,t){const o=duo?.lui;if(!o||!duo.libre)return;o.but=m*E;o.k=3;o.t=t;if(t==null)o.w+=.6},
+ autreLettre(){const o=duo?.lui;if(!o)return;o.w+=(Math.random()-.5)*.9;if(duo.libre)bulle(xa(o.z),o.z-3,1)},autreRate(){const o=duo?.lui;if(!o)return;o.w+=2.6;if(duo.libre)onde(xa(o.z)*P,Y(o.z),.5,"#f2553a")},
+ attente(m,y){mode="attente";plafond=0;cap=hote=null;cordes=[];cam.k=2.4;cam.ybut=y;lampe.k=2.4;lampe.but=m*E;duo.fixe=t+1.9},
+ remonterDeux(y,a,b){mode="rise";plafond=0;cap=hote=null;cordes=[];cam.ybut=y;const o=duo.lui;if(o){o.t=null;o.fond=b;o.w-=.9}duo.fond=a;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,m:lampe.z,o:o?o.z:lampe.z,c:cam.z,r})},
  remonter(){mode="rise";cap=hote=null;cordes=[];cam.but=lampe.but=SURF;cam.k=lampe.k=calme.matches?30:2.1;return new Promise(r=>setTimeout(r,calme.matches?60:1900))}};
 taille();requestAnimationFrame(image);return api})();
 </script>
@@ -531,6 +580,9 @@ return{start,set(b){on=b;if(out)out.gain.value=b?1:0},
  touche:()=>note(GAMME[2+Math.random()*7|0],.16,.2,0,0,"sine",.15),lache(){souffle(.5,.7,1400,240);note(392,.5,.2,0,110)},
  arrive(T){if(T===5){[246.94,329.63,392,493.88,659.26,783.99,987.77].forEach((f,i)=>pince(f,.5,.12+i*.095,.5));note(82.41,2.2,.4)}else{pince(CORDE[T]/2,.55,.03);if(T>0)pince(CORDE[T]*[0,.75,.75,1.5,1.5][T],.3,.13);if(T>2)pince(CORDE[T]*2,.28,.24);if(T>3)pince(CORDE[T]*3,.2,.35)}},
  coeur(n){note(62,.17,.55,0,40,"sine",0);if(n<4)note(987.77,.05,.09,0,0,"sine",0)},non(){pince(220,.4);pince(196,.4,.14)},demande(){pince(493.88,.35);pince(659.26,.35,.13)},perdu(){pince(246.94,.45);pince(220,.45,.2);pince(164.81,.5,.42)},plonge(){souffle(.9,.8,900,180)},
+ // À deux : la ligne qu'on lance, l'hameçon qui entre dans l'eau, les deux qui remontent ensemble
+ lance(){souffle(.4,.6,420,2600);note(1318.5,.3,.07,.34,0,"sine",.5)},plouf(i){souffle(.45,i?.35:.6,1500,260);note(i?392:329.63,.5,i?.12:.2,.02,i?196:164.81)},
+ remonte(){for(let i=0;i<13;i++){pince(GAMME[14-i],.34,.1+i*.27,.4);if(i>1)pince(GAMME[Math.max(0,12-i)],.2,.23+i*.27,.4)}},
  // La lanterne tinte, la baleine répond, le sonar ouvre chaque question
  lampe(){note(1318.5,1.5,.17,0,0,"sine",.5);note(3639,.5,.05);note(659.26,1.8,.12)},ping(){note(987.77,1.3,.13,.05,0,"sine",.8)},sourd(){pince(123.47,.5)},
  baleine(){if(!ac||!on)return;for(const[w,a,b,c,d]of[[0,164.8,329.6,246.9,1.7],[1.5,246.9,392,196,1.5]]){const T=ac.currentTime+w,o=ac.createOscillator(),v=ac.createOscillator(),k=ac.createGain(),g=ac.createGain(),l=ac.createBiquadFilter();o.type="triangle";o.frequency.setValueAtTime(a,T);o.frequency.exponentialRampToValueAtTime(b,T+d*.45);o.frequency.exponentialRampToValueAtTime(c,T+d);v.frequency.value=5.2;k.gain.value=4;v.connect(k);k.connect(o.frequency);l.type="lowpass";l.frequency.value=900;g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(.3,T+d*.3);g.gain.linearRampToValueAtTime(.0001,T+d);o.connect(l);l.connect(g);g.connect(out);const x=ac.createGain();x.gain.value=.7;g.connect(x);x.connect(echo);o.start(T);v.start(T);o.stop(T+d+.05);v.stop(T+d+.05)}},
@@ -572,31 +624,175 @@ const revoir=j=>{if(Moi.last?.day===j)return Moi.last;const x=load("journal",{})
 const Duo=(()=>{
 const NOMS=["Bâbord","Tribord"];let j=null,ordre=[0,1],rang=0;
 const nom=r=>NOMS[r.duo-1],pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/4:ms)),numero=()=>Math.max(1,Math.min(7,j[ordre[0]].res.length+(rang?0:1)));
-function commence(premier=0){const ids=freeIds("",Moi.recent,auj());vues(ids);garde();j=[1,2].map(d=>({day:0,duo:d,theme:"",ids,res:[]}));ordre=[premier,1-premier];Son.plonge();tour(0,true)}
+function commence(premier=0,meme){const bis=meme&&j?{bis:1,deja:dejaDonnees(j)}:{},ids=bis.bis?j[0].ids:freeIds("",Moi.recent,auj());vues(ids);garde();j=[1,2].map(d=>({day:0,duo:d,theme:"",ids,res:[],...bis}));ordre=[premier,1-premier];Son.plonge();tour(0,true)}
 // Le téléphone change de main
 function tour(k,debut){rang=k;run=j[ordre[k]];const autre=NOMS[ordre[1-k]];phase="tour";$("tourNum").textContent=`Question ${numero()} sur 7`;$("tourNom").textContent=`À ${nom(run)}`;
- $("tourMot").textContent=debut?`Vous répondez chacun en secret à la même question. Si vous dites la même chose, personne ne coule. ${autre}, regarde ailleurs.`:k?`${autre} a répondu. Passe le téléphone.`:`${autre}, regarde ailleurs.`;$("tourOk").textContent="Voir la question";
- montre("tour");profondeur(total(run)*10);Mer.question(total(run)*10);Mer.rien(hauteur("tour"));if(!debut)Son.corde(k?3:2,.5);if(souris)$("tourOk").focus({preventScroll:true})}
+ $("tourMot").textContent=debut?`${run.bis?BIS:"Vous répondez chacun en secret à la même question. Si vous dites la même chose, personne ne coule."} ${autre}, regarde ailleurs.`:k?`${autre} a répondu. Passe le téléphone.`:`${autre}, regarde ailleurs.`;$("tourOk").textContent="Voir la question";
+ montre("tour");profondeur(total(run)*10);Mer.question(total(run)*10,0,0,run.bis);Mer.rien(hauteur("tour"));if(!debut)Son.corde(k?3:2,.5);if(souris)$("tourOk").focus({preventScroll:true})}
 // Une réponse arrive : on la garde secrète jusqu'à ce que les deux aient joué
 function recoit(x){phase="drop";$("ans").blur();scrollTo(0,0);Mer.peur(false);run.res.push(x);Son.lampe();rang?revele():tour(1)}
 async function revele(){const[a,b]=j.map(r=>r.res.at(-1)),meme=a.t>=0&&b.t>=0&&a.name===b.name;if(meme)a.p=b.p=0;$("sur").hidden=true;
- if(!meme)for(const k of ordre){const x=j[k].res.at(-1);if(x.t<0)continue;run=j[k];const z=(total(run)-x.p)*10;montre("drop");profondeur(z);Mer.question(z,innerHeight*.42);await pause(650);if(!j||phase!=="drop")return;Son.lache();await Mer.lacher(x.name,x.t,z);if(!j||phase!=="drop")return;profondeur(total(run)*10);Son.arrive(x.t);await pause(1500);if(!j||phase!=="drop")return}
+ if(!meme)for(const k of ordre){const x=j[k].res.at(-1);if(x.t<0)continue;run=j[k];const z=(total(run)-x.p)*10;montre("drop");profondeur(z);Mer.question(z,innerHeight*.42,0,run.bis);await pause(650);if(!j||phase!=="drop")return;Son.lache();await Mer.lacher(x.name,x.t,z);if(!j||phase!=="drop")return;profondeur(total(run)*10);Son.arrive(x.t);await pause(1500);if(!j||phase!=="drop")return}
  else Son.perdu();
  const[A,B]=j.map(total),n=a.p===0&&b.p===0&&!meme;phase="duel";montre("duel");for(const[l,x,i]of[["A",a,0],["B",b,1]]){$("nom"+l).textContent=NOMS[i];$("mot"+l).textContent=x.t<0?"Pas de réponse":x.name;$("pt"+l).textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("pt"+l).style.color=$("mot"+l).style.color=x.t<0||meme?"":TIERS[x.t].c}
  $("duelMot").textContent=(meme?"Même réponse, personne ne coule. ":n?"Rien ne coule. ":"")+(A===B?`Vous êtes à égalité, à ${fmt(A*10)} m.`:`${NOMS[A>B?0:1]} mène de ${fmt(Math.abs(A-B)*10)} m.`);
  const fin=j[0].res.length===7;$("duelOk").textContent=fin?"Remonter":"Question suivante";$("duelOk").dataset.f=fin?"↑":"↓";profondeur(total(run)*10);Mer.rejoindre(total(run)*10,hauteur("duel"));if(souris)$("duelOk").focus({preventScroll:true})}
 async function suivant(){if(phase!=="duel")return;if(j[0].res.length<7){ordre=ordre.reverse();return tour(0)}phase="rise";montre("");Son.plonge();Son.fond(-1);await Mer.remonter();bilanDuo()}
-function bilanDuo(){const[A,B]=j.map(total),g=A>=B?0:1,moi=j;phase="end";montre("end");const y=Math.round(Math.min(210,innerHeight*.3)/2)*2,el=$("end");Mer.bilan(y+marge().haut,Math.max(A,B)*10+" m");
- const cote=(r,i)=>`<div>${NOMS[i]}<br><span style="font-size:22px">${fmt(total(r)*10)} m</span><svg role="img" aria-label="Profil de ${NOMS[i]}"></svg></div>`;
- el.innerHTML=`<div style="height:${y+Eau.titre().k*12+4}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>À deux</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
- <p style="font-size:22px">${A===B?"Égalité parfaite":`${NOMS[g]} gagne`}</p><p>${A===B?"Il va falloir une revanche.":`${fmt(Math.abs(A-B)*10)} m plus bas que ${NOMS[1-g]}.`}</p>
- <div class="deuxprofils">${j.map(cote).join("")}</div><button id="air">Réécouter la plongée</button>
- <div class="ligne actes"><button class="go" id="encore" data-f="↓">Revanche</button><button class="alt" id="sortir">Accueil</button></div>
- ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]);return`<details><summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${v.t<0?"Rien":esc(v.name)}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary><p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}<p id="bas">Les réponses de ${NOMS[0]} sont au-dessus, celles de ${NOMS[1]} en dessous.</p>`;
- el.scrollTop=0;const M=Math.max(A,B,60),svg=[...el.querySelectorAll(".deuxprofils svg")],trace=()=>svg.forEach((e,i)=>{const w=e.clientWidth/7;let y=0;e.innerHTML=moi[i].res.map((x,k)=>{const a=Math.round(y/2)*2+2,b=Math.round((y+=x.p/M*144)/2)*2+2,X=Math.round(k*w/2)*2,c=x.t<0||!x.p?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="4"/><path d="M${X} ${b}H${Math.round((k+1)*w/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/></g>`}).join("")});trace();
- const joueDeux=()=>{airs.forEach(clearTimeout);airs=[];const g=svg.map(e=>[...e.querySelectorAll("g")]);g.flat().forEach(e=>e.classList.add("non"));moi.forEach((r,i)=>r.res.forEach((x,k)=>airs.push(setTimeout(()=>{g[i][k]?.classList.remove("non");x.t<0||!x.p?Son.sourd():Son.corde(x.t,.5)},260+k*360+i*180))))};joueDeux();
- const part=f=>()=>{airs.forEach(clearTimeout);f()};$("air").onclick=joueDeux;$("ferme").onclick=$("sortir").onclick=part(()=>{j=null;home()});$("encore").onclick=part(()=>commence(A===B?0:1-g))}
-return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo}})();
+function bilanDuo(){const[A,B]=j.map(total),g=A>=B?0:1,y=Math.round(Math.min(210,innerHeight*.3)/2)*2;Mer.bilan(y+marge().haut,Math.max(A,B)*10+" m");
+ page({haut:y+Eau.titre().k*12+4,tete:"À deux",titre:A===B?"Égalité parfaite":`${NOMS[g]} gagne`,dire:A===B?"Il va falloir une revanche.":`${fmt(Math.abs(A-B)*10)} m plus bas que ${NOMS[1-g]}.`,noms:NOMS,j,encore:m=>commence(A===B?0:1-g,m),sortir(){j=null;home()}})}
+// Le bilan à deux, sur un seul téléphone ou en ligne (course.js) : qui gagne, les deux profils côte à côte, la revanche, puis chaque question
+function page(o){const{j,noms,plus=[0,0]}=o,el=$("end"),pts=j.map((r,i)=>total(r)+plus[i]),vide={t:-1,p:0,name:""};phase="end";montre("end");
+ const cote=(r,i)=>`<div>${esc(noms[i])}${o.nu?"":`<br><span style="font-size:22px">${fmt(pts[i]*10)} m</span>`}<svg role="img" aria-label="Profil de ${esc(noms[i])}"></svg></div>`;
+ el.innerHTML=`<div style="height:${o.haut}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>${o.tete}</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
+ <p style="font-size:22px">${o.titre}</p><p>${o.dire}</p>
+ <div class="ligne actes"><button class="go" id="encore">Nouvelles questions</button><button class="alt" id="meme">Mêmes questions</button></div><p id="voeu" aria-live="polite">${BIS}</p>
+ <div class="deuxprofils">${j.map(cote).join("")}</div><button id="air" style="margin-bottom:14px">Réécouter la plongée</button>
+ ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]||vide);return`<details><summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${v.t<0?"Rien":esc(v.name)}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary><p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}<p id="bas">En haut, les réponses de ${esc(noms[0])}. En dessous, celles de ${esc(noms[1])}.</p>`;
+ // Un bonus s'ajoute au profil comme une huitième marche
+ el.scrollTop=0;const M=Math.max(...pts,60),C=plus.some(Boolean)?8:7,svg=[...el.querySelectorAll(".deuxprofils svg")];svg.forEach((e,i)=>{const w=e.clientWidth/C;let y=0;e.innerHTML=[...j[i].res,...(plus[i]?[{t:9,p:plus[i]}]:[])].map((x,k)=>{const a=Math.round(y/2)*2+2,b=Math.round((y+=x.p/M*144)/2)*2+2,X=Math.round(k*w/2)*2,c=x.t===9?"#ece8da":x.t<0||!x.p?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="4"/><path d="M${X} ${b}H${Math.round((k+1)*w/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/></g>`}).join("")});
+ const air=()=>{airs.forEach(clearTimeout);airs=[];const g=svg.map(e=>[...e.querySelectorAll("g")]);g.flat().forEach(e=>e.classList.add("non"));g.forEach((l,i)=>l.forEach((e,k)=>airs.push(setTimeout(()=>{const x=j[i].res[k];e.classList.remove("non");!x?Son.lampe():x.t<0||!x.p?Son.sourd():Son.corde(x.t,.5)},260+k*360+i*180))))};air();
+ const part=f=>()=>{airs.forEach(clearTimeout);f()};$("air").onclick=air;$("ferme").onclick=part(o.sortir);$("encore").onclick=part(()=>o.encore(false));$("meme").onclick=part(()=>o.encore(true))}
+return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo,page}})();
+</script>
+<script>
+// La liaison entre deux téléphones. Pas de serveur à nous : des relais publics gratuits (MQTT), tous à la fois, pour qu'une panne ne coupe rien.
+// Tout est chiffré avec le code de la partie. Chaque message porte tout l'état du joueur : le suivant rattrape un message perdu.
+const Ligne=(()=>{
+const RELAIS=window.RELAIS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt","wss://public:public@public.cloud.shiftr.io"];
+const ecrit=new TextEncoder,lit=new TextDecoder,VIDE=new Uint8Array(0),alea=(n,l)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>l[x%l.length]).join("");
+const chaine=s=>{const b=ecrit.encode(s);return[b.length>>8,b.length&255,...b]};
+const paquet=(type,tete=[],corps=VIDE)=>{let n=tete.length+corps.length;const l=[];do{const o=n&127;n>>=7;l.push(n?o|128:o)}while(n);const p=new Uint8Array(1+l.length+tete.length+corps.length);p.set([type,...l,...tete]);p.set(corps,1+l.length+tete.length);return p};
+// Un relais : juste ce qu'il faut de MQTT 3.1.1 (connexion, abonnement, envoi sans accusé, battement), et il se reconnecte tout seul
+function relais(adresse,sujet,recu,change){const u=new URL(adresse),nom=u.username,passe=u.password;u.username=u.password="";const url=u.href;let ws=null,ok=false,fin=false,essai=0,tampon=VIDE,vu=0,plusTard=0;
+ function ouvre(){if(fin)return;clearTimeout(plusTard);tampon=VIDE;vu=performance.now();let w;try{w=ws=new WebSocket(url,"mqtt")}catch{return}w.binaryType="arraybuffer";
+  w.onopen=()=>w.send(paquet(0x10,[...chaine("MQTT"),4,nom?0xC2:2,0,30,...chaine("abysse"+alea(12,"abcdefghijklmnopqrstuvwxyz0123456789")),...(nom?[...chaine(nom),...chaine(passe)]:[])]));
+  w.onmessage=e=>{if(w===ws){vu=performance.now();recoit(new Uint8Array(e.data))}};
+  w.onclose=()=>{if(w!==ws)return;ok=false;change();if(!fin)plusTard=setTimeout(ouvre,Math.min(8000,700*2**essai++))}}
+ // Un paquet peut arriver en morceaux, ou plusieurs à la fois
+ function recoit(d){const b=new Uint8Array(tampon.length+d.length);b.set(tampon);b.set(d,tampon.length);for(let i=0;;){let n=0,m=1,j=i+1,o=128;while(o&128){if(j>=b.length){tampon=b.slice(i);return}o=b[j++];n+=(o&127)*m;m*=128}if(j+n>b.length){tampon=b.slice(i);return}
+   const type=b[i]>>4,c=b.slice(j,j+n);i=j+n;if(type===2)c[1]?ws.close():ws.send(paquet(0x82,[0,1,...chaine(sujet),0]));else if(type===9){ok=c[2]<3;essai=0;change()}else if(type===3)recu(c.slice(2+(c[0]<<8|c[1])))}}
+ const relance=()=>{const w=ws;ws=null;ok=false;try{w?.close()}catch{}change();ouvre()};
+ const bat=setInterval(()=>{if(performance.now()-vu>25000)relance();else if(ok&&ws.readyState===1)ws.send(paquet(0xC0))},10000);ouvre();
+ return{ok:()=>ok,envoie(p){if(ok&&ws.readyState===1)ws.send(paquet(0x30,chaine(sujet),p))},reveille(){const t=performance.now();if(fin)return;if(t-vu>11000||!(ws?.readyState<2))return relance();if(ok)ws.send(paquet(0xC0));setTimeout(()=>{if(!fin&&vu<t)relance()},4000)},ferme(){fin=true;clearInterval(bat);clearTimeout(plusTard);try{if(ok)ws.send(paquet(0xE0));ws?.close()}catch{}}}}
+async function ouvre(code,recu,change){const S=crypto.subtle,h=new Uint8Array(await S.digest("SHA-256",ecrit.encode("abysse, sujet "+code))),sujet="abysse/1/"+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const cle=await S.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:60000,salt:h},await S.importKey("raw",ecrit.encode("abysse, clé "+code),"PBKDF2",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ const vus=new Set,compte=()=>change(R.filter(r=>r.ok()).length);
+ // Le même message arrive par chaque relais : on ne lit que le premier
+ const arrive=async p=>{if(p.length<29)return;const iv=p.slice(0,12),k=iv.join();if(vus.has(k))return;vus.add(k);if(vus.size>200)vus.delete(vus.values().next().value);try{recu(JSON.parse(lit.decode(await S.decrypt({name:"AES-GCM",iv},cle,p.slice(12)))))}catch(e){if(!(e instanceof DOMException||e instanceof SyntaxError))throw e}};
+ const R=RELAIS.map(u=>relais(u,sujet,arrive,()=>R&&compte()));
+ return{async envoie(o){const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await S.encrypt({name:"AES-GCM",iv},cle,ecrit.encode(JSON.stringify(o)))),p=new Uint8Array(12+d.length);p.set(iv);p.set(d,12);R.forEach(r=>r.envoie(p))},reveille(){R.forEach(r=>r.reveille())},ferme(){R.forEach(r=>r.ferme())}}}
+return{ouvre,alea}})();
+</script>
+<script>
+// La course en ligne : deux téléphones, deux bateaux, deux hameçons, les mêmes sept questions, chacun à son rythme.
+// Pas d'arbitre : chaque téléphone envoie tout ce qu'il a joué, et les deux font le même calcul. Chargé seulement dans l'appli (assemble.cjs).
+const Course=(()=>{
+const BONUS=500,VERSION=1,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
+const ADRESSE=location.protocol==="https:"?location.origin+location.pathname:"https://rotorrrrr.github.io/abysse/";
+// etape : choix, code, attente (l'autre n'est pas là), ensemble, pret, depart, course, fini, monte, bilan
+let etape="",fil=null,code="",hote=false,id="",num=0,relais=0,ouvertA=0,lui=null,prise=false,vieux=false,voeu="",depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
+const propre=s=>[...String(s??"").replace(/[\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").trim()].slice(0,12).join("");
+const monNom=()=>propre(load("nom","")),L=()=>lui?.nom||"L'autre",l=()=>lui?.nom||"l'autre",la=()=>!!lui&&!lui.parti,perdu=()=>la()&&ici()-lui.vu>SILENCE;
+const connu=i=>Q.some(q=>q.id===i),eau=()=>quai(),haut=()=>Math.round(marge().haut)+62;
+
+// --- La liaison ---
+function envoie(){clearTimeout(plusTard);plusTard=0;if(!fil)return;envoiA=ici();fil.envoie({v:VERSION,q:id,k:++num,h:hote?1:0,a:la()?lui.id:"",nom:monNom(),c:[Math.round(ici()),lui?.c||0,lui?Math.round(ici()-lui.vu):0],voeu,
+ ...(hote&&depart?{d:{n:depart.n,g:depart.g,ids:depart.ids,dans:Math.round(depart.t0-ici())}}:{}),...(P?{n:P.n,r:P.moi.res.map(x=>[x.t,x.t<0?"":x.name]),l:P.l,x:P.x,t:Math.round(ici()-P.t0),f:P.f}:{}),...(!hote&&!P?{vu:Moi.recent}:{})})}
+// Les lettres tapées font bouger mon hameçon chez l'autre : pas plus de quatre envois par seconde
+const bientot=()=>{if(!plusTard)plusTard=setTimeout(envoie,Math.max(0,240-(ici()-envoiA)))};
+// L'écran ne s'éteint pas tout seul pendant qu'on attend l'autre
+async function veille(){if(!id||document.hidden||ecran&&!ecran.released)return;try{ecran=await navigator.wakeLock?.request("screen");if(!id)ecran?.release()}catch{}}
+async function branche(c,h,qui){coupe();code=c;hote=h;id=qui||Ligne.alea(8,"abcdefghijklmnopqrstuvwxyz0123456789");veille();num=Date.now();ouvertA=ici();relais=0;prise=vieux=false;note="";const moi=id;save("salon",{code,hote,id,quand:Date.now()});etape="attente";affiche();
+ const f=await Ligne.ouvre(c,o=>{if(id===moi)recu(o)},n=>{if(id!==moi)return;const avant=relais;relais=n;if(n>avant)envoie();if(etape==="attente")affiche()});if(id!==moi)return f.ferme();fil=f;envoie();
+ bat=setInterval(()=>{if(ici()-envoiA>1100)envoie();if(perdu()!==!!lui?.muet){lui.muet=!lui.muet;if(lui.muet)fil.reveille();maj()}if(etape==="attente")affiche()},400)}
+function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:hote?1:0,part:1});setTimeout(()=>f.ferme(),500)}lui=depart=P=null;voeu=id=code="";tient=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
+function recu(o){if(!o||typeof o.q!=="string"||o.q===id||!!o.h===hote)return;if(o.v!==VERSION)return vieux=true,affiche();
+ // Une seule place : elle ne se libère que si l'autre est parti, ou ne répond plus
+ if(lui&&lui.id!==o.q&&!lui.parti&&ici()-lui.vu<SILENCE)return;
+ if(o.part){if(lui?.id===o.q&&!lui.parti)partLui();return}
+ if(!hote&&o.a&&o.a!==id){prise=true;return affiche()}prise=false;
+ const neuf=!lui||lui.id!==o.q||lui.parti;if(neuf&&P&&!["bilan","pret"].includes(etape)&&lui?.id!==o.q)return;if(neuf)lui={id:o.q,k:lui?.id===o.q?lui.k:0,nom:"",voeu:"",vu:0,recent:[],n:0};
+ if(!(o.k>lui.k))return;lui.k=o.k;lui.vu=ici();lui.c=+o.c?.[0]||0;if(o.c?.[1]){const a=ici()-o.c[1]-o.c[2];if(a>=0)lui.aller=Math.min(lui.aller??1e4,a)}
+ const nom=propre(o.nom),change=nom!==lui.nom||String(o.voeu||"")!==lui.voeu||lui.muet;lui.nom=nom;lui.voeu=String(o.voeu||"");lui.muet=false;lui.n=+o.n||0;const hors=!!P&&["course","fini"].includes(etape)&&lui.n!==P.n&&ici()-P.t0>6000,bouge=hors!==!!lui.hors;lui.hors=hors;if(Array.isArray(o.vu))lui.recent=o.vu.filter(connu).slice(-105);
+ if(neuf){Mer.arrive(L());Son.lampe();try{navigator.vibrate?.(30)}catch{}if(etape==="attente")etape="ensemble";envoie()}else if(change)Mer.arrive(L());
+ if(P&&o.n===P.n)joueLui(o);if(!hote&&o.d&&o.d.n>(P?.n||0)&&voeu===o.d.n+":"+o.d.g){if(!Array.isArray(o.d.ids)||o.d.ids.length!==7||!o.d.ids.every(connu))return vieux=true,affiche();lance({n:o.d.n,g:o.d.g,ids:o.d.ids,t0:ici()+o.d.dans-(lui.aller||0)/2});return envoie()}
+ if(neuf||change||bouge)maj();accord()}
+function partLui(){lui.parti=true;lui.voeu="";Mer.repart();Son.sourd();if(etape==="ensemble"||etape==="pret"&&!P){voeu="";tient=false;etape="attente"}else if(etape==="pret")return bilan();else if(etape==="depart"){voeu="";P=run=null;tient=false;etape="attente"}maj()}
+// Les deux veulent la même chose : celui qui a créé la partie choisit les questions et donne l'heure du départ
+function accord(){if(!hote||!la()||!voeu||lui.voeu!==voeu||etape!=="pret")return;const[n,g]=voeu.split(":");depart={n:+n,g,ids:g==="meme"&&P?P.ids:freeIds("",[...lui.recent,...Moi.recent],auj()),t0:ici()+3800};lance(depart);envoie()}
+function veut(g){veille();voeu=Math.max(P?.n||0,lui?.n||0)+1+":"+g;etape="pret";tient=true;affiche();$("ans").value="";$("ans").focus({preventScroll:true});envoie();accord()}
+
+// --- Le salon, à la surface ---
+const ferme=()=>{save("nom",propre($("sChamp").value));Mer.nomme(monNom()||"Toi");bientot()};
+function affiche(){if(["course","fini","monte","bilan"].includes(etape))return maj();phase="salon";run=etape==="depart"?run:null;const neuf=$("salon").hidden;montre("salon");$("prof").textContent="À deux";$("pts").replaceChildren();if(neuf){Mer.salon(eau(),monNom()||"Toi");Son.fond(-1)}else Mer.ancre(eau());
+ const cree=etape==="code",nomme=etape==="choix"||etape==="ensemble",c=$("sChamp"),avant=c.dataset.k||"",quoi=cree?"code":nomme?"nom":"";$("sForm").hidden=!quoi;if(quoi!==avant){c.dataset.k=quoi;c.value=quoi==="nom"?monNom():"";c.maxLength=quoi==="nom"?12:8;c.placeholder=quoi==="nom"?"Facultatif":"Quatre lettres";c.setAttribute("autocapitalize",quoi==="nom"?"words":"characters");c.setAttribute("enterkeyhint",quoi==="nom"?"done":"go")}
+ $("sLabel").textContent=cree?"Le code de la partie":"Ton prénom";$("sVa").hidden=!cree;
+ const dit=(haut,titre,mot,ok,alt,seul,f="↓")=>{$("sDit").textContent=haut;$("sTitre").textContent=titre;$("sTitre").hidden=!titre;$("sMot").textContent=mot;for(const[b,t]of[["sOk",ok],["sAlt",alt],["sSeul",seul]]){$(b).hidden=!t;$(b).textContent=t||""}$("sOk").dataset.f=f};
+ const ciel=(t,k)=>Mer.ecris(t,k,true),long=ici()-ouvertA;
+ if(vieux){ciel("");return dit("","Pas la même version","Retournez tous les deux à l'accueil et attendez un instant : Abysse se met à jour tout seul.")}
+ if(etape==="choix"){ciel("");dit("","","Chacun son téléphone, les mêmes questions. Tu vois l'hameçon de l'autre en direct.","Créer une partie","J'ai un code","Sur un seul téléphone")}
+ else if(cree){ciel("");dit("","","")}
+ else if(etape==="attente"){ciel(code,5);const net=relais?"":long>8000?"Pas de connexion. Vérifie Internet.":"Connexion…";
+  if(hote)dit("",lui?.parti?`${L()} a quitté la partie`:"En attente",note||net||"Donne ce code, ou envoie le lien. Garde Abysse ouvert.",ici()-copieA<2500?"Invitation copiée":"Envoyer l'invitation","","","→");
+  else dit("",lui?.parti?`${L()} a quitté la partie`:prise?"Partie complète":"On cherche la partie",prise?"Quelqu'un joue déjà avec ce code.":net||(lui?.parti?"":long>14000?"Personne pour l'instant. Vérifie le code, et que l'autre a bien Abysse ouvert.":"L'autre doit garder Abysse ouvert."))}
+ else if(etape==="ensemble"){ciel("");dit("",`${L()} est là`,lui.voeu?`${L()} t'attend.`:`Le premier à finir les sept questions gagne ${BONUS} m. Le plus profond gagne la partie.`,"Lancer ma ligne")}
+ else if(etape==="pret"){ciel("");dit(perdu()?`${L()} ne répond plus. Son appli est peut-être fermée.`:lui?.voeu&&lui.voeu!==voeu?`${L()} préfère ${lui.voeu.endsWith("meme")?"les mêmes":"de nouvelles"} questions. La croix pour changer.`:`On attend ${l()}.`,"","")}
+ else if(etape==="depart")dit("","","")}
+const salon=()=>{coupe();etape="choix";affiche()};
+const rejoint=c=>{c=String(c).toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4||[...c].some(x=>!LETTRES.includes(x)))return false;$("sChamp").blur();branche(c,false);return true};
+function cree(){let c;do c=Ligne.alea(4,LETTRES);while(/FDP|NTM|PD|TG|SS|KK/.test(c));branche(c,true)}
+async function invite(){const url=ADRESSE+"?r="+code,text=`Viens jouer avec moi sur Abysse. Code : ${code}`;try{if(navigator.share)await navigator.share({title:"Abysse",text,url});else{await navigator.clipboard.writeText(text+"\n"+url);copieA=ici();Son.corde(3);affiche()}}catch(e){if(e?.name!=="AbortError"){note=url;affiche()}}}
+
+// --- La course ---
+const milieu=()=>{const b=$("res").hidden?haut()+60:$("res").offsetTop+$("res").offsetHeight,v=vue();return Math.round(Math.max(Math.min(b+130,v-44),(b+v)/2))};
+function lance(d){const bis=d.g==="meme"&&P,deja=bis?dejaDonnees([P.moi,P.eux]):null;clearTimeout(suite);
+ run={day:0,ligne:1,theme:"",ids:d.ids,res:[],...(bis?{bis:1,deja}:{})};P={n:d.n,ids:d.ids,t0:d.t0,l:0,x:0,f:null,sans:false,prem:null,moi:run,eux:{ids:d.ids,res:[]},b:{l:0,x:0,t:0,f:null}};vues(d.ids);garde();voeu="";etape="depart";affiche();
+ const p=P;let s=0,jete=false;const tic=()=>{if(P!==p||etape!=="depart")return;const r=p.t0-ici(),n=Math.ceil((r-800)/1e3);if(r<=0){etape="course";Mer.ecris("");$("rival").hidden=false;demande(true);return maj()}
+  if(n>0&&n<4&&n!==s){s=n;Mer.ecris(String(n),innerHeight<700?6:8,true);Son.coeur(n)}else if(n<=0&&!jete){jete=true;Mer.ecris("");Mer.jette();Son.lance()}setTimeout(tic,Math.min(40,r))};tic()}
+const absent=()=>!la()||!!lui.hors;
+// Le premier à finir, mesuré depuis le même départ : 0 c'est moi, 1 c'est l'autre, null on ne sait pas encore
+const premier=()=>{const a=P.f,b=P.b.f;if(a!=null&&b!=null)return a<b||a===b&&hote?0:1;if(a!=null)return P.b.t>=a||P.sans||absent()?0:null;return b!=null&&ici()-P.t0>b?1:null};
+const fond=i=>total(i?P.eux:P.moi)*10+(P.prem===i?BONUS:0);
+function joueLui(o){const b=P.b,n=P.eux.res.length,r=(Array.isArray(o.r)?o.r:[]).slice(0,7).map(x=>{const t=Number.isInteger(x?.[0])&&x[0]>=0&&x[0]<6?x[0]:-1;return{t,p:t<0?0:PTS[t],name:t<0?"":String(x[1]??"").slice(0,70),raw:""}});if(r.length<n)return;
+ b.t=Math.max(b.t,+o.t||0);if(r.length===7&&Number.isFinite(o.f)&&b.f==null){b.f=o.f;envoie()}P.eux.res=r;if(o.x>b.x)Mer.autreRate();else if(o.l>b.l)Mer.autreLettre();b.l=+o.l||0;b.x=+o.x||0;
+ if(r.length>n){const d=r.at(-1);d.t<0?Mer.autreRate():Mer.autre(fond(1),d.t)}maj()}
+// Tout ce qui dépend des deux joueurs : le bonus, la ligne de l'autre en haut de l'écran, l'attente, la fin
+function maj(){if(["choix","code","attente","ensemble","pret","depart"].includes(etape))return affiche();if(!P)return;
+ if(P.prem==null&&(P.prem=premier())!=null){if(P.prem){Mer.autre(fond(1),null);Son.lampe();if(etape==="course"&&phase==="ask"&&!$("msg").textContent)dit(`${L()} a fini, +${BONUS} m. Coule plus bas !`)}}
+ const e=P.eux,etat=absent()?"a quitté":lui.muet?"hors réseau":fmt(fond(1))+" m";$("rival").replaceChildren(...[["span",L()],["b",etat]].map(([b,t])=>Object.assign(document.createElement(b),{textContent:t})),Object.assign(document.createElement("div"),{className:"pts",innerHTML:points(e)}));
+ if(etape==="bilan")return voeux();if(etape!=="fini")return;const n=Math.min(7,e.res.length+1),seul=absent()||lui.muet;prime();
+ $("sTitre").hidden=false;$("sTitre").textContent=P.prem===0?"Fini en tête":"Tout en bas";$("sMot").textContent=(P.prem===0?`+${BONUS} m. `:"")+(P.b.f!=null?"On remonte ensemble.":absent()?`${L()} a quitté la course.`:lui.muet?`${L()} a perdu le réseau. Ça peut revenir.`:`${L()} en est à la question\u00a0${n}.`);$("sOk").hidden=!seul||P.b.f!=null;$("sOk").textContent="Remonter sans attendre";$("sOk").dataset.f="↑";if(P.b.f!=null)remonte()}
+function prime(){if(P.prem!==0||P.fete||phase!=="attente")return;P.fete=true;Son.arrive(3);profondeur(fond(0));Mer.attente(fond(0),milieuFini())}
+const milieuFini=()=>Math.round((haut()+40+innerHeight-$("sBas").offsetHeight-18-marge().bas)/2);
+// Ma réponse coule, puis la question suivante arrive toute seule. Le clavier reste ouvert : on enchaîne
+async function recoit(x,titre,mot){const r=run,p=P,z=total(r)*10;clearTimeout(suite);r.res.push(x);if(r.res.length===7)p.f=Math.round(ici()-p.t0);envoie();perles();Mer.peur(false);$("sur").hidden=true;$("pied").hidden=false;phase="drop";$("res").hidden=true;montre("drop");
+ const encore=()=>run===r&&P===p&&phase==="drop";if(x.t<0){Son.perdu();Mer.rien(milieu())}else{Son.lache();await Mer.lacher(x.name,x.t,z,milieu());if(!encore())return;Son.arrive(x.t);try{navigator.vibrate?.(x.t>3?[30,40,80]:25)}catch{}profondeur(z+x.p*10)}
+ if(r.res.length===7){await pause(x.t<0?500:900);return encore()&&arrivee()}
+ phase="res";$("tier").textContent=titre;$("tier").style.color=$("gain").style.color=x.t<0?"":TIERS[x.t].c;$("gain").textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("mot").textContent=mot||"";montre("res");x.t<0?Mer.ancre(milieu()):Mer.rejoindre(z+x.p*10,milieu());suite=setTimeout(saute,mot?2300:1150)}
+function saute(){clearTimeout(suite);if(phase==="res"&&run?.ligne)demande()}
+function arrivee(){etape="fini";phase="attente";tient=false;$("ans").blur();$("sForm").hidden=$("sAlt").hidden=$("sSeul").hidden=$("sOk").hidden=true;$("sDit").textContent="";montre("salon");Mer.attente(total(run)*10,milieuFini());maj()}
+async function remonte(){if(etape!=="fini")return;etape="monte";const p=P;await pause(P.prem===0?2300:1300);if(P!==p||etape!=="monte")return;phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterDeux(enTete(),fmt(fond(0))+" m",fmt(fond(1))+" m");if(P===p&&etape==="monte")bilan()}
+
+// --- Le bilan : les deux bateaux en haut, puis la revanche ---
+const enTete=()=>Math.round(Math.max(marge().haut+150,Math.min(230+marge().haut,innerHeight*.34))/2)*2;
+function bilan(){etape="bilan";voeu="";tient=false;$("ans").blur();run=P.moi;const a=fond(0),b=fond(1),y=enTete(),prem=P.prem===0?`Tu as fini en premier, +${BONUS} m.`:P.prem===1?`${L()} a fini en premier, +${BONUS} m.`:"";
+ Duo.page({haut:y+78-marge().haut,tete:"À deux",titre:a===b?"Égalité parfaite":a>b?"Tu gagnes":`${esc(L())} gagne`,dire:esc(`${a===b?"Personne ne lâche.":`${fmt(Math.abs(a-b))} m ${a>b?"plus bas que "+l():"de plus que toi"}.`} ${prem}`),noms:[monNom()||"Toi",L()],j:[P.moi,P.eux],plus:[0,1].map(i=>P.prem===i?BONUS/10:0),nu:1,encore:m=>veut(m?"meme":"neuf"),sortir:quitte});Mer.salon(y,monNom()||"Toi",true);a===b||Son[a>b?"arrive":"sourd"](4);voeux()}
+function voeux(){const v=$("voeu");if(!v)return;const p=!la(),g=lui?.voeu===(P.n+1)+":meme"?"meme":lui?.voeu===(P.n+1)+":neuf"?"neuf":"";for(const b of["encore","meme"])$(b).disabled=p;v.textContent=p?`${L()} a quitté la partie.`:g?`${L()} veut ${g==="meme"?"rejouer les mêmes questions":"de nouvelles questions"}.`:BIS;v.classList.toggle("appel",!!g&&!p)}
+
+// --- La croix, le réveil, le lien ---
+function quitte(){coupe();etape="";home()}
+function croix(){if(etape==="code"){etape="choix";return affiche()}if(etape==="pret"){voeu="";tient=false;$("ans").blur();envoie();if(P)return bilan();etape=la()?"ensemble":"attente";return affiche()}
+ if(la()&&etape!=="choix"&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";if(phase==="ask")dit(m,true);else if(etape==="depart")$("sDit").textContent=m;else if(phase==="salon"||phase==="attente")$("sMot").textContent=m;else $("rival").textContent=m;return}sur=-9e9;quitte()}
+const relie=()=>!!fil;
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!fil)return;if(lui)lui.vu=Math.max(lui.vu,ici()-SILENCE+5000);fil.reveille();envoie();veille()});addEventListener("online",()=>fil?.reveille());
+// Une invitation ouverte depuis un message, ou un salon que le téléphone a fermé pendant qu'on envoyait le code
+function rouvre(){const c=new URLSearchParams(location.search).get("r"),s=load("salon",null);if(c){try{history.replaceState(null,"",location.pathname)}catch{}if(rejoint(c))return true}if(s?.code&&s.hote&&Date.now()-s.quand<6e5){branche(String(s.code),true,String(s.id));return true}return false}
+return{BONUS,salon,rejoint,rouvre,recoit,saute,croix,relie,envoie,place:()=>Mer.ancre(phase==="attente"?milieuFini():eau()),milieu,
+ lettre(){if(P){P.l++;bientot()}},rate(){if(P){P.x++;bientot()}},
+ pret(){$("sOk").onclick=()=>{if(etape==="choix")cree();else if(etape==="attente")invite();else if(etape==="ensemble")veut("neuf");else if(etape==="fini"){P.sans=true;maj();if(etape==="fini"){P.b.f=Infinity;maj()}}};$("sAlt").onclick=()=>{if(etape!=="choix")return;etape="code";affiche();$("sChamp").focus({preventScroll:true})};$("sSeul").onclick=()=>{etape="";Mer.accueil();Duo.commence()};
+  const va=()=>{if(etape!=="code")return $("sChamp").blur();if(!rejoint($("sChamp").value)){$("sDit").textContent="Un code a quatre lettres, sans voyelle.";Son.non()}};$("sVa").onclick=va;$("sChamp").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();va()}};
+  $("sChamp").oninput=()=>{Son.touche();if(etape!=="code")return ferme();const c=$("sChamp").value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);$("sChamp").value=c;$("sDit").textContent="";if(c.length===4)va()};$("mer").addEventListener("pointerdown",()=>{if(phase==="res")saute();else if(phase==="salon")$("sChamp").blur()})},
+ _test:()=>({etape,code,hote,id,relais,lui,voeu,P,fond:P&&[fond(0),fond(1)]})}})();
 </script>
 <script>
 // Déroulé d'une plongée : question, correction à confirmer, chute de la réponse, résultat, bilan.
@@ -608,8 +804,14 @@ const SEC=25,THEMES=["Monde","Écrans","Musique","Arts et histoire","Jeux et spo
 const sain=r=>r&&Array.isArray(r.ids)&&r.ids.length===7&&r.ids.every(i=>byId[i])&&Array.isArray(r.res)&&r.res.length<=7?r:null;Moi.run=sain(Moi.run);Moi.last=sain(Moi.last);Moi.vieux=sain(Moi.vieux);
 const vues=ids=>Moi.recent=[...Moi.recent.filter(i=>!ids.includes(i)),...ids].slice(-105),s1=(n,m)=>`${fmt(n)} ${m}${n>1?"s":""}`;
 const CROIX='<svg viewBox="0 0 11 11"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H9v1H8v1H7v1h1v1h1v1h1v2H8V9H7V8H6V7H5v1H4v1H3v1H1V8h1V7h1V6h1V5H3V4H2V3H1z"/></svg>';
-let run=null,q=null,phase="home",reste=SEC,avant=0,horloge=0,idee=null,tic=99,retour=null;
-function montre(id){for(const s of["home","ask","res","tour","duel","end","help","carnet"])$(s).hidden=s!==id;$("hud").hidden=!["ask","res","drop","tour","duel"].includes(id);$("hud").classList.toggle("deux",!!run?.duo)}
+const instant=()=>run?.ligne?Date.now():performance.now();
+let run=null,q=null,phase="home",reste=SEC,avant=0,horloge=0,idee=null,tic=99,retour=null,tient=false;
+// tient : en ligne, le clavier reste ouvert d'une question à l'autre. Le champ reste donc en place, invisible
+function montre(id){const h=$("hud"),ciel=id==="salon"&&phase==="salon";for(const s of["home","ask","res","tour","duel","salon","end","help","carnet"])$(s).hidden=s!==id&&!(tient&&s==="ask");$("ask").classList.toggle("fantome",id!=="ask");$("res").classList.toggle("court",!!run?.ligne);
+ h.hidden=!["ask","res","drop","tour","duel","salon"].includes(id);h.classList.toggle("deux",!!run?.duo);h.classList.toggle("ciel",ciel);h.classList.toggle("course",!!run?.ligne&&!ciel);$("rival").hidden=!run?.ligne||ciel}
+// Rejouer les mêmes questions : ce qui a été donné, et les perles dévoilées au bilan, ne comptent plus
+const BIS="Avec les mêmes questions, les réponses déjà données ne comptent plus, ni les perles.",dejaDonnees=l=>[...new Set([...(l[0].deja||[]),...l.flatMap(r=>r.res.flatMap((x,i)=>x.t<0?[]:[r.ids[i]+"|"+x.name])),...l[0].ids.map(i=>i+"|"+pearl(byId[i]).name)])],pris=e=>!!run.deja?.includes(q.id+"|"+e.name);
+function juge(raw){const r=judge(q,raw);if(!run.deja||r.s==="no")return r;const es=(r.es||[r.e]).filter(e=>!pris(e));return!es.length?{s:"no",dit:"Déjà donnée. Trouve autre chose !"}:r.s==="ok"?r:{s:"ask",es}}
 const profondeur=z=>$("prof").textContent=(run.duo?Duo.nom(run)+" ":"")+fmt(z)+" m";
 
 // --- Accueil ---
@@ -626,36 +828,38 @@ function start(jour,theme){const n=auj();if(jour&&Moi.last?.day===n)return bilan
  plonge(jour?Moi.run?.day===n?Moi.run:{day:n,theme:"",ids:dailyIds(n),res:[]}:{day:0,theme:theme||"",ids:freeIds(theme,Moi.recent,n),res:[]})}
 
 // --- Question ---
-const perles=()=>$("pts").innerHTML=run.ids.map((_,i)=>{const r=run.res[i];return r?`<i ${r.t<0?'class="rate"':`style="background:${TIERS[r.t].c}"`}></i>`:`<i class="${i===run.res.length?"ici":""}"></i>`}).join("");
+const points=p=>p.ids.map((_,i)=>{const r=p.res[i];return r?`<i ${r.t<0?'class="rate"':`style="background:${TIERS[r.t].c}"`}></i>`:`<i class="${i===p.res.length?"ici":""}"></i>`}).join(""),perles=()=>$("pts").innerHTML=points(run);
 const dit=(t,err)=>{$("msg").textContent=t;$("pied").classList.toggle("err",!!err)};
 let plein=innerHeight;
 // Dans l'appli Claude, la page ne voit pas le clavier s'ouvrir : on lui réserve sa place. Dans l'appli Android, on connaît sa hauteur (appli.js)
 const bas=()=>$("ask").offsetTop+$("ask").offsetHeight,souris=matchMedia("(pointer:fine)").matches,vue=()=>Math.min(innerHeight,visualViewport?.height||1e4,window.clavier!=null?innerHeight-window.clavier:!souris&&document.activeElement===$("ans")&&innerHeight>plein*.8?innerHeight*.55:1e4);
-const serre=()=>{const c=$("ask").classList;c.remove("serre","tasse");if(bas()>vue()-6)c.add("serre");if(bas()>vue()-6)c.add("tasse")};
-const place=()=>{serre();const vh=vue(),b=bas();return Math.max(b+34,Math.min(Math.max(b+70,innerHeight*.58),vh-34))};
+const serre=()=>{const c=$("ask").classList;c.remove("serre","tasse");if(bas()>vue()-6)c.add("serre");if(bas()>vue()-6)c.add("tasse");$("hud").classList.toggle("serre",c.contains("serre"))};
+// En ligne, la lanterne reste juste sous la question : on voit plus loin en dessous
+const place=()=>{serre();const vh=vue(),b=bas();return run?.ligne?Math.max(b+22,Math.min(b+52,vh-44)):Math.max(b+34,Math.min(Math.max(b+70,innerHeight*.58),vh-34))};
 const jauge=()=>$("temps").lastElementChild.style.clipPath=`inset(0 ${100-Math.ceil(reste)/SEC*100}% 0 0)`;
-function demande(loin){phase="ask";q=byId[run.ids[run.res.length]];idee=null;reste=SEC;avant=loin===true?3.8:3;tic=99;if(!run.duo){if(run.tard)Moi.vieux=run;else if(run.day)Moi.run=run;garde()}montre("ask");perles();
- $("num").textContent=`Question ${run.res.length+1} sur 7${run.duo?`, ${Duo.nom(run)}`:""}`;$("q").textContent=q.t;$("sur").hidden=true;$("pied").hidden=false;$("sec").textContent=SEC;jauge();dit("Départ dans 3");
- const c=$("ask");c.className="";void c.offsetWidth;c.className="vient"+(loin===true?" loin":"");$("ans").value="";$("ans").focus({preventScroll:true});profondeur(total(run)*10);Mer.question(total(run)*10,place(),bas());Son.ping();Son.fond(total(run)*10);horloge=performance.now()}
-setInterval(()=>{const n=performance.now(),d=Math.min(.5,(n-horloge)/1e3);horloge=n;if(phase!=="ask")return;const pre=$("msg").textContent.startsWith("Départ");
+function demande(loin){phase="ask";q=byId[run.ids[run.res.length]];idee=null;reste=SEC;avant=run.ligne?0:loin===true?3.8:3;tic=99;if(!run.duo){if(run.tard)Moi.vieux=run;else if(run.day)Moi.run=run;garde()}montre("ask");perles();
+ $("num").textContent=run.ligne?"\u00a0":`Question ${run.res.length+1} sur 7${run.duo?`, ${Duo.nom(run)}`:""}`;$("q").textContent=q.t;$("sur").hidden=true;$("pied").hidden=false;$("sec").textContent=SEC;jauge();dit(run.ligne?"":"Départ dans 3");
+ const c=$("ask");c.className="";void c.offsetWidth;c.className="vient"+(loin===true?" loin":"");$("ans").value="";$("ans").focus({preventScroll:true});profondeur(total(run)*10);Mer.question(total(run)*10,place(),bas(),run.bis);Son.ping();Son.fond(total(run)*10);horloge=instant()}
+// En ligne, quitter l'appli n'arrête pas le temps
+setInterval(()=>{const n=instant(),d=Math.max(0,Math.min(run?.ligne?99:.5,(n-horloge)/1e3));horloge=n;if(phase!=="ask")return;const pre=$("msg").textContent.startsWith("Départ");
  if(avant>0){avant-=d;if(pre)dit(avant>0?`Départ dans ${Math.min(3,Math.ceil(avant))}`:"");return}if(pre)dit("");
  reste=Math.max(0,reste-d);const s=Math.ceil(reste);if(s!==tic){$("sec").textContent=s;jauge();$("ask").classList.toggle("chaud",s<6);Mer.peur(s<6);if(s<6&&s)Son.coeur(s)}tic=s;if(!reste)fini()},50);
 
-function envoie(){const raw=$("ans").value.trim();if(phase!=="ask"||!raw)return;avant=0;if(!$("sur").hidden&&idee)return lache(idee,raw);const r=judge(q,raw);if(r.s==="ok")return lache(r.e,raw);if(r.s==="ask")return confirme(r.es,raw);
- Son.non();Mer.rate();const c=$("ask");c.classList.remove("non","vient","loin");void c.offsetWidth;c.classList.add("non");dit(r.dit||"Pas d'écho. Réessaie !",true);$("ans").select()}
+function envoie(){const raw=$("ans").value.trim();if(phase==="res"&&run?.ligne)return Course.saute();if(phase!=="ask"||!raw)return;avant=0;if(!$("sur").hidden&&idee)return lache(idee,raw);const r=juge(raw);if(r.s==="ok")return lache(r.e,raw);if(r.s==="ask")return confirme(r.es,raw);
+ Son.non();Mer.rate();if(run.ligne)Course.rate();const c=$("ask");c.classList.remove("non","vient","loin");void c.offsetWidth;c.classList.add("non");dit(r.dit||"Pas d'écho. Réessaie !",true);$("ans").select()}
 // Une correction ne passe jamais sans un oui
 function confirme(es,raw){idee=es[0];Son.demande();const b=$("sur");$("pied").hidden=true;b.hidden=false;const p=document.createElement("p");p.append("Tu voulais dire"+(es.length===1?" ":"\u00a0:"));if(es.length===1)p.append(Object.assign(document.createElement("b"),{textContent:es[0].name}),"\u00a0?");b.replaceChildren(p);const l=document.createElement("div");l.className="ligne"+(es.length>1&&es.some(e=>e.name.length>14)?" liste":"");
  const bt=(t,c,f)=>{const x=Object.assign(document.createElement("button"),{type:"button",textContent:t,className:c,onclick:f});l.append(x);return x};
  const oui=es.map((e,i)=>bt(es.length===1?"Oui":e.name,i?"alt":"go",()=>lache(e,raw)))[0];bt("Non","alt",()=>{idee=null;b.hidden=true;$("pied").hidden=false;dit("À toi de corriger.");$("ans").focus({preventScroll:true});$("ans").select()});b.append(l);if(souris)return oui.focus({preventScroll:true});serre();if(bas()>vue()-6)$("ans").blur()}
-function fini(){const raw=$("ans").value.trim();if(idee)return lache(idee,raw);const r=raw?judge(q,raw):{s:"no"};if(r.s==="ok")return lache(r.e,raw);if(r.s==="ask"&&r.es.length===1)return lache(r.es[0],raw);rien(raw,r.dit)}
+function fini(){const raw=$("ans").value.trim();if(idee)return lache(idee,raw);const r=raw?juge(raw):{s:"no"};if(r.s==="ok")return lache(r.e,raw);if(r.s==="ask"&&r.es.length===1)return lache(r.es[0],raw);rien(raw,r.dit)}
 
 // --- Chute et résultat ---
 // La perle trouvée entre dans le carnet ; sinon, on dit combien de réponses étaient plus rares
 const suiteDe=e=>{if(e.t===5){const p=load("perles",{});if(p[q.id]!=null)return q.fact;p[q.id]=auj();save("perles",p);const n=Object.keys(p).length;return`${q.fact} ${n===1?"C'est la première perle":`C'est la ${n}e perle`} de ton carnet.`}
- const n=q.e.filter(x=>x.t>e.t).length;return`${TIERS[e.t].say[Math.random()*TIERS[e.t].say.length|0]} ${n>1?`${fmt(n)} réponses étaient plus rares.`:"Il ne restait que la perle, plus bas."}`};
-async function lache(e,raw){if(phase!=="ask")return;const x={name:e.name,t:e.t,p:PTS[e.t],raw};if(run.duo)return Duo.recoit(x);phase="drop";$("ans").blur();scrollTo(0,0);const z=total(run)*10;run.res.push(x);garde();Mer.peur(false);montre("drop");Son.lache();await Mer.lacher(e.name,e.t,z);
+ const n=q.e.filter(x=>x.t>e.t&&!pris(x)).length;return`${TIERS[e.t].say[Math.random()*TIERS[e.t].say.length|0]} ${n>1?`${fmt(n)} réponses étaient plus rares.`:run.bis?"Il ne restait presque rien de plus rare.":"Il ne restait que la perle, plus bas."}`};
+async function lache(e,raw){if(phase!=="ask")return;const x={name:e.name,t:e.t,p:PTS[e.t],raw};if(run.duo)return Duo.recoit(x);if(run.ligne)return Course.recoit(x,TIERS[e.t].n,e.t===5&&suiteDe(e)?"Elle entre dans ton carnet.":"");phase="drop";$("ans").blur();scrollTo(0,0);const z=total(run)*10;run.res.push(x);garde();Mer.peur(false);montre("drop");Son.lache();await Mer.lacher(e.name,e.t,z);
  phase="res";Son.arrive(e.t);try{navigator.vibrate?.(e.t>3?[30,40,80]:25)}catch{}perles();$("tier").textContent=TIERS[e.t].n;$("tier").style.color=$("gain").style.color=TIERS[e.t].c;$("mot").textContent=suiteDe(e);$("claim").hidden=true;volet(x.p*10,z+x.p*10);Mer.rejoindre(z+x.p*10,hauteur())}
-function rien(raw,dit,passe){const x={name:"",t:-1,p:0,raw};if(run.duo)return Duo.recoit(x);phase="res";$("ans").blur();const z=total(run)*10;run.res.push(x);garde();Mer.peur(false);Son.perdu();perles();$("tier").textContent=passe?"Question passée":raw?"Pas d'écho":"Trop tard";$("tier").style.color=$("gain").style.color="";$("mot").textContent=!raw?"La perle de cette question t'attend à la fin.":`${dit?`« ${raw} » ? ${dit}`:`« ${raw} » n'est pas dans ma liste.`} La perle t'attend à la fin.`;$("claim").hidden=!(raw&&q.open&&!dit);volet(0,z);Mer.rien(hauteur())}
+function rien(raw,dit,passe){const x={name:"",t:-1,p:0,raw};if(run.duo)return Duo.recoit(x);if(run.ligne)return Course.recoit(x,passe?"Question passée":raw?"Pas d'écho":"Trop tard",raw&&dit?`« ${raw} » ? ${dit}`:"");phase="res";$("ans").blur();const z=total(run)*10;run.res.push(x);garde();Mer.peur(false);Son.perdu();perles();$("tier").textContent=passe?"Question passée":raw?"Pas d'écho":"Trop tard";$("tier").style.color=$("gain").style.color="";$("mot").textContent=[raw&&(dit?`« ${raw} » ? ${dit}`:`« ${raw} » n'est pas dans ma liste.`),run.bis?"":raw?"La perle t'attend à la fin.":"La perle de cette question t'attend à la fin."].filter(Boolean).join(" ");$("claim").hidden=!(raw&&q.open&&!dit)||pris({name:cap(raw)});volet(0,z);Mer.rien(hauteur())}
 const marge=()=>{const s=getComputedStyle($("ui"));return{haut:parseFloat(s.paddingTop)||0,bas:parseFloat(s.paddingBottom)||0}},hauteur=(id="res")=>innerHeight-$(id).offsetHeight-62-marge().bas;
 function volet(m,z){montre("res");$("next").textContent=run.res.length<7?"Question suivante":"Remonter";$("next").dataset.f=run.res.length<7?"↓":"↑";const t0=performance.now(),pas=()=>{if(phase!=="res")return;const k=1-(1-Math.min(1,(performance.now()-t0)/600))**3;$("gain").textContent=(m?"+":"")+fmt(Math.round(m*k/10)*10)+" m";profondeur(z);if(k<1)requestAnimationFrame(pas)};pas();if(souris)$("next").focus({preventScroll:true})}
 async function suite(){if(phase!=="res")return;if(run.res.length<7)return demande();phase="rise";montre("");Son.plonge();Son.fond(-1);await Mer.remonter();bilan(run)}
@@ -665,18 +869,18 @@ const rayon=r=>[`Abysse${r.day?` nº ${r.day-DAY1+1}`:""} : ${fmt(total(r)*10)} 
 // Un repère franchi, ou celui qui était juste en dessous
 const REPERES=[[93,"la hauteur de la statue de la Liberté"],[330,"la hauteur de la tour Eiffel"],[828,"la hauteur du Burj Khalifa"],[1000,"la zone de minuit"],[1642,"le fond du lac Baïkal"],[2500,"les sources chaudes des Galápagos"],[2992,"le record d'une baleine à bec"],[3800,"l'épave du Titanic"],[4806,"la hauteur du mont Blanc"],[5895,"la hauteur du Kilimandjaro"],[6500,"la limite du sous-marin Shinkai 6500"],[7000,"le fond"]];
 const repere=m=>{const a=REPERES.filter(r=>r[0]<=m).at(-1),b=REPERES.find(r=>r[0]>m);return b&&(!a||b[0]-m<=350)?`Il te manquait ${fmt(b[0]-m)}\u00a0m pour ${b[1]}.`:b?`Tu as dépassé ${a[1]}.`:""};
-function profil(r){const el=$("profil");if(!el)return;const w=el.clientWidth,h=204,T=Math.max(total(r),60),s=w/7;let y=0;el.innerHTML=r.res.map((x,i)=>{const a=y,b=y+=x.p/T*(h-4),X=Math.round(i*s/2)*2,A=Math.round(a/2)*2+2,B=Math.round(b/2)*2+2,c=x.t<0?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${A}V${B}" stroke="${c}" stroke-width="4"/><path d="M${X} ${B}H${Math.round((i+1)*s/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/><text x="${X+8}" y="${B-7}" fill="${c}">${x.p}</text></g>`}).join("")}
+function profil(r){const el=$("profil");if(!el)return;const w=el.clientWidth,h=el.clientHeight-6,T=Math.max(total(r),60),s=w/7;let y=0;el.innerHTML=r.res.map((x,i)=>{const a=y,b=y+=x.p/T*(h-4),X=Math.round(i*s/2)*2,A=Math.round(a/2)*2+2,B=Math.round(b/2)*2+2,c=x.t<0?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${A}V${B}" stroke="${c}" stroke-width="4"/><path d="M${X} ${B}H${Math.round((i+1)*s/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/><text x="${X+8}" y="${B-7}" fill="${c}">${x.p}</text></g>`}).join("")}
 let airs=[];const joue=r=>{airs.forEach(clearTimeout);const g=[...document.querySelectorAll("#profil g")];g.forEach(e=>e.classList.add("non"));airs=r.res.map((x,i)=>setTimeout(()=>{g[i]?.classList.remove("non");x.t<0?Son.sourd():Son.corde(x.t,.6)},260+i*230))};
-function bilan(r,vu){run=r;const s=total(r),avantR=load("best",0),neuf=!vu&&avantR&&s>avantR;if(!vu){Moi.plays++;Moi.sum+=s;if(s>avantR)save("best",s);if(r.day){const k=r.tard?"tard":"days",h=load(k,{});h[r.day]=s;save(k,h);const j=load("journal",{});j[r.day]={i:r.ids,r:r.res};save("journal",j);if(r.tard)Moi.vieux=null;else{Moi.last=r;Moi.run=null}}garde()}
+function bilan(r,vu){run=r;const s=total(r),avantR=load("best",0),compte=!vu&&!r.bis,neuf=compte&&avantR&&s>avantR;if(compte){Moi.plays++;Moi.sum+=s;if(s>avantR)save("best",s);if(r.day){const k=r.tard?"tard":"days",h=load(k,{});h[r.day]=s;save(k,h);const j=load("journal",{});j[r.day]={i:r.ids,r:r.res};save("journal",j);if(r.tard)Moi.vieux=null;else{Moi.last=r;Moi.run=null}}garde()}
  phase="end";montre("end");const y=Math.round(Math.min(210,innerHeight*.3)/2)*2,el=$("end"),[,nom,dire]=rank(s);Mer.bilan(y+marge().haut,s*10+" m");
- el.innerHTML=`<div style="height:${y+Eau.titre().k*12+4}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>${r.day?`Plongée nº ${r.day-DAY1+1}`:"Plongée libre"}</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
- <h2 class="cache">${fmt(s*10)} mètres</h2><p style="font-size:22px">${neuf?"Nouveau record. ":""}${nom}</p><p>${dire} ${repere(s*10)}</p>
- <svg id="profil" role="img" aria-label="Profil de la plongée"></svg><button id="air">Réécouter ma plongée</button>
- <div class="ligne actes"><button class="go" id="copie">Copier mon score</button><button class="alt" id="encore" data-f="↓">Plongée libre</button></div>
+ el.innerHTML=`<div style="height:${y+Eau.titre().k*12+4}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>${r.day?`Plongée nº ${r.day-DAY1+1}`:r.bis?"Mêmes questions":"Plongée libre"}</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
+ <h2 class="cache">${fmt(s*10)} mètres</h2><p style="font-size:22px">${neuf?"Nouveau record. ":""}${nom}</p><p>${r.bis?s===r.avant?"Pile comme la fois d'avant.":`${fmt(Math.abs(s-r.avant)*10)} m de ${s>r.avant?"plus":"moins"} que la fois d'avant.`:`${dire} ${repere(s*10)}`}</p>
+ <svg id="profil" role="img" aria-label="Profil de la plongée"></svg><div class="ligne bouts" id="outils"><button id="air">Réécouter</button><button id="copie">Copier mon score</button></div>
+ <div class="ligne actes"><button class="go" id="encore">Nouvelles questions</button><button class="alt" id="meme">Mêmes questions</button></div><p class="aide">${BIS}</p>
  ${r.ids.map((id,i)=>{const k=byId[id],x=r.res[i]||{t:-1,p:0},p=pearl(k);return`<details data-i="${i}"><summary><span><small>${esc(k.t)}</small><b>${x.t<0?(x.raw?`${esc(x.raw)}, refusé`:"Pas de réponse"):esc(x.name)}</b></span><span class="p" style="color:${x.t<0?"inherit":TIERS[x.t].c}">${x.p}</span></summary><p class="perle"><b>${x.t===5?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p><div class="tout"></div></details>`}).join("")}
  <p id="bas">${Moi.plays} plongée${Moi.plays>1?"s":""}, ${fmt(Moi.plays?Math.round(Moi.sum/Moi.plays)*10:0)} m en moyenne, record ${fmt(load("best",0)*10)} m.<br><span id="quand"></span></p>`;el.scrollTop=0;profil(r);joue(r);
  el.querySelectorAll("details").forEach(d=>d.ontoggle=()=>{const b=d.querySelector(".tout");if(!d.open||b.firstChild)return;const k=byId[r.ids[d.dataset.i]];b.innerHTML=[4,3,2,1,0].map(t=>{const l=k.e.filter(e=>e.t===t).map(e=>esc(e.name)).sort((a,b)=>a.localeCompare(b,"fr"));return l.length?`<p><b style="color:${TIERS[t].c}">${PTS[t]}</b> ${l.join(", ")}</p>`:""}).join("")});
- $("air").onclick=()=>joue(r);$("ferme").onclick=()=>{airs.forEach(clearTimeout);(retour||home)()};$("encore").onclick=()=>{airs.forEach(clearTimeout);start(false,r.theme)};$("copie").onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(rayon(r));b.textContent="Copié";Son.corde(3)}catch{const a=Object.assign(document.createElement("textarea"),{value:rayon(r),readOnly:true,rows:3,className:"copie"});b.replaceWith(a);a.focus();a.select()}}}
+ $("air").onclick=()=>joue(r);$("ferme").onclick=()=>{airs.forEach(clearTimeout);(retour||home)()};$("encore").onclick=()=>{airs.forEach(clearTimeout);start(false,r.theme)};$("meme").onclick=()=>{airs.forEach(clearTimeout);plonge({day:0,theme:r.theme||"",ids:r.ids,res:[],bis:1,deja:dejaDonnees([r]),avant:s})};$("copie").onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(rayon(r));b.textContent="Copié";Son.corde(3)}catch{const a=Object.assign(document.createElement("textarea"),{value:rayon(r),readOnly:true,rows:3,className:"copie"});$("outils").after(a);a.focus();a.select()}}}
 $("end").addEventListener("scroll",()=>Mer.defile($("end").scrollTop),{passive:true});
 setInterval(()=>{const u=$("quand");if(!u||$("end").hidden)return;const n=new Date,s=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1e3)),z=v=>String(v).padStart(2,"0");u.textContent=`Prochaine plongée dans ${z(s/3600|0)}:${z((s/60|0)%60)}:${z(s%60)}`},500);
 
@@ -685,18 +889,18 @@ function regles(){phase="help";$("help").innerHTML=`<div class="ligne" style="ju
  <p>Une seule réponse par question vaut 100 points : la perle. Elle est dévoilée à la fin.</p><p>Une faute ? Le jeu propose une correction, tu réponds oui ou non. Une réponse inconnue ? Réessaie tant qu'il reste du temps. À zéro, ce que tu as écrit part tout seul.</p><p>Un jour manqué se rattrape dans le carnet. Les perles que tu trouves y restent aussi.</p><p>La rareté est estimée à l'avance, elle ne vient pas de vrais joueurs.</p>`;montre("help");$("help").scrollTop=0;Mer.regles();$("ferme2").onclick=home;$("echelle").onclick=e=>{const b=e.target.closest("button");if(b)Son.corde(+b.dataset.i,.6)}}
 
 // --- Commandes ---
-$("daily").onclick=()=>start(true);$("bFree").onclick=()=>{const o=$("themes").hidden;$("themes").hidden=!o;$("bFree").setAttribute("aria-expanded",o);pose()};$("themes").onclick=e=>{const b=e.target.closest("button");if(b)start(false,b.dataset.t)};$("bHelp").onclick=regles;$("bDuo").onclick=()=>Duo.commence();$("bCarnet").onclick=()=>carnet();$("tourOk").onclick=()=>Duo.pret();$("duelOk").onclick=()=>Duo.suivant();
+$("daily").onclick=()=>start(true);$("bFree").onclick=()=>{const o=$("themes").hidden;$("themes").hidden=!o;$("bFree").setAttribute("aria-expanded",o);pose()};$("themes").onclick=e=>{const b=e.target.closest("button");if(b)start(false,b.dataset.t)};$("bHelp").onclick=regles;$("bDuo").onclick=()=>typeof Course==="undefined"?Duo.commence():Course.salon();$("bCarnet").onclick=()=>carnet();$("tourOk").onclick=()=>Duo.pret();$("duelOk").onclick=()=>Duo.suivant();
 // Le clavier est lu directement : un cadre isolé peut bloquer l'envoi du formulaire
 $("form").onsubmit=e=>e.preventDefault();$("send").onclick=envoie;$("ans").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();envoie()}};$("skip").onclick=()=>{if(phase==="ask"){idee=null;rien("","",true)}};$("next").onclick=suite;$("claim").onclick=()=>{const x=run.res.at(-1);if(phase!=="res"||x.t>=0)return;run.res.pop();phase="ask";lache({name:cap(x.raw),t:2},x.raw)};
-$("ans").addEventListener("input",()=>{if(phase!=="ask")return;if($("ans").value){avant=0;dit("")}Mer.lettre();Son.touche();if(!$("sur").hidden){$("sur").hidden=true;$("pied").hidden=false;idee=null}});
-let sur=-9e9;$("quit").onclick=()=>{if(!["ask","res","tour","duel"].includes(phase))return;if((phase==="ask"||run.duo)&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";return phase==="ask"?dit(m,true):phase==="tour"?$("tourMot").textContent=m:$("duelMot").textContent=m}sur=-9e9;garde();(retour||home)()};
+$("ans").addEventListener("input",()=>{if(phase!=="ask")return;if($("ans").value){avant=0;dit("")}if(run.ligne)Course.lettre();Mer.lettre();Son.touche();if(!$("sur").hidden){$("sur").hidden=true;$("pied").hidden=false;idee=null}});
+let sur=-9e9;$("quit").onclick=()=>{if(run?.ligne||phase==="salon")return Course.croix();if(!["ask","res","tour","duel"].includes(phase))return;if((phase==="ask"||run.duo)&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";return phase==="ask"?dit(m,true):phase==="tour"?$("tourMot").textContent=m:$("duelMot").textContent=m}sur=-9e9;garde();(retour||home)()};
 const bruit=()=>document.querySelectorAll(".son").forEach(b=>{b.setAttribute("aria-label",Moi.son?"Couper le son":"Remettre le son");b.innerHTML=`<svg viewBox="0 0 11 11"><path d="M0 4h2V3h1V2h1V1h1v9H4V9H3V8H2V7H0z"/><path d="${Moi.son?"M7 4h1v3H7zM9 2h1v7H9z":"M7 4h1v1h1v1H8v1H7V6h1V5H7zM10 4h1v1h-1v1h1v1h-1V6H9V5h1z"}"/></svg>`});
 document.querySelectorAll(".son").forEach(b=>b.onclick=()=>{Moi.son=!Moi.son;garde();Son.set(Moi.son);bruit();if(Moi.son)Son.corde(2)});Son.set(Moi.son);bruit();
 // Sur iPhone, seul un doigt qui se relève a le droit de lancer le son
 for(const n of["pointerdown","pointerup","touchend","click","keydown"])addEventListener(n,()=>Son.start(),true);
-Mer.on({metres(m){if(phase!=="drop")return;const b=total(run)*10,a=b-run.res.at(-1).p*10;profondeur(Math.max(a,Math.min(m,b)))},passe:i=>Son.corde(i,.6),corde:(i,v)=>Son.corde(i,v),eau:k=>Son.eau(k),lampe:()=>Son.lampe(),baleine:()=>Son.baleine()});
-const cale=()=>{Mer.bord(marge().haut);if(phase==="home")pose();if(phase==="ask")Mer.ancre(place(),bas());if(phase==="res")Mer.ancre(hauteur());if(phase==="tour"||phase==="duel")Mer.ancre(hauteur(phase));if(phase==="end"&&run&&!run.duo)profil(run),document.querySelectorAll("#profil g").forEach(g=>g.classList.remove("non"))};let large=innerWidth;
-addEventListener("resize",()=>{plein=innerWidth===large?Math.max(plein,innerHeight):innerHeight;if(phase!=="end"||innerWidth!==large)cale();large=innerWidth});visualViewport?.addEventListener("resize",()=>phase==="ask"&&cale());for(const s of["ask","res","tour","duel"])new ResizeObserver(()=>phase===s&&cale()).observe($(s));
+Mer.on({metres(m){if(phase!=="drop")return;const b=total(run)*10,a=b-run.res.at(-1).p*10;profondeur(Math.max(a,Math.min(m,b)))},passe:i=>Son.corde(i,.6),corde:(i,v)=>Son.corde(i,v),eau:k=>Son.eau(k),lampe:()=>Son.lampe(),baleine:()=>Son.baleine(),autre:t=>Son.corde(t,.2),plouf:i=>Son.plouf(i)});
+const cale=()=>{Mer.bord(marge().haut);if(phase==="home")pose();if(phase==="ask")Mer.ancre(place(),bas());if(phase==="res")Mer.ancre(run.ligne?Course.milieu():hauteur());if(phase==="salon"||phase==="attente")Course.place();if(phase==="tour"||phase==="duel")Mer.ancre(hauteur(phase));if(phase==="end"&&run&&!run.duo)profil(run),document.querySelectorAll("#profil g").forEach(g=>g.classList.remove("non"))};let large=innerWidth;
+addEventListener("resize",()=>{plein=innerWidth===large?Math.max(plein,innerHeight):innerHeight;if(phase!=="end"||innerWidth!==large)cale();large=innerWidth});visualViewport?.addEventListener("resize",()=>(phase==="ask"||run?.ligne)&&cale());for(const s of["ask","res","tour","duel"])new ResizeObserver(()=>phase===s&&cale()).observe($(s));
 home();Mer.bord(marge().haut);Mer.poser(quai());(document.fonts?.load('22px "Departure Mono"')||Promise.resolve()).then(()=>{Eau.oublie();if(phase==="home"){Eau.ecrire("ABYSSE");pose()}}).catch(()=>{});
 </script>
 <script>
@@ -704,12 +908,14 @@ home();Mer.bord(marge().haut);Mer.poser(quai());(document.fonts?.load('22px "Dep
 // Android appelle bords() quand l'écran ou le clavier change. Entre deux questions, on garde la dernière hauteur du clavier : il va revenir.
 function bords(haut,bas,k){const s=document.documentElement.style;s.setProperty("--haut",haut+"px");s.setProperty("--bas",bas+"px");if(k>0||phase==="ask")window.clavier=k;cale()}
 // Le bouton retour fait comme la croix. À l'accueil, il n'y a plus rien à fermer : on répond false et Android range l'appli.
-function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",help:"ferme2",carnet:"ferme3",end:"ferme"}[phase]||(phase==="home"&&!$("themes").hidden?"bFree":"");if(b)$(b).click();return!!b||phase!=="home"}
+function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",salon:"quit",attente:"quit",drop:run?.ligne?"quit":"",help:"ferme2",carnet:"ferme3",end:"ferme"}[phase]||(phase==="home"&&!$("themes").hidden?"bFree":"");if(b)$(b).click();return!!b||phase!=="home"}
 // L'appli reste en mémoire : au réveil, un nouveau jour ou un nouveau ciel demande de repartir de l'accueil
-const jourOuvert=auj();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(["home","help","carnet","end"].includes(phase)&&auj()!==jourOuvert||phase==="home"&&Eau.heure()!==Eau.HEURE))location.reload()});
+const jourOuvert=auj();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!Course.relie()&&(["home","help","carnet","end"].includes(phase)&&auj()!==jourOuvert||phase==="home"&&Eau.heure()!==Eau.HEURE))location.reload()});
 if(window.Android){Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>Android.copie(t)},configurable:true});bords(...Android.bords().split(",").map(Number))}
 // Ajouté à l'écran d'accueil : une copie du jeu reste dans le téléphone (sw.js), et une nouvelle version se charge en fond
-if(document.querySelector("link[rel=manifest]")&&navigator.serviceWorker){navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+if(document.querySelector("link[rel=manifest]")&&navigator.serviceWorker){navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+ // Elle s'affiche dès qu'on est à l'accueil, pour que deux joueurs aient vite la même. Jamais pendant une partie
+ if(navigator.serviceWorker.controller){let neuve=false;const passe=()=>{if(neuve&&!document.hidden&&phase==="home"&&$("themes").hidden&&!Course.relie()){neuve=false;location.reload()}};navigator.serviceWorker.addEventListener("controllerchange",()=>{neuve=true;passe()});document.addEventListener("visibilitychange",passe)}}
 // iPhone, depuis l'écran d'accueil. iOS 26 compte parfois la page trop courte, de la hauteur de l'encoche : on lui rend tout l'écran (--plein, posé par assemble.cjs).
 // Le clavier ne se voit que dans visualViewport, et l'iPhone pousse parfois la page vers le haut pour montrer le champ : on la remet en place.
 if(navigator.standalone){const lis=Object.getOwnPropertyDescriptor(window,"innerHeight").get,V=visualViewport;Object.defineProperty(window,"innerHeight",{configurable:true,get(){const h=lis.call(window),e=marge().haut;return e>0&&Math.abs(screen.height-h-e)<3?screen.height:h}});
@@ -717,6 +923,8 @@ if(navigator.standalone){const lis=Object.getOwnPropertyDescriptor(window,"inner
  mesure();addEventListener("resize",mesure);V.addEventListener("resize",mesure);V.addEventListener("scroll",()=>{if(V.offsetTop>0&&V.scale===1)scrollTo(0,0)});for(const t of[200,700,1500])setTimeout(()=>{if(phase==="home")mesure()},t)}
 // Pendant l'ouverture, l'iPhone montre une image : l'eau sombre plutôt qu'un écran blanc. Elle est prise au moment de l'ajout à l'écran d'accueil.
 if(navigator.standalone===false){const c=Object.assign(document.createElement("canvas"),{width:screen.width*devicePixelRatio,height:screen.height*devicePixelRatio}),x=c.getContext("2d");x.fillStyle="#0b2230";x.fillRect(0,0,c.width,c.height);document.head.append(Object.assign(document.createElement("link"),{rel:"apple-touch-startup-image",media:"screen and (orientation: portrait)",href:c.toDataURL()}))}
+// Le mode en ligne : une invitation ouverte depuis un message mène droit à la partie
+Course.pret();Course.rouvre();
 document.body.style.visibility="";
 </script>
 
