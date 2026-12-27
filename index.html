@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="a5ff512602">
+<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="0368b3dd0c">
 <title>Abysse, le quiz</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abysse">
@@ -86,6 +86,10 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <section id="tour" hidden><span id="tourNum"></span><h2 id="tourNom"></h2><p id="tourMot" aria-live="polite"></p><button class="go" id="tourOk" data-f="↓"></button></section>
 <section id="duel" aria-live="polite" hidden><p class="main"><span><small id="nomA"></small><b id="motA"></b></span><span class="p" id="ptA"></span></p><p class="main"><span><small id="nomB"></small><b id="motB"></b></span><span class="p" id="ptB"></span></p><p id="duelMot"></p><button class="go" id="duelOk"></button></section>
 <style>
+#prise{left:var(--bord);right:var(--bord);bottom:calc(18px + var(--bas));animation:vient .3s steps(5);text-shadow:2px 0 var(--fond),-2px 0 var(--fond),0 2px var(--fond),0 -2px var(--fond)}#prise.attend{visibility:hidden;animation:none}#prise h2{font-size:27.5px;line-height:1.2;margin:2px 0 8px}#prise p{max-width:32em;margin-bottom:16px}#prise .go{width:calc(100% - 4px);text-shadow:none}
+</style>
+<section id="prise" aria-live="polite" hidden><span id="pQui"></span><h2 id="pNom"></h2><p id="pDit"></p><button class="go" id="pOk" data-f="↑">Remonter</button></section>
+<style>
 .page{inset:0;overflow-y:auto;pointer-events:auto;padding:calc(8px + var(--haut)) var(--bord) calc(40px + var(--bas));-webkit-overflow-scrolling:touch}.page h2{font-size:22px}
 #profil{display:block;width:100%;height:clamp(120px,calc(100vh - 512px - var(--haut) - var(--bas)),210px);margin:24px 0 2px;overflow:visible;shape-rendering:crispEdges}#profil text{font:16.5px "Departure Mono",monospace}#profil g{transition:opacity .12s}#profil g.non{opacity:0}
 .actes{align-items:stretch;gap:14px;margin:18px 0 14px}.aide,#voeu{max-width:32em;margin-bottom:28px}.aide{opacity:.8}#voeu.appel{font-size:22px;line-height:1.3}.actes button:disabled{opacity:.35}#outils{gap:22px}.actes button{flex:1 1 0;padding:9px 10px}.actes button::after{display:none}@media (max-width:359px){.actes button{font-size:16.5px}}
@@ -95,6 +99,7 @@ details p{padding-bottom:14px}.perle b{color:#ffd9d0}.tout{opacity:.9}#bas{borde
 #carnet h2{font-size:33px}@media (max-height:700px){#carnet #mois button{min-height:50px}}#carnet h3{font:inherit;font-size:22px;margin:0}#mois{display:grid;grid-template-columns:repeat(7,1fr);max-width:540px;margin:2px 0 14px;text-align:center}#mois span{opacity:.6;padding:4px 0}
 #mois button{min-height:58px;padding:2px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-start}#mois button:disabled{opacity:.28;cursor:default}#mois i{width:8px;height:8px;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}#mois i.fait{box-shadow:none;background:currentColor}#mois button.auj i:not(.fait){box-shadow:none;background:var(--feu)}#mois button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#mois button:active{transform:none}
 #jour{min-height:48px;margin-bottom:10px}#carnet .go{margin-bottom:34px;max-width:540px;width:calc(100% - 4px)}#ecrin{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px;max-width:540px}#ecrin i{width:8px;height:8px;background:rgba(236,232,218,.2)}#ecrin i.vue{background:#ffd9d0}#carnet details p{padding-bottom:12px}
+#tableau{margin:-10px 0 24px}#tableau p{max-width:32em;padding-bottom:10px}#tableau b,#fiche b{color:#9ff2e0}#hVivier{margin-top:34px!important}#vivier{display:grid;grid-template-columns:repeat(4,1fr);max-width:540px;margin:8px 0 10px}#vivier button{display:grid;place-items:center;min-height:60px;padding:4px 0}#vivier canvas{position:static;width:80px;height:52px;image-rendering:pixelated}#vivier button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}#fiche{max-width:32em;margin:0}#vivier #fiche{grid-column:1/-1;padding:4px 0 14px}
 .deuxprofils{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 0 4px}.deuxprofils svg{display:block;width:100%;height:150px;overflow:visible;shape-rendering:crispEdges}.foule svg{height:110px}.deuxprofils g{transition:opacity .12s}.deuxprofils g.non{opacity:0}summary.foule{display:grid;grid-template-columns:4ch minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.foule small{grid-column:1/-1;margin-bottom:4px}.foule i{font-style:normal;opacity:.78;overflow:hidden;white-space:nowrap}.foule span{overflow-wrap:anywhere}
 </style>
 <section id="end" class="page" hidden></section>
@@ -542,6 +547,393 @@ const RANKS=[[600,"Au fond de la fosse","Presque personne n'est jamais descendu 
 const rank=s=>RANKS.find(r=>s>=r[0]);
 </script>
 <script>
+// Les prises : le plus profond remonte un poisson qui vit vraiment à la profondeur atteinte.
+// Pas d'image toute faite. Chaque poisson est décrit par sa forme (corps, nageoires, traits, dents, lumières), changé en relief,
+// puis éclairé pixel par pixel avec les encres de l'eau : la lumière suit la lanterne, ou le doigt.
+const Prises=(()=>{
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,frac=v=>v-Math.floor(v),grainDe=(x,y)=>frac(Math.sin(x*127.1+y*311.7)*43758.5453);
+const BAYER=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v=>(v+.5)/64),trame=(x,y)=>BAYER[(y&7)*8+(x&7)];
+// Une courbe qui passe par tous ses points [x,y,x,y…]
+function courbe(p,t){const n=p.length/2-1,u=clamp(t)*n,i=Math.min(Math.max(0,n-1),u|0),f=u-i,q=(k,j)=>p[2*clamp(k,0,n)+j],c=j=>{const a=q(i-1,j),b=q(i,j),c=q(i+1,j),d=q(i+2,j);return .5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f*f*f)};return[c(0),c(1)]}
+const mesure=p=>{let s=0;for(let i=2;i<p.length;i+=2)s+=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]);return s};
+// Un profil lisse qui ne dépasse jamais ses points
+function lisse(X,Y){const n=X.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]||1));for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:3*(X[i+1]-X[i-1])/((2*(X[i+1]-X[i])+X[i]-X[i-1])/d[i-1]+(X[i+1]-X[i]+2*(X[i]-X[i-1]))/d[i]));
+ return x=>{x=clamp(x,X[0],X[n-1]);let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i]||1,t=(x-X[i])/h;return Y[i]*(1+2*t)*(1-t)**2+m[i]*h*t*(1-t)**2+Y[i+1]*t*t*(3-2*t)+m[i+1]*h*t*t*(t-1)}}
+// Les peaux : [éclat, bosse] selon l'endroit du corps
+const PEAUX={
+ ecailles:(x,y,u,q)=>{const c=frac(x/q-Math.abs(frac(y/q+.25)-.5)*1.1);return c<.24?[.52,-.5]:c>.72?[1.16,.35]:[1,0]},
+ rugueux:(x,y)=>{const r=grainDe(Math.floor(x/1.6),Math.floor(y/1.6));return r>.84?[1.5,.4]:r<.2?[.62,-.3]:[1,0]},
+ muscles:(x,y,u,q)=>{const c=frac(x/q+Math.abs(u)*.9);return c<.13?[.66,-.3]:[1,0]},
+ taches:(x,y,u,q)=>{let v=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=Math.floor(x/q)+i,b=Math.floor(y/q)+j,r=grainDe(a,b);if(r<.45)continue;const d=Math.hypot(x/q-a-grainDe(a+9,b)*.9,y/q-b-grainDe(a,b+7)*.9);v=Math.max(v,1-d/(.16+r*.3))}return v>0?[2.1,.1]:[1,0]},
+ // Le cœlacanthe : des écailles, et des taches blanches qui n'appartiennent qu'à lui
+ gombessa:(x,y,u)=>{const[a,b]=PEAUX.ecailles(x,y,u,6),[c]=PEAUX.taches(x,y,u,9);return c>1?[2,b*.4]:[a,b]},
+ // Le régalec : argenté, avec de courts traits sombres
+ argent:(x,y,u)=>{const a=Math.floor(x/7),b=Math.floor((y+x*.35)/4.5);return grainDe(a,b)>.7&&frac(x/7)>.25&&frac((y+x*.35)/4.5)<.42?[.35,0]:[1+.08*Math.sin(x*.9),.08*Math.sin(x*.9)]},
+ miroir:(x,y,u)=>[1+.2*Math.sin(x*.8+u*.6),.22*Math.sin(x*.8+u*.6)],
+ marbre:(x,y,u,q)=>{const v=Math.sin(x/q+Math.sin(y/q*1.7)*1.6)+Math.sin(y/q*1.3+x/q*.6);const r=grainDe(Math.floor(x/1.8),Math.floor(y/1.8));return[(1+v*.07)*(r>.93?1.35:r<.07?.72:1),v*.02]},
+ // Une peau molle et pâle, où l'on devine des plis
+ molle:(x,y,u,q)=>[1+.07*Math.sin(x/(q||7)+u*2),.05*Math.sin(x/(q||7)+u*2)]};
+// Le relief d'un poisson, à l'échelle voulue. Dans les formes, le museau est à x=0 et la queue à droite ; ici, il regarde à droite.
+function forge(e,k=1){k*=e.k||1;const f=e.f,W=Math.ceil(330*k)+16,H=Math.ceil(260*k)+16,ox=Math.round(80*k)+8,oy=Math.round(130*k)+8,N=W*H,nx=new Float32Array(N),ny=new Float32Array(N),al=new Float32Array(N),te=new Uint8Array(N),gl=new Float32Array(N);
+ const pose=(X,Y,a,b,l,t=1,op=1)=>{X+=ox;Y+=oy;if(X<0||Y<0||X>=W||Y>=H||op<1&&trame(X,Y)>=op)return;const i=Y*W+X;nx[i]=a;ny[i]=b;al[i]=l;te[i]=t};
+ const corps=o=>{const p=o.c,xs=p.map(q=>q[0]),T=lisse(xs,p.map(q=>q[1])),B=lisse(xs,p.map(q=>q[2])),r=x=>(B(x)-T(x))/2,peau=PEAUX[o.p],d=o.d??.5,v=o.v??d,e=o.e??1.5;
+  for(let X=Math.floor(xs[0]*k);X<xs.at(-1)*k;X++){const x=(X+.5)/k,h=T(x),b=B(x),m=(h+b)/2,R=Math.max(.01,(b-h)/2),s=clamp((r(x+1)-r(x-1))/2,-1.6,1.6),y0=Math.round(h*k),y1=Math.max(y0+1,Math.round(b*k));
+   for(let Y=y0;Y<y1;Y++){const y=(Y+.5)/k,u=clamp((y-m)/R,-1,1),w=Math.sign(u)*Math.abs(u)**e,z=Math.sqrt(Math.max(.02,1-w*w)),[c,g]=peau?peau(x,y,u,o.q||5):[1,0],n=Math.hypot(s*.9*z,w,z);const q=clamp((u+1)/2);pose(X,Y,(-s*.9*z+g*.5)/n,w/n,lerp(d,v,q*q*(3-2*q))*c,o.t||1,o.a??1)}}};
+ // Une nageoire : des rayons entre une base et un bord, et une membrane plus sombre, un peu transparente
+ const voile=o=>{const L=Math.max(mesure(o.o),mesure(o.b)),n=Math.ceil(L*k*2)+2,l=o.l??.5,[ax,ay]=courbe(o.b,0),[bx,by]=courbe(o.b,1),D=Math.hypot(bx-ax,by-ay)||1;for(let i=0;i<=n;i++){const t=i/n,[a,b]=courbe(o.b,t),[c,d]=courbe(o.o,t),h=t*(o.r||9),w=Math.abs(h-Math.round(h))*2,m=Math.ceil(Math.hypot(c-a,d-b)*k*1.5)+1,fin=1-(o.c??.14)*w**1.4,ray=w<(o.g??.36),s=Math.sin(h*6.283)*.5;for(let j=0;j<=m;j++){const v=j/m;if(v>fin)break;pose(Math.floor(lerp(a,c,v)*k),Math.floor(lerp(b,d,v)*k),(bx-ax)/D*s,(by-ay)/D*s,l*(ray?1.25:.62)*(1-v*.25),o.t||1,ray?1:o.a??.8)}}};
+ const trait=(p,l,t=1,g=0)=>{const n=Math.ceil(mesure(p)*k*1.6)+1;for(let i=0;i<=n;i++){const[x,y]=courbe(p,i/n);pose(Math.floor(x*k),Math.floor(y*k),0,-.2,l,t);if(g&&k>.6)pose(Math.floor(x*k),Math.floor(y*k)+1,0,.2,l,t)}};
+ const plein=(p,l,t=1,op=1)=>{const n=p.length/2;let a=1e9,b=-1e9;for(let i=0;i<n;i++){a=Math.min(a,p[2*i+1]);b=Math.max(b,p[2*i+1])}for(let Y=Math.floor(a*k);Y<b*k;Y++){const y=(Y+.5)/k,c=[];for(let i=0;i<n;i++){const j=(i+1)%n,y0=p[2*i+1],y1=p[2*j+1];if(y0<=y!==y1<=y)c.push(p[2*i]+(y-y0)/(y1-y0)*(p[2*j]-p[2*i]))}c.sort((a,b)=>a-b);for(let i=0;i+1<c.length;i+=2)for(let X=Math.round(c[i]*k);X<Math.round(c[i+1]*k);X++)pose(X,Y,0,0,l,t,op)}};
+ const disque=(x,y,r,l,t=1,rond=0,op=1)=>{const R=r*k;for(let Y=Math.floor(y*k-R);Y<=y*k+R;Y++)for(let X=Math.floor(x*k-R);X<=x*k+R;X++){const a=(X+.5-x*k)/(R||1),b=(Y+.5-y*k)/(R||1);if(a*a+b*b<=1.02)pose(X,Y,a*rond,b*rond,l,t,op)}};
+ // Une dent : large à la base, un pixel à la pointe
+ const dents=(l,c=1.2)=>{for(const[x,y,a,b]of l){const n=Math.ceil(Math.hypot(a,b)*k*1.4)+1,g=Math.hypot(a,b)>7&&k>.6;for(let i=0;i<=n;i++){const v=i/n,s=v*v*.25;pose(Math.floor((x+a*(v+s*0))*k),Math.floor((y+b*v)*k),0,-.35,c);if(g&&v<.45)pose(Math.floor((x+a*v)*k)+1,Math.floor((y+b*v)*k),0,-.1,c*.7)}}};
+ const oeil=([x,y,r,s])=>{if(r*k<1.2)return pose(Math.floor(x*k),Math.floor(y*k),0,-.4,s===2?1.1:.02,s===3?3:1);if(r<2&&s!==3){disque(x,y,r,s===2?.9:.02);return s===2?pose(Math.floor(x*k),Math.floor(y*k),0,0,.0):pose(Math.floor(x*k)-1,Math.floor(y*k)-1,0,-.4,1.6)}disque(x,y,r+.9,.03);disque(x,y,r,s===3?1:.66,s===3?4:1,.75);if(s!==2)disque(x,y,r*.68,.0);if(r*k>2.2){const X=Math.round((x-r*.3)*k),Y=Math.round((y-r*.42)*k);pose(X,Y,0,-.3,2.6);if(r*k>4)pose(X+1,Y,0,-.3,2.6)}};
+ const pas={c:corps,n:voile,l:o=>trait(o.p,o.l??.04,o.t,o.g),g:o=>plein(o.p,o.l??.015,o.t,o.a),d:o=>dents(o.p,o.l),o:oeil,r:([x,y,r,l,t,b,a])=>disque(x,y,r,l,t,b,a)};
+ for(const[g,o]of f)pas[g](o);
+ // Les lumières vivantes éclairent la peau autour d'elles
+ const lu=[];for(const[x,y,r=0,p=0,c=3]of e.lu||[]){const X=Math.floor(x*k)+ox,Y=Math.floor(y*k)+oy,R=Math.max(0,r*k);for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const n=(Y+j)*W+X+i;if(X+i<0||X+i>=W||Y+j<0||Y+j>=H)continue;const d=Math.hypot(i,j);if(d<=R){te[n]=c;al[n]=p}else gl[n]=Math.max(gl[n],Math.exp(-(d-R)/(1.6+R*.9))*(.34+R*.1))}lu.push([X,Y,r,p])}
+ let x0=W,x1=0,y0=H,y1=0;for(let i=0;i<N;i++)if(te[i]){const x=i%W,y=i/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ // On retourne le poisson, et on garde un peu de marge pour l'ondulation
+ const M=Math.ceil(9*k)+2,w=x1-x0+1,h=y1-y0+1+2*M,n=w*h,S={e,k,w,h,nx:new Float32Array(n),ny:new Float32Array(n),al:new Float32Array(n),te:new Uint8Array(n),gl:new Float32Array(n),bo:new Float32Array(n)},vX=x=>x1-x,vY=y=>y-y0+M;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(!te[i])continue;const j=vY(y)*w+vX(x);S.nx[j]=-nx[i];S.ny[j]=ny[i];S.al[j]=al[i];S.te[j]=te[i];S.gl[j]=gl[i];S.bo[j]=!te[i-W]?1:!te[i-1]||!te[i+1]?.5:0}
+ S.m=[vX(e.m[0]*k+ox),vY(e.m[1]*k+oy)];S.x=[0,w];S.y=[M,h-M];S.lu=lu.map(([x,y,r,p])=>[vX(x),vY(y),r,p]);S.fi=(e.fi||[]).map(o=>({...o,p:o.p.map((v,i)=>i%2?vY(v*k+oy):vX(v*k+ox))}));for(const f of S.fi)f.p.forEach((v,i)=>{const b=i%2?S.y:S.x;b[0]=Math.min(b[0],Math.floor(v));b[1]=Math.max(b[1],Math.ceil(v)+1)});return S}
+// La place qu'il prend avec tous ses filaments, et le bout de sa queue
+const place=e=>{if(!e.place){const a=forge(e,.5);e.place=[2*(a.x[1]-a.x[0]),2*(a.y[1]-a.y[0])];e.bout=e.m[0]+a.m[0]/a.k}return e.place};
+// Le plus grand dessin qui tient dans une place donnée
+function ajuste(e,w,h,max=1.2){const p=place(e);return forge(e,Math.min(max,w/p[0],h/p[1]))}
+// Les encres : pétrole près de la surface, indigo dans les grands fonds, comme l'eau (eau.js)
+const V=[[3,3,9],[7,7,19],[12,13,33],[18,22,50],[26,33,69],[36,48,89],[51,71,115],[77,102,143],[110,135,171],[153,173,196],[199,207,212],[236,232,218]],Wi=[[2,7,11],[5,14,22],[8,24,34],[11,36,47],[15,48,61],[20,63,77],[29,81,93],[44,106,115],[71,138,140],[116,174,166],[179,211,194],[236,232,218]];
+const FEU=[[14,5,9],[26,8,12],[42,12,14],[62,17,17],[86,24,20],[112,32,25],[140,42,31],[170,53,38],[200,66,45],[226,77,52],[242,85,58],[255,150,122]],BRAISE=[159,242,224],or=([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0;
+const encres=z=>{const m=clamp((z-250)/3350),d=m*m*(3-2*m);return[V.map((v,i)=>or(v.map((c,j)=>Math.round(lerp(Wi[i][j],c,d))))),FEU.map(or)]};
+// Une image du poisson dans d, large de larg, posée en (ox, oy). L : la lumière [x, y, hauteur, force], dans le repère du dessin. fond : ce que l'eau lui laisse voir sans lumière
+function eclaire(S,d,larg,o){const{w,h,te,al,nx,ny,gl,bo,e}=S,[I,F]=o.encres,[lx,ly,lz,lf]=o.L,t=o.t,at=o.fond??.12,am=(e.a??3)*S.k*(o.am??1),B=or(BRAISE),haut=d.length/larg,ox=o.ox|0,oy=o.oy|0;
+ for(let x=0;x<w;x++){const q=1-x/w,A=am*(.12+q*q),dy=Math.round(Math.sin(t*(e.w??2.6)-q*(e.o??4.2))*A),X=x+ox;if(X<0||X>=larg)continue;for(let y=0;y<h;y++){const i=y*w+x,k=te[i];if(!k)continue;const Y=y+dy+oy;if(Y<0||Y>=haut)continue;
+   if(k===3||k===5){d[Y*larg+X]=.55+.45*Math.sin(t*2.1+al[i]*6.28)>trame(x,Y)*.8-.1?k===3?B:F[10]:k===3?I[7]:F[6];continue}
+   const a=lx-x,b=ly-y,D=a*a+b*b,r=Math.sqrt(D+lz*lz),p=Math.max(0,(nx[i]*a+ny[i]*b+Math.sqrt(Math.max(0,1-nx[i]*nx[i]-ny[i]*ny[i]))*lz)/r),v=al[i]*(at+lf*p/(1+D/30000))+bo[i]*(.05+lf*.12)*(.4+al[i])+gl[i]*(.7+.3*Math.sin(t*2.1));
+   const n=Math.floor(clamp(v)*11+trame(x,Y));d[Y*larg+X]=k===2?F[Math.min(11,n)]:k===4?B:I[Math.min(11,n)]}}
+ // Les filaments bougent à part : leur bout traîne derrière leur base
+ for(const f of S.fi){const n=Math.ceil(mesure(f.p)*1.5)+1;let X=0,Y=0;for(let i=0;i<=n;i++){const s=i/n,[a,b]=courbe(f.p,s),g=(f.s??4)*S.k*s*s;X=Math.floor(a+Math.sin(t*1.5-s*2.4+(f.h||0))*g);Y=Math.floor(b+Math.cos(t*1.1-s*2+(f.h||0))*g*.6);const D=(lx-X)**2+(ly-Y)**2;X+=ox;Y+=oy;if(X<0||Y<0||X>=larg||Y>=haut)continue;const v=(f.l??.8)*(at+.1+lf*.75/(1+D/9000));d[Y*larg+X]=(f.t===2?F:I)[clamp(Math.floor(v*11+trame(X,Y)),1,11)]}f.X=X-ox;f.Y=Y-oy;
+  if(f.lu)for(let j=-f.lu;j<=f.lu;j++)for(let i=-f.lu;i<=f.lu;i++)if(i*i+j*j<=f.lu*f.lu+.6&&X+i>=0&&X+i<larg&&Y+j>=0&&Y+j<haut)d[(Y+j)*larg+X+i]=i*i+j*j<(f.lu-.8)**2?I[11]:B}}
+const TOUS=[],DE=id=>TOUS.find(e=>e.id===id);
+// Le tirage. n est le numéro de la course, le même partout : tous les téléphones voient le même poisson, à la même taille.
+// Seules comptent les espèces qui vivent à cette profondeur, et celles qui n'en sortent pas passent plus souvent. deja : les dernières prises, à éviter, et surtout la toute dernière
+const hasard=(n,k)=>{let h=Math.imul((n>>>0)^0x9E3779B9,0x85EBCA6B)+k|0;h=Math.imul(h^h>>>15,0xC2B2AE35);h=Math.imul(h^h>>>13,0x27D4EB2F);return((h^h>>>16)>>>0)/4294967296};
+function tire(m,n,deja=[]){let l=TOUS.filter(e=>m>=e.z[0]&&m<=e.z[1]);if(!l.length)l=[...TOUS].sort((a,b)=>Math.abs(m-a.z[1])-Math.abs(m-b.z[1])).slice(0,3);let neufs=l;for(let i=0;i<=deja.length;i++){neufs=l.filter(e=>!deja.slice(i).includes(e.id));if(neufs.length>=Math.max(1,Math.min(3,l.length-1)))break}
+ const p=neufs.map(e=>Math.round(1e4/Math.sqrt(e.z[1]-e.z[0]))),s=p.reduce((a,b)=>a+b,0);let r=Math.floor(hasard(n,7)*s);return neufs[p.findIndex(v=>(r-=v)<0)]}
+const taille=(e,n)=>Math.round(e.t[0]+(e.t[1]-e.t[0])*(.1+.9*hasard(n,13))),long=c=>c<100?c+"\u00a0cm":(c/100).toFixed(c<300?2:1).replace(".",",")+"\u00a0m";
+return{TOUS,DE,forge,place,ajuste,eclaire,encres,courbe,hasard,tire,taille,long}})();
+</script>
+<script>
+Prises.TOUS.push(
+{id:"diable",nom:"Diable noir",sci:"Melanocetus johnsonii",dit:"Une femelle. Elle avale des poissons deux fois plus longs qu'elle. Le mâle ne dépasse pas 3 cm.",z:[100,4500],t:[8,18],m:[-1,-3],a:2.4,
+ f:[["n",{b:[84,-26,104,-10],o:[92,-46,108,-42,120,-22],r:13,c:.3,l:.4}],["n",{b:[92,20,106,8],o:[104,34,116,28,118,14],r:5,c:.3,l:.4}],["n",{b:[112,-9,113,0,112,8],o:[136,-24,146,-10,148,2,145,13,134,24],r:9,c:.34,l:.44}],
+  ["c",{c:[[0,-8,0],[4,-14,14],[14,-26,30],[30,-37,39],[52,-41,42],[74,-34,33],[94,-20,18],[108,-10,9],[114,-9,8]],d:.34,v:.24,e:1.3,p:"rugueux"}],
+  ["g",{p:[-1,-6,6,-17,20,-20,36,-13,45,2,38,8,22,10,8,8,0,3]}],["l",{p:[-1,-7,6,-17,20,-20,36,-13,45,2],l:.8}],["l",{p:[45,2,38,9,22,12,8,10,-1,3],l:.75}],
+  ["d",{p:[[2,-11,1,9],[7,-17,1,15],[13,-19,0,9],[19,-20,1,16],[26,-18,0,9],[31,-15,1,12],[37,-11,0,7],[1,3,1,-8],[6,8,1,-13],[13,10,0,-8],[18,11,1,-14],[25,11,0,-8],[31,10,1,-11],[37,8,0,-6]]}],
+  ["o",[42,-20,2.6]],["n",{b:[66,2,67,12],o:[84,-8,92,2,86,16],r:9,c:.2,l:.5}],["l",{p:[56,-18,60,-4,56,12],l:.08}]],
+ fi:[{p:[26,-37,22,-54,8,-64,-8,-60],l:.9,s:4,lu:3}]},
+{id:"ogre",nom:"Poisson-ogre",sci:"Anoplogaster cornuta",dit:"Ses dents sont si longues qu'il ne peut pas fermer la bouche.",z:[2,4992],t:[9,18],m:[1,-2],a:3,
+ f:[["n",{b:[46,-37,94,-18],o:[56,-54,82,-46,106,-24],r:17,c:.24,l:.44}],["n",{b:[84,20,106,8],o:[92,34,104,28,114,14],r:9,c:.24,l:.44}],["n",{b:[122,-5,123,0,122,5],o:[150,-25,140,-10,135,0,140,10,150,25],r:15,c:.1,l:.5}],["n",{b:[46,31,54,31],o:[52,47,64,42],r:7,c:.2,l:.44}],
+  ["c",{c:[[0,-7,4],[5,-15,22],[16,-26,31],[32,-35,35],[50,-38,35],[72,-31,27],[94,-18,14],[112,-7,6],[124,-5,5]],d:.4,v:.32,e:1.5,p:"rugueux"}],
+  ["g",{p:[-1,-3,10,-3,24,1,37,9,30,18,16,20,3,17]}],["l",{p:[-1,-4,10,-4,24,0,38,9],l:.9}],["l",{p:[38,9,30,19,16,22,3,18],l:.85}],
+  ["d",{p:[[3,-3,1,16],[9,-3,0,10],[15,-2,1,13],[22,1,0,8],[28,4,0,6],[4,17,3,-21],[10,20,1,-12],[16,20,2,-15],[23,19,1,-9],[29,17,0,-6]]}],
+  ["o",[25,-16,4.4,1]],["l",{p:[14,-20,22,-27,34,-27,42,-18],l:.9}],["l",{p:[38,-24,48,-12,48,4,40,16],l:.12}],["l",{p:[42,-24,52,-12,52,6,44,20],l:.8}],["l",{p:[34,-8,42,-2],l:.8}],
+  ["n",{b:[56,2,57,10],o:[80,-10,86,0,78,14],r:13,c:.14,l:.55}]]},
+{id:"lutin",nom:"Requin-lutin",sci:"Mitsukurina owstoni",dit:"Ses mâchoires jaillissent vers la proie, à 3 mètres par seconde.",z:[30,1300],t:[200,617],m:[13,8],a:3.4,o:3.6,
+ f:[["n",{b:[58,8,70,8],o:[66,28,80,24],r:12,c:.03,l:.5,a:1}],["n",{b:[80,-17,94,-15],o:[88,-30,98,-20],r:9,c:.02,l:.5,a:1}],["n",{b:[110,-11,120,-8],o:[118,-22,126,-12],r:7,c:.02,l:.5,a:1}],["n",{b:[96,10,108,7],o:[102,24,116,16],r:9,c:.02,l:.48,a:1}],["n",{b:[118,6,130,4],o:[126,16,138,8],r:8,c:.02,l:.48,a:1}],
+  ["n",{b:[136,-3,150,-8,166,-20],o:[142,10,160,2,172,-16],r:20,c:.04,l:.5,a:1}],
+  ["c",{c:[[0,-10,-7],[8,-13,-6],[22,-15,-3],[36,-17,4],[52,-19,10],[74,-19,13],[98,-15,11],[120,-9,6],[138,-6,3],[142,-7,2]],d:.62,v:.5,e:1.4}],["c",{c:[[136,-7,3],[150,-14,-7],[162,-22,-17],[172,-30,-28]],d:.6,v:.5}],
+  ["c",{c:[[13,3,8],[17,1,13],[26,-2,15],[36,-4,14],[44,0,10]],d:.5,v:.42,t:2}],["g",{p:[14,6,24,2,34,3,38,7,28,9,18,10]}],
+  ["d",{p:[[15,5,-1,5],[19,3,0,6],[23,2,0,5],[27,2,0,5],[31,3,0,4],[16,11,0,-4],[20,11,0,-5],[24,10,0,-4],[28,10,0,-4],[32,9,0,-3]]}],
+  ["o",[33,-9,2.2]],...[50,54,58,62,66].map((x,i)=>["l",{p:[x,-9+i*.4,x+2,-1,x,5],l:.06}]),["l",{p:[4,-9,20,-10,34,-13],l:.95}]]},
+{id:"grandgousier",nom:"Grandgousier-pélican",sci:"Eurypharynx pelecanoides",dit:"Sa bouche fait le quart de son corps. Au bout de sa queue, une lueur rouge sert d'appât.",z:[500,7625],t:[45,100],m:[0,-2],a:8,o:6.5,w:2,
+ f:[["n",{b:[50,-9,90,-8,130,-4],o:[56,-16,92,-13,132,-7],r:44,c:.3,l:.4}],["n",{b:[64,4,96,2,130,0],o:[68,11,98,8,132,4],r:36,c:.3,l:.36}],
+  ["c",{c:[[34,-10,8],[50,-10,8],[70,-9,5],[100,-7,1],[130,-4,0],[156,-2,0],[172,-1,0]],d:.4,v:.26,e:1.2,p:"muscles",q:7}],
+  ["c",{c:[[0,-6,2],[4,-8,16],[12,-10,32],[24,-12,43],[38,-13,45],[50,-12,35],[60,-10,16],[66,-7,3]],d:.4,v:.62,e:1.15,p:"muscles",q:9}],
+  ["g",{p:[-1,-3,12,-3,30,0,50,4,58,8,48,8,30,6,12,6,1,6]}],["l",{p:[-1,-4,12,-4,30,-1,50,3,60,9],l:.95}],["l",{p:[0,7,12,7,30,8,48,10,60,9],l:.8}],
+  ["d",{p:[[4,-3,0,2],[9,-3,0,2],[14,-3,0,2],[19,-2,0,2],[24,-1,0,2],[5,6,0,-2],[10,6,0,-2],[15,6,0,-2],[20,6,0,-2]]}],
+  ["l",{p:[2,12,5,24,14,36,26,43,40,44,52,33,62,14],l:.9}],["l",{p:[6,18,20,30,40,30,56,16],l:.16}],["l",{p:[9,27,24,38,42,36],l:.16}],["o",[6,-8,1.9,1]]],
+ lu:[[171,-1,1.6,0,5],[163,-2,0,.3,5],[156,-2,0,.6,5]]}
+);
+Prises.TOUS.push(
+{id:"chauliode",nom:"Chauliode de Sloane",sci:"Chauliodus sloani",dit:"Son estomac s'étire assez pour loger une proie aussi grande que lui.",z:[200,4700],t:[15,35],m:[1,4],a:4,o:4.6,
+ f:[["n",{b:[136,-3,136,3],o:[156,-16,146,-3,146,3,156,16],r:13,c:.1,l:.5}],["n",{b:[38,-15,52,-13],o:[46,-32,60,-24],r:6,c:.3,l:.5}],["n",{b:[118,-7,127,-5],o:[125,-16,133,-9],r:5,l:.45}],["n",{b:[116,7,129,4],o:[125,18,136,10],r:8,c:.2,l:.45}],["n",{b:[64,10,68,10],o:[80,34,90,28],r:5,c:.3,l:.5}],
+  ["c",{c:[[0,-9,-2],[5,-15,0],[14,-19,5],[26,-18,11],[42,-15,13],[68,-12,11],[96,-9,8],[120,-6,5],[138,-3,3]],d:.5,v:.36,e:1.4,p:"ecailles",q:8}],
+  ["g",{p:[1,-2,13,1,25,5,30,9,20,14,6,23,2,24]}],["c",{c:[[0,21,26],[10,17,23],[20,12,20],[32,3,14]],d:.44,v:.3}],["l",{p:[0,-3,13,0,25,4,31,8],l:.95}],["l",{p:[1,21,10,17,20,12,30,8],l:.9}],
+  ["d",{p:[[2,-2,0,15],[7,-1,1,17],[13,1,0,11],[19,3,0,7],[24,5,0,4],[1,22,-2,-27],[5,20,1,-15],[10,17,1,-12],[15,15,0,-8],[20,12,0,-5]]}],
+  ["o",[15,-10,4.6,1]],["l",{p:[29,-16,35,-4,32,11],l:.1}],["n",{b:[36,5,37,10],o:[54,14,56,20],r:6,c:.2,l:.5}]],
+ lu:[[14,-2,1,.2],...Array.from({length:15},(_,i)=>[38+i*6.2,11-i*.55,.6,i/15]),...Array.from({length:14},(_,i)=>[41+i*6.4,6.5-i*.4,0,i/9])],
+ fi:[{p:[39,-15,36,-38,20,-52,-4,-46],l:.8,s:5,lu:1}]},
+{id:"dragon",nom:"Dragon abyssal",sci:"Idiacanthus atlanticus",dit:"Petit, il a les yeux au bout de deux tiges, parfois longues comme la moitié de son corps.",z:[1239,2000],t:[25,53],m:[1,1],a:9,o:7,w:2.2,
+ f:[["n",{b:[58,-7,110,-6,154,-3],o:[62,-19,112,-17,157,-10],r:34,c:.5,l:.5}],["n",{b:[90,5,125,4,154,2],o:[95,17,128,15,158,9],r:24,c:.5,l:.46}],["n",{b:[162,-2,162,2],o:[176,-9,169,0,176,9],r:8,l:.5}],
+  ["c",{c:[[0,-6,0],[5,-10,3],[14,-11,6],[24,-9,7],[52,-7,6],[100,-6,5],[142,-4,3],[164,-2,2]],d:.42,v:.3,e:1.3,p:"muscles",q:9}],
+  ["g",{p:[0,-3,9,-2,18,2,10,6,1,7]}],["c",{c:[[-1,5,9],[8,5,11],[20,1,8]],d:.36,v:.28}],["l",{p:[0,-4,9,-3,19,1],l:.9}],["l",{p:[0,6,9,5,19,2],l:.75}],
+  ["d",{p:[[2,-3,0,8],[6,-3,0,5],[10,-2,0,6],[14,0,0,3],[2,7,0,-8],[6,6,0,-5],[11,5,0,-5]]}],["o",[9,-6,2.2,1]]],
+ lu:[[13,-1.5,1,.1],...Array.from({length:26},(_,i)=>[24+i*5.2,5-i*.13,0,i/13]),...Array.from({length:22},(_,i)=>[27+i*5.2,1.5-i*.06,0,i/9])],
+ fi:[{p:[7,10,14,28,4,44,-8,50],l:.75,s:8,lu:2}]},
+{id:"malacosteus",nom:"Malacosteus",sci:"Malacosteus niger",dit:"Il éclaire ses proies d'une lumière rouge qu'elles ne voient pas.",z:[500,3886],t:[12,26],m:[-1,3],a:3.4,
+ f:[["n",{b:[118,-4,118,4],o:[138,-16,130,-3,130,3,138,16],r:13,l:.5}],["n",{b:[84,-10,112,-5],o:[94,-27,106,-24,119,-13],r:15,c:.22,l:.46}],["n",{b:[84,10,112,5],o:[94,27,106,24,119,13],r:15,c:.22,l:.42}],["n",{b:[60,13,63,13],o:[78,38,86,32],r:4,c:.5,l:.5}],
+  ["c",{c:[[4,-13,-2],[12,-18,5],[26,-18,13],[48,-15,15],[76,-11,11],[102,-6,6],[120,-4,4]],d:.4,v:.26,e:1.3}],
+  ["g",{p:[0,-2,12,1,26,7,36,13,22,18,6,21,-2,21]}],["c",{c:[[-2,-9,-3],[6,-14,0],[16,-14,3],[28,-6,8]],d:.42,v:.34}],["c",{c:[[-7,18,24],[4,20,26],[18,17,22],[36,9,16]],d:.5,v:.3}],
+  ["l",{p:[-2,-3,8,0,20,4,34,12],l:.95}],["l",{p:[-6,18,4,20,18,17,35,11],l:.95}],["l",{p:[2,24,14,30,34,24,44,14],l:.5}],
+  ["d",{p:[[0,-3,-1,10],[4,-1,0,12],[9,0,0,8],[14,2,0,9],[20,4,0,5],[25,7,0,4],[-5,18,-1,-13],[0,19,0,-11],[5,20,0,-9],[10,19,0,-11],[16,18,0,-6],[22,15,0,-5]]}],
+  ["o",[17,-8,5.4,1]],["n",{b:[46,4,47,8],o:[62,6,64,14],r:5,c:.4,l:.5}]],
+ lu:[[27,-1,2.4,0,5],[24.5,1,1.6,0,5],[34,-7,1.4,.5]]},
+{id:"avaleur",nom:"Grand avaleur",sci:"Chiasmodon niger",dit:"Il avale des poissons plus grands que lui. On les devine à travers son ventre.",z:[700,2745],t:[12,25],m:[1,1],a:3,
+ f:[["n",{b:[132,-3,132,3],o:[154,-16,144,-2,144,2,154,16],r:13,l:.5}],["n",{b:[48,-12,64,-11],o:[55,-27,70,-20],r:10,c:.26,l:.46}],["n",{b:[72,-10,114,-6],o:[80,-25,98,-22,120,-13],r:22,c:.2,l:.46}],["n",{b:[102,5,122,4],o:[108,18,129,11],r:14,c:.2,l:.44}],
+  ["c",{c:[[22,3,5],[30,-2,24],[46,-6,41],[66,-7,45],[84,-5,35],[98,-3,16],[107,0,6]],d:.46,v:.62,e:3.6}],
+  ["g",{p:[33,22,42,12,58,8,74,11,87,20,84,27,90,35,76,35,66,29,50,34,38,31],l:.12}],["l",{p:[35,20,44,12,58,9,74,12,86,20],l:.6}],["l",{p:[44,14,48,23,45,32],l:.5}],["l",{p:[54,14,57,28],l:.36}],["l",{p:[61,14,64,27],l:.36}],["l",{p:[68,15,71,27],l:.36}],["l",{p:[50,21,84,24],l:.4}],["o",[40,20,2.4,1]],
+  ["l",{p:[29,22,38,36,56,43,76,41,94,22],l:1}],
+  ["c",{c:[[0,-7,-1],[6,-12,2],[20,-14,5],[44,-13,3],[78,-10,3],[110,-6,5],[134,-3,3]],d:.44,v:.26,e:1.3}],
+  ["g",{p:[0,-2,10,-2,24,3,12,7,1,7]}],["c",{c:[[-1,6,10],[10,7,12],[26,2,10]],d:.4,v:.3}],["l",{p:[0,-3,10,-3,25,3],l:.95}],["l",{p:[0,6,11,7,25,3],l:.85}],
+  ["d",{p:[[1,-2,0,8],[5,-2,0,5],[9,-2,0,7],[14,-1,0,4],[18,1,0,3],[1,7,0,-7],[5,7,0,-5],[10,7,0,-6],[15,6,0,-4]]}],
+  ["o",[12,-7,2.8,1]],["n",{b:[34,-3,35,3],o:[56,-6,60,3,56,9],r:10,c:.2,l:.6}]]},
+{id:"trepied",nom:"Poisson-trépied",sci:"Bathypterois grallator",dit:"Il se tient sur trois longs rayons, comme sur un trépied, et attend que le repas passe.",z:[878,4720],t:[25,43],m:[1,0],a:2.2,
+ f:[["n",{b:[102,-4,102,4],o:[120,-20,117,-6,117,6,118,12],r:12,c:.14,l:.5}],["n",{b:[46,-8,60,-7],o:[52,-27,69,-19],r:10,c:.2,l:.5}],["n",{b:[64,5,74,4],o:[70,18,81,12],r:7,c:.2,l:.46}],
+  ["c",{c:[[0,-4,1],[6,-8,4],[18,-9,6],[44,-9,6],[74,-6,4],[96,-4,4],[104,-4,4]],d:.6,v:.42,e:1.4,p:"ecailles",q:6}],["l",{p:[0,1,8,3,18,3],l:.08}],["l",{p:[0,0,8,2,18,2],l:.85}],["l",{p:[21,-8,25,-1,21,6],l:.12}],["o",[11,-5,1.3]]],
+ fi:[...[[16,68,0],[34,72,.5]].map(([x,y,h],i)=>({p:[40+i*4,6,38+i*3-(1-i)*8,34,x,y],l:1,s:3,h})),{p:[103,4,116,34,134,70],l:1,s:3,h:1},...[[4,-44],[20,-56],[38,-61],[57,-58],[75,-46]].map(([x,y],i)=>({p:[22+i*2,-7,15+i*8,-30,x,y],l:.72,s:6,h:i*.5}))]},
+{id:"pailona",nom:"Pailona commun",sci:"Centroscymnus coelolepis",dit:"Le requin du record de profondeur : on l'a signalé à 3 675 mètres.",z:[128,3700],t:[60,121],m:[8,6],a:3.2,o:3.6,
+ f:[["n",{b:[56,-18,69,-17],o:[67,-29,76,-20],r:10,c:.02,l:.46,a:1}],["n",{b:[100,-11,111,-9],o:[109,-21,118,-13],r:8,c:.02,l:.46,a:1}],["n",{b:[94,9,106,8],o:[101,20,114,15],r:8,c:.02,l:.44,a:1}],["n",{b:[128,3,144,-4,160,-20],o:[138,16,152,8,167,-15],r:18,c:.03,l:.5,a:1}],
+  ["c",{c:[[0,-5,1],[5,-10,5],[18,-15,11],[44,-19,15],[72,-18,15],[100,-11,10],[122,-7,6],[132,-6,4]],d:.52,v:.36,e:1.4,p:"rugueux"}],["c",{c:[[126,-6,5],[142,-12,-2],[154,-20,-11],[164,-27,-22]],d:.5,v:.4,p:"rugueux"}],
+  ["n",{b:[42,10,54,13],o:[50,31,68,25],r:12,c:.02,l:.56,a:1}],...[31,35,39,43].map(x=>["l",{p:[x,-4,x+2,2,x,8],l:.05}]),["l",{p:[6,5,14,9,24,8],l:.05}],["l",{p:[6,4,14,8,24,7],l:.7}],["o",[14,-6,3.8,3]],["r",[5,-5,.8,.02]]]},
+{id:"groenland",nom:"Requin du Groenland",sci:"Somniosus microcephalus",dit:"Il peut vivre près de 400 ans. Les plus vieux seraient nés sous Louis XIII.",z:[0,2992],t:[250,550],m:[8,10],a:2.8,o:3.2,w:1.7,
+ f:[["n",{b:[70,-21,82,-19],o:[80,-30,88,-22],r:9,c:.02,l:.5,a:1}],["n",{b:[112,-12,122,-10],o:[119,-20,128,-12],r:7,c:.02,l:.5,a:1}],["n",{b:[98,14,110,12],o:[105,25,119,19],r:8,c:.02,l:.46,a:1}],["n",{b:[134,5,148,-3,162,-20],o:[142,22,157,13,170,-15],r:20,c:.03,l:.5,a:1}],
+  ["c",{c:[[0,-5,4],[6,-12,10],[22,-19,17],[52,-23,22],[84,-20,20],[112,-12,13],[132,-7,7],[142,-6,5]],d:.6,v:.5,e:1.5,p:"marbre",q:7}],["c",{c:[[134,-7,6],[148,-14,-1],[158,-24,-13],[167,-32,-26]],d:.58,v:.46,p:"marbre",q:7}],
+  ["n",{b:[38,16,50,19],o:[47,38,66,32],r:12,c:.02,l:.56,a:1}],...[34,38,42,46,50].map(x=>["l",{p:[x,0,x+1.6,6,x,12],l:.05}]),["l",{p:[6,10,14,15,27,15],l:.04}],["l",{p:[6,9,14,14,27,14],l:.7}],["o",[19,-7,2.4,1]],["r",[4,-3,.9,.02]],["l",{p:[58,-8,68,-4],l:.24}],["l",{p:[60,-4,71,1],l:.24}],["l",{p:[88,2,94,-3],l:.26}]],
+ fi:[{p:[19,-6,15,2,12,9],l:1.1,s:3},{p:[19,-6,17,4,16,10],l:.9,s:3,h:.6}]}
+);
+Prises.TOUS.push(
+{id:"lezard",nom:"Requin-lézard",sci:"Chlamydoselachus anguineus",dit:"Il porte ses petits jusqu'à trois ans et demi : aucun vertébré n'attend plus longtemps.",z:[0,1570],t:[110,200],m:[1,2],a:7.5,o:5.6,w:2.1,
+ f:[["n",{b:[120,-7,138,-5],o:[132,-18,147,-10],r:12,c:.02,l:.48,a:1}],["n",{b:[110,8,138,5],o:[121,23,148,13],r:16,c:.02,l:.46,a:1}],["n",{b:[92,9,104,8],o:[99,20,114,15],r:9,c:.02,l:.46,a:1}],["n",{b:[144,3,160,1,180,-2],o:[150,17,167,12,185,1],r:22,c:.04,l:.48,a:1}],
+  ["c",{c:[[0,-7,-1],[5,-11,1],[16,-13,4],[30,-12,11],[60,-11,11],[100,-9,9],[132,-6,6],[158,-4,2],[182,-3,-1]],d:.56,v:.4,e:1.4}],
+  ["g",{p:[0,-3,10,-2,23,2,28,5,16,9,2,9]}],["c",{c:[[0,7,12],[10,8,15],[24,5,15],[34,-2,12]],d:.5,v:.4}],["l",{p:[0,-3,10,-2,23,2,29,5],l:.95}],["l",{p:[0,8,10,9,20,7,28,5],l:.85}],
+  ["d",{p:[2,5,8,11,14,17,20].flatMap((x,i)=>[[x,-2+i*.6,0,4],[x+1,8-i*.3,0,-4]])}],
+  ...[0,1,2,3,4,5].flatMap(i=>[["l",{p:[33+i*4.2,-9,37+i*4.2,1,32+i*4.2,13-i*.4],l:.04}],["l",{p:[34.4+i*4.2,-9,38.4+i*4.2,1,33.4+i*4.2,13-i*.4],l:1,t:2,g:1}]]),
+  ["o",[14,-7,2.6,3]],["n",{b:[60,10,67,11],o:[69,24,80,20],r:8,c:.02,l:.54,a:1}],["l",{p:[62,-3,100,-2,150,-1],l:.8}]]},
+{id:"gueule",nom:"Requin grande gueule",sci:"Megachasma pelagios",dit:"On ne le connaît que depuis 1976. Il nage la gueule ouverte et filtre l'eau.",z:[5,600],t:[300,709],m:[0,4],a:2.8,o:3.4,w:1.8,
+ f:[["n",{b:[80,-18,94,-15],o:[92,-31,101,-20],r:9,c:.02,l:.5,a:1}],["n",{b:[114,-9,121,-8],o:[120,-16,126,-10],r:5,c:.02,l:.5,a:1}],["n",{b:[100,11,110,9],o:[107,20,118,14],r:7,c:.02,l:.5,a:1}],["n",{b:[126,4,144,-6,164,-30],o:[136,17,152,8,170,-24],r:20,c:.03,l:.5,a:1}],
+  ["c",{c:[[0,-16,14],[4,-22,19],[20,-28,25],[44,-27,24],[78,-19,17],[108,-10,10],[128,-6,5]],d:.5,v:.92,e:1.6}],["c",{c:[[122,-7,6],[140,-13,-3],[156,-27,-18],[167,-40,-34]],d:.5,v:.5}],
+  ["g",{p:[-1,-5,10,-9,26,-8,40,-2,48,9,38,13,20,17,2,16]}],["l",{p:[-1,-7,10,-11,26,-10,41,-3,49,10],l:1.25,g:1}],["l",{p:[49,10,38,14,20,18,1,17],l:.7}],["g",{p:[14,-1,28,-1,40,7,28,10,16,11],l:.16}],
+  ["d",{l:.55,p:[5,9,13,17,21,25,29,33].flatMap((x,i)=>[[x,-8+Math.max(0,i-3)*1.1,0,1.4],[x,19-Math.max(0,i-4)*.8,0,-1.4]])}],
+  ["o",[30,-17,1.9]],...[54,58,62,66,70].map((x,i)=>["l",{p:[x,-12+i,x+3,0,x,13-i],l:.05}]),["n",{b:[60,17,72,16],o:[84,48,100,42],r:14,c:.02,l:.6,a:1}]]},
+{id:"coelacanthe",nom:"Cœlacanthe",sci:"Latimeria chalumnae",dit:"On le croyait éteint depuis 65 millions d'années. En 1938, on en a trouvé un vivant.",z:[150,700],t:[110,200],m:[0,5],a:2.2,o:3.2,w:1.7,
+ f:[["n",{b:[106,-16,126,-11],o:[122,-34,136,-32,148,-17],r:15,c:.12,l:.56}],["n",{b:[106,15,126,11],o:[122,33,136,31,148,17],r:15,c:.12,l:.52}],["n",{b:[124,-9,124,9],o:[148,-10,160,0,148,10],r:11,c:.1,l:.56}],["n",{b:[44,-25,64,-25],o:[50,-46,64,-44,78,-34],r:8,c:.3,l:.56}],
+  ["g",{p:[80,-22,92,-20,97,-30,88,-32],l:.5}],["n",{b:[88,-31,97,-28],o:[88,-50,102,-52,114,-40],r:13,c:.12,l:.52}],["g",{p:[80,20,92,18,97,29,88,31],l:.44}],["n",{b:[88,30,97,27],o:[90,48,104,50,115,38],r:13,c:.12,l:.48}],["g",{p:[52,20,64,20,68,31,58,32],l:.44}],["n",{b:[58,31,68,30],o:[58,48,72,51,84,42],r:13,c:.12,l:.48}],
+  ["c",{c:[[0,-6,8],[4,-14,14],[16,-22,21],[38,-27,25],[66,-26,24],[92,-20,19],[112,-14,14],[126,-10,10]],d:.52,v:.46,e:1.5,p:"gombessa"}],
+  ["g",{p:[40,4,54,7,60,14,52,20,42,16],l:.5}],["n",{b:[57,8,56,19],o:[74,2,86,14,74,28],r:14,c:.12,l:.62}],["o",[15,-10,4.4,3]],["l",{p:[0,5,10,9,22,7],l:.05}],["l",{p:[0,4,10,8,22,6],l:.9}],["l",{p:[33,-20,40,-2,34,18],l:.08}],["l",{p:[31,-20,38,-2,32,18],l:.7}]]},
+{id:"mole",nom:"Poisson-lune",sci:"Mola mola",dit:"Il dépasse souvent la tonne, et vit surtout de méduses.",z:[30,1515],t:[120,333],m:[0,2],a:1.6,o:2.4,w:1.8,
+ f:[["n",{b:[62,-38,86,-31],o:[78,-66,86,-67,96,-40],r:16,c:.05,l:.52,a:1}],["n",{b:[62,36,86,29],o:[78,64,86,65,96,38],r:16,c:.05,l:.46,a:1}],["n",{b:[90,-30,92,0,90,29],o:[99,-30,107,-15,104,0,107,14,99,29],r:13,c:.14,l:.54,a:1}],
+  ["c",{c:[[0,-4,6],[4,-14,14],[16,-29,28],[38,-39,38],[62,-40,38],[82,-33,32],[93,-27,27]],d:.6,v:.72,e:2.1,p:"marbre",q:11}],
+  ["n",{b:[42,-2,42,8],o:[56,-10,62,2,56,13],r:9,c:.08,l:.7,a:1}],["o",[17,-9,3.6,1]],["l",{p:[-1,1,3,3,5,1],l:.03,g:1}],["r",[33,-2,1.8,.04]],["l",{p:[92,-26,93,0,92,26],l:.2}]]},
+{id:"regalec",nom:"Régalec",sci:"Regalecus glesne",dit:"Les pêcheurs l'appellent le roi des harengs, pour sa couronne rouge.",z:[20,1000],t:[300,800],m:[0,2],a:10,o:7.4,w:1.9,
+ f:[["n",{b:[9,-11,60,-11,120,-8,178,-2],o:[13,-21,60,-21,120,-17,181,-7],r:64,c:.34,l:.85,t:2}],
+  ["c",{c:[[0,-5,5],[3,-10,9],[12,-12,11],[44,-11,11],[96,-9,9],[144,-6,5],[180,-2,2]],d:.86,v:.74,e:2,p:"argent"}],["o",[8,-3,3,1]],["l",{p:[-1,3,4,5,8,4],l:.04}],["l",{p:[15,-9,18,0,15,8],l:.2}],["l",{p:[24,-1,90,0,176,0],l:1.1}]],
+ fi:[...[[2,-56,.9],[12,-60,1],[24,-58,.95],[36,-50,.9]].map(([x,y,l],i)=>({p:[6+i*2,-11,5+i*5,-34,x,y],l,s:8,h:i*.6,t:2})),{p:[17,10,26,34,40,54],l:.95,s:8,t:2},{p:[19,10,34,30,54,46],l:.85,s:8,h:.7,t:2}]},
+{id:"macropinna",nom:"Macropinna",sci:"Macropinna microstoma",dit:"Le dessus de son crâne est transparent. Ses yeux regardent à travers.",z:[16,1267],t:[8,15],m:[0,8],a:2,o:3,
+ f:[["n",{b:[100,-6,100,6],o:[124,-22,113,-3,113,3,124,22],r:15,c:.1,l:.56}],["n",{b:[74,-17,88,-11],o:[82,-37,99,-25],r:11,c:.16,l:.52}],["n",{b:[76,15,90,9],o:[84,32,100,22],r:11,c:.16,l:.48}],
+  ["c",{c:[[0,4,10],[8,0,16],[24,-2,21],[42,-14,24],[62,-21,22],[84,-13,13],[102,-6,6]],d:.4,v:.5,e:1.4,p:"ecailles",q:6.5}],
+  ["g",{p:[3,2,6,-13,16,-25,32,-29,46,-21,50,-14,40,-6,24,1,10,3],l:.5,a:.16}],["l",{p:[2,4,5,-13,16,-26,32,-30,47,-22,54,-17],l:1.2}],["l",{p:[10,-14,18,-22,28,-25],l:.8}],
+  ["c",{c:[[31,-15,-3],[36,-16,-2],[41,-15,-4]],d:.3,v:.2}],["g",{p:[30,-15,31,-20,35,-22,39,-20,42,-15],t:4,l:1}],["l",{p:[30,-14,36,-13,42,-14],l:.05}],["c",{c:[[16,-13,1],[22,-14,2],[28,-13,1]],d:.5,v:.3}],["g",{p:[15,-13,16,-19,21,-22,27,-19,29,-13],t:4,l:1}],["l",{p:[15,-12,22,-11,29,-12],l:.05}],["l",{p:[18,-17,21,-20,24,-19],l:2.2}],
+  ["r",[7,3,1.6,.03]],["l",{p:[0,8,5,10,9,9],l:.05}],["n",{b:[46,6,47,16],o:[66,0,76,10,68,24],r:14,c:.14,l:.62}],["n",{b:[60,21,68,20],o:[72,38,86,31],r:9,c:.16,l:.52}]]},
+{id:"hache",nom:"Grande hache d'argent",sci:"Argyropelecus gigas",dit:"Un corps court, épais, couvert de reflets de métal. De profil, une lame de hache.",z:[300,1000],t:[6,12],m:[0,-2],a:1.8,o:3,
+ f:[["n",{b:[86,-5,86,5],o:[110,-20,100,-3,100,3,110,20],r:15,c:.1,l:.6}],["n",{b:[34,-30,54,-15],o:[42,-52,64,-32],r:9,c:.2,l:.56}],["n",{b:[60,8,80,5],o:[64,22,86,13],r:12,c:.2,l:.52}],["n",{b:[24,38,32,38],o:[36,50,46,44],r:6,c:.2,l:.5}],
+  ["c",{c:[[0,-8,2],[3,-16,14],[12,-27,30],[28,-32,40],[42,-26,36],[52,-14,16],[62,-8,8],[88,-5,5]],d:.72,v:1,e:2.2,p:"miroir"}],["c",{c:[[4,-20,-15],[18,-31,-22],[36,-29,-19],[52,-14,-9],[86,-5,-1]],d:.24,v:.3}],
+  ["o",[13,-15,6.6,3]],["l",{p:[-1,-3,2,5,9,9],l:.04}],["l",{p:[22,-14,26,4,22,22],l:.25}],["n",{b:[30,2,30,10],o:[48,6,54,16,46,20],r:8,c:.14,l:.75}]],
+ lu:[...[[13,28],[18,32],[23,35],[28,36.5],[33,36],[38,34],[43,29]].flatMap(([x,y],i)=>[[x,y,.9,i/7],[x,y-4,0,i/7]]),[60,6,.6,.1],[65,5.5,.6,.2],[70,5,.6,.3],[78,4,.6,.4],[82,4,.6,.5]]},
+{id:"cavalo",nom:"Cavalo féroce",sci:"Alepisaurus ferox",dit:"Deux mètres de long pour neuf kilos. Il mange aussi ses semblables.",z:[0,1830],t:[90,215],m:[1,2],a:4.6,o:4.6,
+ f:[["n",{b:[26,-9,60,-9,98,-7,120,-5],o:[28,-34,54,-55,92,-48,126,-16],r:36,c:.1,l:.52}],["n",{b:[142,-3,142,3],o:[166,-22,152,-3,152,3,166,22],r:17,c:.08,l:.54}],["n",{b:[112,6,124,5],o:[119,18,131,11],r:9,c:.16,l:.48}],["n",{b:[78,9,82,9],o:[90,22,96,18],r:6,c:.2,l:.48}],["n",{b:[128,-5,133,-4],o:[134,-12,138,-8],r:4,l:.5}],
+  ["c",{c:[[0,-4,0],[10,-8,2],[26,-10,8],[56,-10,10],[96,-8,8],[128,-4,4],[144,-3,3]],d:.5,v:.78,e:1.5}],
+  ["g",{p:[0,-1,12,0,28,4,14,8,1,7]}],["c",{c:[[-1,5,9],[12,6,12],[30,3,11]],d:.55,v:.6}],["l",{p:[0,-1,12,0,29,4],l:1}],["l",{p:[0,6,12,7,28,5],l:.9}],
+  ["d",{p:[[3,-1,0,5],[8,0,0,9],[12,0,0,10],[17,1,0,6],[21,3,0,3],[25,4,0,2],[2,7,0,-6],[7,7,0,-5],[15,7,0,-7],[20,6,0,-4]]}],
+  ["o",[21,-3.5,3.4,1]],["l",{p:[33,-8,37,1,33,9],l:.12}],["n",{b:[36,7,40,8],o:[52,30,60,24],r:8,c:.2,l:.56}],["l",{p:[44,-1,90,0,140,0],l:.95}]]}
+);
+Prises.TOUS.push(
+{id:"chimere",nom:"Chimère à nez rigide",sci:"Harriotta raleighana",dit:"Un long nez plat, une queue qui finit en fil. On la connaît encore très mal.",z:[200,3100],t:[60,120],m:[31,5],a:4.6,o:5,w:2,
+ f:[["n",{b:[80,-16,104,-9,130,-4],o:[84,-29,107,-19,133,-9],r:28,c:.06,l:.48}],["n",{b:[56,-21,72,-18],o:[61,-47,76,-37,82,-22],r:9,c:.2,l:.54}],["l",{p:[56,-20,58,-34,61,-49],l:1.2}],["n",{b:[132,4,152,1,174,0],o:[134,9,154,6,176,2],r:22,c:.1,l:.4}],["n",{b:[90,11,98,9],o:[97,30,113,21],r:9,c:.04,l:.5,a:1}],
+  ["c",{c:[[0,-8,-6],[12,-10,-5],[26,-12,0],[38,-17,8],[56,-21,14],[80,-17,12],[104,-10,8],[130,-4,4],[154,-1,1],[178,0,1]],d:.62,v:.5,e:1.5}],
+  ["l",{p:[2,-7,16,-7,28,-6,36,-1],l:.06}],["l",{p:[32,-14,44,-14,50,-6,46,3,38,7],l:.06}],["l",{p:[49,-9,70,-6,104,-2,150,0],l:.62}],["l",{p:[49,-8,70,-5,104,-1,150,1],l:.06}],["r",[8,-6,.8,.04]],["r",[14,-6.5,.8,.04]],["r",[20,-6.5,.8,.04]],
+  ["o",[40,-8,4.2,3]],["l",{p:[30,4,35,7,40,6],l:.04,g:1}],["n",{b:[48,9,62,13],o:[64,50,86,46,96,28],r:20,c:.05,l:.58,a:.95}]],
+ fi:[{p:[172,0,190,-3,206,3],l:.6,s:7}]},
+{id:"bathysaure",nom:"Bathysaurus",sci:"Bathysaurus mollis",dit:"Chacun est à la fois mâle et femelle. À cette profondeur, on croise peu de monde.",z:[1550,4903],t:[40,78],m:[0,1],a:3.4,o:4.2,
+ f:[["n",{b:[142,-3,142,3],o:[164,-18,152,-3,152,3,164,18],r:15,l:.56}],["n",{b:[52,-11,80,-9],o:[54,-42,72,-44,92,-20],r:15,c:.22,l:.54}],["n",{b:[98,7,114,5],o:[106,20,120,12],r:10,c:.2,l:.5}],["n",{b:[56,10,62,10],o:[68,30,80,24],r:8,c:.22,l:.52}],["n",{b:[112,-6,118,-5],o:[118,-14,123,-9],r:4,l:.5}],
+  ["c",{c:[[0,-2,1],[10,-7,3],[24,-12,6],[42,-12,10],[80,-9,9],[118,-5,5],[144,-3,3]],d:.7,v:.9,e:1.5,p:"ecailles",q:5}],["g",{p:[-3,0,12,1,32,5,14,6,-2,4]}],["c",{c:[[-5,2,5],[8,4,9],[24,5,11],[36,4,10]],d:.74,v:.8}],
+  ["l",{p:[-2,-1,12,1,33,5],l:1.1}],["l",{p:[-4,2,8,4,24,6,33,6],l:1.1}],["d",{p:[1,4,7,10,13,16,19,22,25,28].flatMap((x,i)=>[[x,i*.35,0,i%2?4:3],[x-1.5,3+i*.28,0,-3]])}],
+  ["o",[19,-8,3.6,3]],["l",{p:[36,-9,41,0,37,9],l:.14}],["n",{b:[40,-2,41,4],o:[70,-8,74,0,62,6],r:9,c:.3,l:.66}]]},
+{id:"ipnops",nom:"Ipnops",sci:"Ipnops agassizii",dit:"Ses yeux sont deux plaques posées à plat sur sa tête. On débat encore de leur rôle.",z:[1392,4163],t:[8,16],m:[0,0],a:3,o:4.4,
+ // Vu du dessus : ses yeux sont deux plaques couchées sur la tête
+ f:[["n",{b:[34,-8,42,-7],o:[52,-34,66,-26],r:10,c:.26,l:.54}],["n",{b:[34,8,42,7],o:[52,34,66,26],r:10,c:.26,l:.54}],["n",{b:[62,-6,67,-6],o:[76,-22,84,-16],r:6,c:.26,l:.5}],["n",{b:[62,6,67,6],o:[76,22,84,16],r:6,c:.26,l:.5}],["n",{b:[128,-3,128,3],o:[148,-12,146,0,148,12],r:12,c:.16,l:.54}],
+  ["c",{c:[[0,-4,4],[4,-9,9],[14,-12,12],[28,-10,10],[50,-8,8],[90,-5,5],[122,-3,3],[130,-3,3]],d:.46,v:.46,e:1.4,p:"ecailles",q:7}],["l",{p:[1,-5,3,0,1,5],l:.9}],
+  ["c",{c:[[6,-9,-2],[14,-11,-1.6],[24,-9,-1.8],[30,-7,-3]],d:.98,v:.9,e:2,p:"molle",q:1.4}],["c",{c:[[6,2,9],[14,1.6,11],[24,1.8,9],[30,3,7]],d:.98,v:.9,e:2,p:"molle",q:1.4}],["l",{p:[4,0,20,0,60,0,120,0],l:.12}]],
+ lu:[[14,-6,0,.1],[20,-5.5,0,.4],[14,6,0,.3],[20,5.5,0,.6]]},
+{id:"grenadier",nom:"Grenadier abyssal",sci:"Coryphaenoides armatus",dit:"Jeune, il mange des concombres de mer. Adulte, il passe aux poissons et aux oursins.",z:[282,5180],t:[45,102],m:[5,8],a:5,o:5.4,w:2,
+ f:[["n",{b:[60,-15,110,-6,172,-1],o:[63,-20,113,-10,175,-3],r:54,c:.3,l:.42}],["n",{b:[50,14,104,6,172,1],o:[56,27,110,15,175,4],r:58,c:.24,l:.48}],["n",{b:[38,-21,50,-18],o:[42,-49,56,-38,62,-24],r:9,c:.24,l:.56}],["l",{p:[38,-20,39,-34,42,-50],l:1.15}],["n",{b:[42,16,47,16],o:[50,40,60,30],r:7,c:.3,l:.5}],
+  ["c",{c:[[0,-3,2],[4,-9,8],[14,-17,14],[34,-22,18],[54,-17,14],[82,-10,9],[118,-5,4],[150,-2,1.4],[178,-1,.4]],d:.56,v:.44,e:1.5,p:"ecailles",q:5}],
+  ["l",{p:[0,-2,10,-3,20,1,30,-1],l:.58}],["l",{p:[2,-7,12,-14,26,-18],l:.62}],["l",{p:[5,9,12,12,22,9],l:.04,g:1}],["l",{p:[33,-16,39,-2,34,14],l:.1}],["l",{p:[31,-16,37,-2,32,14],l:.75}],["o",[17,-8,5,1]],["n",{b:[42,-4,43,4],o:[64,-14,72,-6,66,4],r:12,c:.16,l:.62}]],
+ fi:[{p:[12,12,11,19,14,26],l:.8,s:3}]},
+{id:"raie",nom:"Raie de Bigelow",sci:"Rajella bigelowi",dit:"Ses œufs, posés dans le sable, sont des étuis de 5 cm avec une pointe à chaque coin.",z:[650,4156],t:[30,55],m:[0,0],a:5,o:5,w:1.9,
+ // Vue du dessus, comme on la voit se poser
+ f:[["n",{b:[78,-20,90,-9],o:[98,-30,108,-14],r:10,c:.05,l:.5,a:1}],["n",{b:[78,20,90,9],o:[98,30,108,14],r:10,c:.05,l:.5,a:1}],
+  ["c",{c:[[0,-1,1],[6,-7,7],[18,-18,18],[32,-36,36],[44,-50,50],[54,-54,54],[66,-47,47],[78,-28,28],[86,-13,13],[94,-7,7],[126,-4,4],[166,-1,1]],d:.44,v:.44,e:2.6,p:"rugueux"}],["c",{c:[[10,-4,4],[24,-8,8],[50,-10,10],[78,-8,8],[92,-5,5]],d:.62,v:.56,e:1.2,p:"rugueux"}],
+  ["l",{p:[14,-14,30,-30,44,-44],l:.4}],["l",{p:[14,14,30,30,44,44],l:.36}],["d",{p:Array.from({length:23},(_,i)=>[30+i*5.6,1,2.4,-3])}],["d",{l:.9,p:[[40,-30,2,-2],[46,-36,2,-2],[52,-30,2,-2],[46,30,2,2],[52,36,2,2],[40,36,2,2],[58,-38,2,-2],[58,30,2,2]]}],["o",[22,-7,2.4,1]],["o",[22,7,2.4,1]],["n",{b:[146,-1,154,-1],o:[150,-8,158,-3],r:4,l:.56}]]},
+{id:"avocette",nom:"Avocette ruban",sci:"Nemichthys scolopaceus",dit:"Environ 750 vertèbres, un record. Son bec s'écarte au bout et ne se ferme jamais.",z:[0,4337],t:[60,130],m:[2,-8],a:17,o:9.4,w:2.3,
+ f:[["n",{b:[40,-4,110,-3,176,-1],o:[42,-11,112,-9,178,-4],r:80,c:.3,l:.6}],["n",{b:[44,4,110,3,176,1],o:[46,11,112,9,178,4],r:80,c:.3,l:.54}],
+  ["c",{c:[[22,-3,3],[27,-5,5],[34,-4.4,4.4],[60,-4,4],[110,-3,3],[150,-2,2],[186,-.6,.6]],d:.74,v:.6,e:1.2,p:"muscles",q:6}],["l",{p:[26,-3,16,-4,8,-7,1,-15],l:1.1,g:1}],["l",{p:[26,2,16,2,8,4,1,11],l:1,g:1}],
+  ["d",{l:.7,p:[[22,-2,0,1.6],[19,-2.4,0,1.6],[16,-3,0,1.6],[13,-4,0,1.6],[22,1,0,-1.4],[19,1,0,-1.4],[16,1,0,-1.4],[13,2,0,-1.4]]}],["o",[29,-1,3.4,1]]],
+ fi:[{p:[182,0,196,-4,210,2],l:.7,s:9}]}
+);
+Prises.TOUS.push(
+{id:"caulophryne",nom:"Caulophryne",sci:"Caulophryne jordani",dit:"Filmé à 800 mètres, il avait les filaments qui brillaient. On ignore d'où venait la lumière.",z:[100,1510],t:[8,20],m:[0,1],a:2,k:.9,
+ f:[["c",{c:[[0,-8,3],[5,-19,16],[18,-31,29],[40,-35,33],[60,-27,25],[76,-13,11],[86,-7,7]],d:.44,v:.32,e:1.3,p:"rugueux"}],["g",{p:[-1,-5,8,-12,22,-11,34,-1,38,9,28,14,12,16,1,12]}],["l",{p:[-1,-6,8,-13,22,-12,34,-2,39,9],l:.9}],["l",{p:[39,9,28,15,12,17,0,12],l:.75}],
+  ["d",{p:[[3,-8,0,6],[8,-12,0,8],[14,-12,0,5],[19,-11,0,8],[25,-8,0,5],[30,-4,0,5],[4,13,0,-6],[9,15,0,-8],[15,15,0,-6],[21,14,0,-7],[27,13,0,-5]]}],["o",[35,-16,2.4,1]],["l",{p:[52,-16,56,-2,51,14],l:.08}]],
+ fi:[...Array.from({length:12},(_,i)=>{const a=-2.35+i*.17,r=58+(i*37%13);return{p:[44+i*3.4,-33+i*1.7,52+i*3+Math.cos(a)*r*.45,-24+i*1.6+Math.sin(a)*r*.6,56+i*2.4+Math.cos(a+.12)*r*.95,-14+Math.sin(a+.12)*r*.92],l:.7,s:8,h:i*.45}}),
+  ...Array.from({length:9},(_,i)=>{const a=1.95-i*.19,r=54+(i*29%11);return{p:[50+i*3.6,29-i*2.2,54+i*3+Math.cos(a)*r*.5,22+Math.sin(a)*r*.6,56+i*2.6+Math.cos(a-.12)*r*.95,14+Math.sin(a-.12)*r*.9],l:.62,s:8,h:i*.5+2}}),
+  ...Array.from({length:8},(_,i)=>({p:[86,-6+i*1.7,112,-14+i*4,136+(i*17%9),-26+i*7.4],l:.7,s:7,h:i*.6+4})),{p:[16,-28,10,-40,2,-44],l:.9,s:4,lu:1},{p:[16,-28,9,-36,0,-38],l:.7,s:4,h:.6}]},
+{id:"gigantactis",nom:"Gigantactis",sci:"Gigantactis vanhoeffeni",dit:"Lui aussi pêche à la ligne. La sienne est parfois plus longue que lui.",z:[300,5300],t:[25,62],m:[0,1],a:3.4,k:.86,
+ f:[["n",{b:[96,-5,96,5],o:[134,-26,120,-8,120,8,134,26],r:9,c:.72,g:.5,l:.5}],["n",{b:[72,-10,84,-7],o:[82,-26,94,-16],r:7,c:.34,l:.48}],["n",{b:[74,8,84,6],o:[84,22,94,14],r:6,c:.34,l:.46}],
+  ["c",{c:[[0,-5,2],[6,-11,7],[24,-17,13],[48,-16,13],[74,-9,8],[90,-5,5],[98,-5,5]],d:.42,v:.3,e:1.3,p:"rugueux"}],["g",{p:[0,-1,12,0,26,4,14,8,2,7]}],["l",{p:[0,-2,12,0,27,4],l:.9}],["l",{p:[1,6,14,8,27,5],l:.75}],["d",{p:[[1,-2,-3,7],[5,-1,-2,7],[9,0,-1,6],[14,1,0,4],[2,7,-3,-8],[7,8,-2,-7],[12,8,-1,-6],[17,7,0,-4]]}],["o",[22,-10,1.6,1]],["n",{b:[38,2,39,9],o:[58,-2,64,6,58,14],r:9,c:.3,l:.56}]],
+ fi:[{p:[4,-9,-4,-34,-26,-50,-50,-40,-60,-16],l:.95,s:9,lu:3},{p:[-59,-17,-63,-10,-66,-4],l:.6,s:9},{p:[-59,-17,-58,-9,-60,-2],l:.6,s:9}]},
+{id:"ceratias",nom:"Ceratias",sci:"Ceratias holboelli",dit:"Une femelle. Le mâle, minuscule, se soude à elle : leurs corps partagent le même sang.",z:[400,4400],t:[40,120],m:[0,-6],a:2.8,
+ f:[["n",{b:[108,-8,108,8],o:[150,-24,142,-8,142,8,150,24],r:8,c:.6,g:.5,l:.52}],["n",{b:[84,-19,96,-12],o:[96,-34,108,-22],r:4,c:.4,l:.46}],["n",{b:[86,17,97,10],o:[98,32,109,20],r:4,c:.4,l:.44}],
+  ["c",{c:[[0,-12,-2],[6,-23,12],[24,-31,24],[52,-32,27],[80,-21,18],[100,-10,9],[110,-8,8]],d:.42,v:.3,e:1.4,p:"rugueux"}],["g",{p:[-1,-11,7,-17,16,-8,18,4,10,8,0,0]}],["l",{p:[-1,-12,7,-18,17,-8,19,5],l:.95}],["l",{p:[19,5,10,9,0,1],l:.8}],["d",{p:[[2,-13,1,6],[7,-16,0,7],[12,-13,0,6],[3,3,0,-6],[8,7,0,-7],[13,7,0,-5]]}],["o",[28,-16,1.8,1]],["n",{b:[60,-4,61,3],o:[78,-8,82,0,76,8],r:8,c:.3,l:.56}],
+  // Le mâle, minuscule, s'accroche au ventre de la femelle
+  ["c",{c:[[46,24,28],[52,25,33],[62,28,36],[72,33,38],[78,36,39]],d:.8,v:.6}],["n",{b:[77,36,77,39],o:[87,33,86,44],r:5,l:.7}],["o",[52,28,1.4,2]]],
+ lu:[[74,-26,2,.2],[81,-22,1.6,.6]],fi:[{p:[30,-31,20,-50,2,-58,-14,-48],l:.85,s:6,lu:2},{p:[-14,-48,-20,-44,-22,-36],l:.6,s:7}]},
+{id:"baleine",nom:"Poisson-baleine",sci:"Cetostoma regani",dit:"On a longtemps pris les petits, les mâles et les femelles pour trois familles différentes.",z:[0,2250],t:[12,25],m:[0,1],a:4.2,o:4.6,
+ f:[["n",{b:[84,-15,110,-8],o:[92,-33,106,-30,119,-17],r:18,c:.12,l:.72,t:2}],["n",{b:[84,13,110,7],o:[92,31,106,28,119,16],r:18,c:.12,l:.66,t:2}],["n",{b:[122,-5,122,5],o:[146,-19,142,0,146,19],r:14,c:.12,l:.74,t:2}],
+  ["c",{c:[[0,-5,1],[6,-13,8],[24,-20,16],[52,-20,17],[84,-15,13],[108,-8,7],[124,-5,5]],d:.86,v:.7,e:1.5,t:2,p:"molle",q:8}],["g",{p:[-1,-2,14,-1,40,6,16,9,0,5]}],["l",{p:[-1,-3,14,-2,41,6],l:1.1,t:2}],["l",{p:[0,6,16,10,41,7],l:1,t:2}],
+  ...Array.from({length:10},(_,i)=>["r",[46+i*7.6,-3+i*.25,1.7,.03]]),["l",{p:[44,-6,80,-5,118,-2],l:1,t:2}],["o",[22,-11,1.4]],["n",{b:[46,5,47,10],o:[60,6,62,14],r:7,c:.14,l:.8,t:2}]]},
+{id:"squalelet",nom:"Squalelet féroce",sci:"Isistius brasiliensis",dit:"Il découpe des rondelles de chair sur plus gros que lui. Des sous-marins portent ses marques.",z:[0,3700],t:[28,56],m:[3,4],a:3.4,o:3.8,
+ f:[["n",{b:[96,-9,104,-8],o:[103,-18,109,-10],r:6,c:.02,l:.5,a:1}],["n",{b:[110,-7,118,-6],o:[118,-17,123,-9],r:6,c:.02,l:.5,a:1}],["n",{b:[104,8,114,7],o:[111,18,120,11],r:7,c:.02,l:.48,a:1}],["n",{b:[128,-5,128,5],o:[150,-24,142,0,148,20],r:15,c:.04,l:.52,a:1}],
+  ["c",{c:[[0,-6,2],[5,-11,7],[16,-13,12],[50,-13,13],[90,-10,10],[116,-6,6],[130,-5,5]],d:.52,v:.4,e:1.4}],["g",{p:[33,-13,36,0,33,13,44,13,47,0,44,-13],l:.1}],["g",{p:[31,-13,34,0,31,13,33,13,36,0,33,-13],l:.16,a:.5}],["g",{p:[44,-13,47,0,44,13,47,13,50,0,47,-13],l:.16,a:.5}],["g",{p:[0,-1,8,0,18,3,13,8,3,6]}],["l",{p:[0,-2,8,-1,19,3],l:1}],["l",{p:[2,7,13,9,19,4],l:.8}],["d",{p:[[4,7,0,-5],[7,8,0,-6],[10,8,0,-6],[13,8,0,-5],[3,0,0,2],[7,0,0,2],[11,2,0,2]]}],
+  ["o",[13,-6,4,3]],...[24,26.5,29].map(x=>["l",{p:[x,-3,x+1,0,x,3],l:.05}]),["n",{b:[42,4,44,8],o:[55,9,54,17],r:6,c:.04,l:.56,a:1}]],
+ lu:[...Array.from({length:16},(_,i)=>[50+i*4.2,11-i*.32,0,i*.13]),...Array.from({length:14},(_,i)=>[52+i*4.2,7.5-i*.24,0,i*.19]),[20,9,0,.1],[24,10,0,.3],[28,10,0,.5]]}
+);
+Prises.TOUS.push(
+{id:"typhlonus",nom:"Poisson sans visage",sci:"Typhlonus nasus",dit:"Pêché en 1873, puis perdu de vue pendant plus d'un siècle. On l'a retrouvé en 2017.",z:[3935,5100],t:[16,28],m:[8,9],a:4,o:4.8,w:1.9,
+ f:[["n",{b:[40,-18,90,-8,140,-2],o:[44,-28,94,-17,144,-7],r:44,c:.12,l:.6,a:.7}],["n",{b:[54,15,96,8,140,2],o:[60,26,100,17,144,7],r:38,c:.12,l:.56,a:.7}],
+  ["c",{c:[[0,-5,3],[4,-13,9],[16,-20,15],[34,-21,18],[58,-14,14],[96,-7,8],[132,-3,3],[146,-1,1]],d:.62,v:.5,e:1.4,p:"molle",q:9}],["l",{p:[7,9,14,12,26,10],l:.04,g:1}],["r",[5,-3,1.1,.05]],["r",[9,-5,.8,.1]],["l",{p:[34,-14,40,0,34,14],l:.2}],["n",{b:[40,-1,41,7],o:[60,-6,66,4,60,14],r:11,c:.14,l:.78,a:.75}],["l",{p:[10,-14,24,-16],l:.7}]],
+ fi:[{p:[24,16,26,28,34,38],l:.7,s:5},{p:[27,16,31,27,41,35],l:.6,s:5,h:.6}]},
+{id:"brotule",nom:"Abyssobrotula",sci:"Abyssobrotula galatheae",dit:"En 1970, un chalut descendu à 8 370 mètres en a remonté une, dans la fosse de Porto Rico.",z:[3110,7965],t:[9,16],m:[4,5],a:6,o:5.8,w:2,
+ f:[["n",{b:[28,-13,90,-7,150,-2],o:[32,-22,94,-15,154,-6],r:60,c:.12,l:.7,a:.62}],["n",{b:[52,12,98,7,150,2],o:[57,21,102,15,154,6],r:50,c:.12,l:.66,a:.62}],
+  ["c",{c:[[0,-4,3],[4,-10,8],[14,-14,12],[32,-13,13],[60,-10,11],[100,-6,7],[140,-2,2],[156,-1,1]],d:.68,v:.62,e:1.3,p:"muscles",q:8}],["l",{p:[3,5,10,8,20,7],l:.04}],["l",{p:[3,4,10,7,20,6],l:.7}],["o",[10,-4,1.3]],["l",{p:[30,-10,35,0,30,11],l:.3}],["n",{b:[36,0,37,6],o:[54,-4,59,4,54,11],r:10,c:.14,l:.82,a:.7}],["g",{p:[34,5,44,3,50,7,44,11,36,10],l:.6,t:2,a:.6}]],
+ fi:[{p:[14,12,18,26,28,36],l:.8,s:5},{p:[17,12,22,24,34,32],l:.7,s:5,h:.7}]},
+{id:"holco",nom:"Holcomycteronus",sci:"Holcomycteronus profundissimus",dit:"En 1901, un bateau du prince de Monaco en a remonté un de 6 035 mètres.",z:[5600,7160],t:[17,30],m:[4,7],a:5.4,o:5.4,w:2,
+ f:[["n",{b:[36,-18,96,-9,158,-2],o:[40,-26,100,-16,162,-6],r:62,c:.2,l:.46}],["n",{b:[60,15,106,9,158,2],o:[65,23,110,16,162,6],r:50,c:.2,l:.44}],
+  ["c",{c:[[0,-5,3],[5,-13,9],[18,-20,16],[38,-19,18],[66,-14,14],[106,-8,8],[146,-3,3],[162,-1,1]],d:.5,v:.4,e:1.4,p:"ecailles",q:5}],["l",{p:[3,6,14,11,28,11],l:.04,g:1}],["l",{p:[3,5,14,9,28,9],l:.6}],["o",[13,-7,1.8,1]],["d",{l:1,p:[[33,-6,7,-2]]}],["l",{p:[4,-8,14,-14,26,-15],l:.5}],["l",{p:[36,-14,42,0,36,15],l:.1}]],
+ fi:[...[[72,-4],[78,6],[76,17],[68,26]].map(([x,y],i)=>({p:[43,1+i*2,58,-2+i*6,x+8,y+4],l:.72,s:6,h:i*.6})),{p:[24,16,27,30,36,40],l:.7,s:5},{p:[27,16,32,29,43,37],l:.6,s:5,h:.6}]},
+{id:"limace",nom:"Limace des Mariannes",sci:"Pseudoliparis swirei",dit:"Sa peau est transparente. On l'a filmée à plus de 8 000 mètres.",z:[6198,8178],t:[13,23],m:[3,6],a:5.4,o:5.2,w:2,
+ f:[["n",{b:[36,-18,84,-9,132,-2],o:[41,-28,90,-19,138,-8],r:46,c:.05,l:.8,a:.5}],["n",{b:[52,15,92,8,132,2],o:[58,27,98,18,138,8],r:38,c:.05,l:.76,a:.5}],["n",{b:[132,-2,132,2],o:[148,-7,146,0,148,7],r:7,c:.05,l:.8,a:.6}],
+  ["c",{c:[[0,-7,7],[4,-15,13],[16,-21,20],[34,-20,21],[56,-13,14],[86,-7,8],[118,-3,3],[134,-2,2]],d:.7,v:.62,e:1.3,p:"molle",q:8}],["g",{p:[24,4,36,1,46,6,40,14,28,14],l:.62,t:2,a:.8}],["g",{p:[42,8,54,6,60,10,52,14,44,13],l:.4,a:.55}],["l",{p:[34,-6,60,-4,92,-1,126,0],l:.5}],
+  ["o",[11,-7,1.9]],["l",{p:[2,7,8,10,17,9],l:.05}],["r",[4,-3,.8,.1]],["n",{b:[28,4,31,15],o:[48,-4,60,10,54,26,40,30],r:16,c:.1,l:.95,a:.68}]]},
+{id:"notoliparis",nom:"Notoliparis",sci:"Notoliparis kermadecensis",dit:"Cette limace de mer ne vit que dans une fosse, au nord-est de la Nouvelle-Zélande.",z:[5879,7669],t:[14,26],m:[3,6],a:7,o:6,w:2.1,
+ f:[["n",{b:[34,-16,90,-9,156,-2],o:[39,-25,96,-18,162,-7],r:56,c:.05,l:.66,a:.5,t:2}],["n",{b:[50,14,100,8,156,2],o:[56,25,106,17,162,7],r:46,c:.05,l:.62,a:.5,t:2}],
+  ["c",{c:[[0,-6,6],[4,-13,12],[16,-19,18],[32,-18,19],[54,-12,13],[92,-7,8],[136,-3,3],[158,-1,1]],d:.72,v:.6,e:1.3,p:"molle",q:7}],["g",{p:[22,4,34,2,42,7,36,14,26,13],l:.75,t:2,a:.8}],["o",[11,-6,1.7]],["l",{p:[2,6,8,9,17,8],l:.05}],...[[8,2],[13,4],[19,4]].map(([x,y])=>["r",[x,y,.8,.15]]),["n",{b:[26,4,29,14],o:[44,0,54,12,48,24],r:14,c:.12,l:.9,a:.66}]],
+ fi:[...[[36,36],[44,32],[50,26]].map(([x,y],i)=>({p:[22+i*2,16,26+i*4,26,x,y+4],l:.8,s:5,h:i*.6}))]},
+{id:"yaquina",nom:"Grenadier yaquinae",sci:"Coryphaenoides yaquinae",dit:"Le seul de sa famille à descendre dans les grandes fosses. On l'a vu à 7 012 mètres.",z:[3400,7012],t:[30,63],m:[6,9],a:5.4,o:5.6,w:2,
+ f:[["n",{b:[66,-14,116,-6,174,-1],o:[69,-18,119,-9,177,-3],r:50,c:.3,l:.36}],["n",{b:[52,14,106,6,174,1],o:[58,25,112,13,177,3],r:56,c:.24,l:.4}],["n",{b:[40,-20,50,-18],o:[45,-44,60,-26],r:8,c:.3,l:.46}],["n",{b:[42,16,47,16],o:[54,44,62,34],r:6,c:.4,l:.44}],
+  ["c",{c:[[0,-4,4],[4,-10,9],[16,-18,16],[36,-21,18],[56,-16,14],[86,-9,8],[122,-4,4],[152,-2,1.4],[180,-1,.4]],d:.36,v:.26,e:1.4,p:"ecailles",q:5.6}],["l",{p:[1,-3,12,-5,22,-2,32,-4],l:.44}],["l",{p:[6,10,14,13,24,10],l:.03,g:1}],["l",{p:[6,9,14,12,24,9],l:.42}],["l",{p:[33,-15,39,-1,34,14],l:.6}],["o",[16,-9,3,3]],["n",{b:[44,-3,45,4],o:[70,-10,78,-2,70,6],r:10,c:.2,l:.5}]],
+ fi:[{p:[13,13,12,20,16,27],l:.6,s:3},{p:[52,40,58,52,70,60],l:.45,s:5}]}
+);
+</script>
+<script>
+// Un poisson pêché est un corps souple : une suite de points reliés, du museau au bout de la queue. La gravité le fait tomber,
+// plier, et s'affaisser dans la barque et sur les autres. Son dessin (prises.js) se plie ensuite avec lui, pixel par pixel,
+// dans des pixels plus fins que ceux du décor : sur un bateau, on voit autant de détails qu'au fond.
+// Le repère est celui du bateau : x depuis son milieu, y vers le bas depuis la ligne d'eau, en pixels du décor. Ni page, ni hasard ici.
+const Corps=(()=>{
+const N=12,PAS=1/120,TOURS=8,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
+// w : sa longueur, h : l'épaisseur de son corps, au plus, en pixels du décor. q : combien de pixels fins dans un pixel du décor. mir : la tête à gauche quand il est sur le ventre
+function neuf(id,w,h,q,mir,pli=0){const e=Prises.DE(id),P=Prises.place(e),l=e.f.filter(x=>x[0]==="c"&&x[1].c.at(-1)[0]-x[1].c[0][0]>30).map(x=>x[1].c),x0=Math.min(...l.map(c=>c[0][0]));
+ const bord=(x,j)=>{let v=null;for(const c of l){if(x<c[0][0]-.01||x>c.at(-1)[0])continue;let i=1;while(i<c.length-1&&x>c[i][0])i++;const y=lerp(c[i-1][j],c[i][j],clamp((x-c[i-1][0])/(c[i][0]-c[i-1][0]||1)));v=v==null?y:j===1?Math.min(v,y):Math.max(v,y)}return v};
+ // Chaque point porte l'épaisseur du corps à cet endroit : c'est elle qui touche la barque et les autres
+ const pts=Array.from({length:N},(_,i)=>{const x=lerp(x0,e.bout,i/(N-1)),a=bord(x,1),b=bord(x,2);return{x,h:a==null?0:(b-a)/2,c:a==null?null:(a+b)/2}}),la=pts.filter(p=>p.c!=null&&p.h>0),ym=la.reduce((s,p)=>s+p.c*p.h,0)/la.reduce((s,p)=>s+p.h,0),gras=Math.max(...pts.map(p=>p.h));
+ const S=Prises.forge(e,Math.min(w/(e.bout-x0),h/2/gras,h*2.1*(e.k||1)/P[1])*q/(e.k||1)),k=S.k,X=pts.map(p=>S.m[0]-(p.x-e.m[0])*k),r=pts.map(p=>Math.max(1,p.h*k/q*.84)),R=Math.max(...r),z=()=>new Float64Array(N);
+ return{id,S,q,mir,pli,L:X[0]/(N-1)/q,X,Y:S.m[1]+(ym-e.m[1])*k,r,o:pts.map(p=>p.c==null?0:(p.c-ym)*k/q),w:r.map(v=>1/(.3+(v/R)**2)),raide:r.map((v,i)=>lerp(.27,.035,(i/(N-1))**1.1)),x:z(),y:z(),u:z(),v:z(),nx:z(),ny:z(),ox:z(),oy:z(),gx:z(),gy:z(),sol:new Uint8Array(N),f:0,ph:0,t:0,age:0,dort:false,air:0,pin:null}}
+// Le pose droit : le milieu en (x, y), la tête dans la direction a. vx, vy, tour : sa vitesse, en pixels et en radians par seconde
+function place(c,x,y,a,vx=0,vy=0,tour=0){const X=Math.cos(a),Y=Math.sin(a);for(let i=0;i<N;i++){const d=((N-1)/2-i)*c.L;c.x[i]=x+X*d;c.y[i]=y+Y*d}elan(c,vx,vy,tour);oriente(c);return c}
+function elan(c,vx,vy,tour=0){const[x,y]=milieu(c);for(let i=0;i<N;i++){c.u[i]=c.x[i]-(vx-tour*(c.y[i]-y))*PAS;c.v[i]=c.y[i]-(vy+tour*(c.x[i]-x))*PAS}reveille(c)}
+const milieu=c=>{let x=0,y=0,m=0;for(let i=0;i<N;i++){const w=1/(!i&&c.pin?c.w0:c.w[i]);x+=c.x[i]*w;y+=c.y[i]*w;m+=w}return[x/m,y/m]},reveille=c=>{c.dort=false;c.age=0;c.garde=0};
+// Un petit poisson tient moins de place qu'un géant : sa longueur, et l'épaisseur de son corps. s : la taille du bateau
+const calibre=(id,s)=>{const e=Prises.DE(id),l=clamp(Math.log((e.t[0]+e.t[1])/18)/4);return[lerp(35,50,l)*s,lerp(13,18,l)*s]};
+// Une barque, tournée vers d : un fond relevé aux deux bouts, puis l'eau autour. x0, x1 : les bords de l'écran
+const barque=(d,s,x0,x1)=>({d,s,g:600*s,sol:x=>{const u=Math.abs(x)/21/s;return(u<=1?-(2+7*u**3.2):lerp(-9,7,clamp((u-1)*5)))*s},cale:3.4*s,mil:-4*d*s,marge:6*s,murs:[x0,x1]});
+// De l'hameçon à la barque : il jaillit, passe à ciel pixels au-dessus de l'eau, et tourne juste assez pour retomber sur le ventre. ecart : où il tombe, à côté du milieu
+function saute(c,o,ciel,ecart=0){lache(c);const{s,g}=o,[x,y]=milieu(c),haut=-ciel*s,vy=-Math.sqrt(2*g*Math.max(20*s,y-haut)),T=-vy/g+Math.sqrt(2*Math.max(10*s,-16*s-haut)/g);let a=Math.atan2(c.y[1]-c.y[N-3],c.x[1]-c.x[N-3]);if(a>1)a-=6.283;elan(c,(o.mil+ecart*s-x)/T,vy,((c.mir?-3.1416:0)-a)*1.05/T);c.f=.75;c.air=1}
+// Tout se calme avant qu'on regarde
+const calme=(l,o)=>{let n=0;for(;n<600&&l.some(c=>!c.dort);n++)pas(l,o);for(const c of l)c.dort=true;return n};
+// Déjà pêché : on le lâche au-dessus des autres (l), et il est à sa place
+function pose(c,l,o,h=.5){place(c,o.mil+(h-.5)*6*o.s,Math.min(0,...l.map(sommet))-14*o.s,(c.mir?Math.PI:0)+(h-.5)*.7,0,40*o.s);const v=[...l,c];v.forEach(reveille);return calme(v,o)}
+// Au bout d'une ligne, sa bouche ne bouge qu'avec l'hameçon
+function tient(c,x,y){if(!c.pin)c.w0=c.w[0];c.w[0]=0;c.pin=[x,y]}
+function lache(c){if(c.pin){c.w[0]=c.w0;c.pin=null}}
+function decale(c,x,y){for(let i=0;i<N;i++){c.x[i]+=x;c.u[i]+=x;c.y[i]+=y;c.v[i]+=y}if(c.pin)c.pin=[c.pin[0]+x,c.pin[1]+y]}
+// Une poussée autour du point i, en pixels par seconde
+function pousse(c,i,vx,vy){for(let k=0;k<N;k++){const a=Math.exp(-(((k-i)/3)**2));c.u[k]-=vx*a*PAS;c.v[k]-=vy*a*PAS}reveille(c)}
+const sommet=c=>{let v=1e9;for(let i=0;i<N;i++)v=Math.min(v,c.y[i]+c.oy[i]-c.r[i]);return v};
+// Le côté du dos, à chaque point
+function oriente(c){for(let i=0;i<N;i++){const a=Math.max(0,i-1),b=Math.min(N-1,i+1);let x=c.x[a]-c.x[b],y=c.y[a]-c.y[b];const d=Math.hypot(x,y)||1;x/=d;y/=d;c.nx[i]=c.mir?-y:y;c.ny[i]=c.mir?x:-x;c.ox[i]=-c.nx[i]*c.o[i];c.oy[i]=-c.ny[i]*c.o[i]}}
+function liens(c){const{x,y,w,L}=c;for(let i=0;i<N-1;i++){const a=x[i+1]-x[i],b=y[i+1]-y[i],d=Math.hypot(a,b)||1e-6,e=(d-L)/d/(w[i]+w[i+1]);x[i]+=a*e*w[i];y[i]+=b*e*w[i];x[i+1]-=a*e*w[i+1];y[i+1]-=b*e*w[i+1]}
+ // Il veut rester droit, ou se cambrer quand il se débat (f). Sa queue est plus molle que sa tête
+ for(let i=1;i<N-1;i++){const k=L*(c.pli*.09+c.f*(c.pin?.2*Math.sin(c.t*13-i*.62)*i/N:.17*Math.sin(c.t*31+c.ph)*Math.sin(3.1416*i/(N-1)))),R=c.raide[i],a=(x[i]-(x[i-1]+x[i+1])/2-c.nx[i]*k)*R,b=(y[i]-(y[i-1]+y[i+1])/2-c.ny[i]*k)*R;x[i]-=a*.5;y[i]-=b*.5;x[i-1]+=a*.25;x[i+1]+=a*.25;y[i-1]+=b*.25;y[i+1]+=b*.25}
+ if(c.pin){x[0]=c.pin[0];y[0]=c.pin[1]}}
+// La barque est un creux : sol(x) donne la hauteur du fond. On remonte tout ce qui passe dessous. Une queue fine ne descend pas plus bas que cale : le bord la cacherait
+function creux(c,sol,cale){for(let i=0;i<N;i++){const r=Math.max(cale,c.r[i]);let P=0,S=0;for(let j=-1;j<2;j++){const X=c.x[i]+c.ox[i]+j*r*.7,p=c.y[i]+c.oy[i]+(j?r*.714:r)-sol(X);if(p>P){P=p;S=(sol(X+.8)-sol(X-.8))/1.6}}if(P>0){const k=P/(1+S*S);c.x[i]+=S*k;c.y[i]-=k;c.sol[i]=1}}}
+// Deux poissons ne se traversent pas. Ils s'écrasent un peu : ce sont des corps mous
+function contacts(a,b){for(let i=0;i<N;i++)for(let j=0;j<N;j++){const R=(a.r[i]+b.r[j])*.96,x=b.x[j]+b.ox[j]-a.x[i]-a.ox[i];if(x>R||x<-R)continue;const y=b.y[j]+b.oy[j]-a.y[i]-a.oy[i],d=x*x+y*y;if(d>=R*R||!d)continue;const s=Math.sqrt(d),k=(R-s)/s/(a.w[i]+b.w[j])*.7;a.x[i]-=x*k*a.w[i];a.y[i]-=y*k*a.w[i];b.x[j]+=x*k*b.w[j];b.y[j]+=y*k*b.w[j];a.sol[i]|=2;b.sol[j]|=2}}
+// Un cent vingtième de seconde. l : les poissons d'un même bateau. g : la gravité. sol : le fond de la barque, ou rien. mil, marge : où il glisse, et jusqu'où son milieu peut s'en écarter. murs : ce qu'il ne dépasse pas, le bord de l'écran
+// air : 1 il monte, et ne touche rien ; 2 il retombe ; 0 il a touché. Renvoie celui qui vient de toucher
+function pas(l,{g=600,sol,cale=3,mil=0,marge=6,murs,frein=.9975}){let choc=null;const la=sol?l.filter(c=>c.air!==1):[];
+ for(const c of l){c.age+=PAS;c.t+=PAS;c.f*=.9905;const a=sol&&!c.air?lerp(frein,.94,clamp((c.age-1.1)/1.6)):frein;let E=0;for(let i=0;i<N;i++){const x=(c.x[i]-c.u[i])*a,y=(c.y[i]-c.v[i])*a+g*PAS*PAS;c.u[i]=c.x[i];c.v[i]=c.y[i];c.x[i]+=x;c.y[i]+=y;c.sol[i]=0;E+=x*x+y*y}c.E=E;oriente(c)}
+ for(let n=0;n<TOURS;n++){for(const c of l)liens(c);for(let a=0;a<la.length;a++)for(let b=a+1;b<la.length;b++)contacts(la[a],la[b]);for(const c of la)creux(c,sol,cale)}
+ for(const c of l){let E=0,touche=false;for(let i=0;i<N;i++){const x=c.x[i]-c.u[i],y=c.y[i]-c.v[i];if(c.sol[i]&1){c.u[i]+=x*.3;if(y<0)c.v[i]+=y*.6}else if(c.sol[i]){c.u[i]+=x*.07;c.v[i]+=y*.05}touche||=!!c.sol[i];E+=(c.x[i]-c.u[i])**2+(c.y[i]-c.v[i])**2}
+  // Un contact ne donne jamais d'élan : sinon, un tas serré gigoterait sans fin. Seul un poisson qui se débat en a le droit
+  const max=c.E+c.f*c.f*N*.6;if(touche&&E>max){const k=1-Math.sqrt(max/E);for(let i=0;i<N;i++){c.u[i]+=(c.x[i]-c.u[i])*k;c.v[i]+=(c.y[i]-c.v[i])*k}}
+  if(c.air===1&&c.v[N>>1]<c.y[N>>1])c.air=2;if(c.air===2&&touche){c.air=0;c.age=0;choc=c}
+  if(sol&&!c.air){const m=milieu(c)[0]-mil,e=m-clamp(m,-marge,marge);let d=e*.05+m*.0004;if(murs){let a=1e9,b=-1e9;for(let i=0;i<N;i++){a=Math.min(a,c.x[i]-c.r[i]*.5);b=Math.max(b,c.x[i]+c.r[i]*.5)}if(a<murs[0])d-=(murs[0]-a)*.12;else if(b>murs[1])d+=(b-murs[1])*.12}for(let i=0;i<N;i++){c.x[i]-=d;c.u[i]-=d}}
+  // Il dort quand il n'a presque pas bougé pendant un quart de seconde
+  if(++c.garde>=30){c.garde=0;let d=0;for(let i=0;i<N;i++){d=Math.max(d,Math.abs(c.x[i]-c.gx[i])+Math.abs(c.y[i]-c.gy[i]));c.gx[i]=c.x[i];c.gy[i]=c.y[i]}if(sol&&!c.air&&c.f<.08&&d<(c.age>4?2:c.age>2.5?.8:.3)){c.dort=true;c.u.set(c.x);c.v.set(c.y)}else c.dort=false}}
+ return choc}
+// Le dessin plié. d : les pixels fins, larges de W et hauts de H. tex : le poisson droit, déjà éclairé. Renvoie le coin haut gauche et la taille, dans le repère du bateau et en pixels fins
+function plie(c,tex,d,W,H){const{S,q}=c,s=[],pose=(X,x,y,i)=>s.push([X,x*q,y*q,c.nx[i],c.ny[i]]),bout=(i,j,X)=>{const e=(X-c.X[i])/(c.X[j]-c.X[i]);pose(X,c.x[i]+(c.x[j]-c.x[i])*e,c.y[i]+(c.y[j]-c.y[i])*e,i)};oriente(c);
+ if(S.x[1]>c.X[0]+.5)bout(0,1,S.x[1]);for(let i=0;i<N;i++)pose(c.X[i],c.x[i],c.y[i],i);if(S.x[0]<-.5)bout(N-1,N-2,S.x[0]);
+ const h=c.Y-S.y[0],b=c.Y-S.y[1],T=s.map(([X,x,y,a,e])=>[x+a*h,y+e*h,X,S.y[0]]),B=s.map(([X,x,y,a,e])=>[x+a*b,y+e*b,X,S.y[1]]);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of[...T,...B]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;const w=Math.min(W,Math.ceil(x1)-x0+2),g=Math.min(H,Math.ceil(y1)-y0+2);d.fill(0);
+ const tri=(p,m,n)=>{const D=(m[1]-n[1])*(p[0]-n[0])+(n[0]-m[0])*(p[1]-n[1]);if(Math.abs(D)<1e-6)return;const a0=(m[1]-n[1])/D,a1=(n[0]-m[0])/D,b0=(n[1]-p[1])/D,b1=(p[0]-n[0])/D,U0=p[2]-n[2],U1=m[2]-n[2],V0=p[3]-n[3],V1=m[3]-n[3],X0=Math.max(0,Math.floor(Math.min(p[0],m[0],n[0])-x0)),X1=Math.min(w-1,Math.ceil(Math.max(p[0],m[0],n[0])-x0)),Y0=Math.max(0,Math.floor(Math.min(p[1],m[1],n[1])-y0)),Y1=Math.min(g-1,Math.ceil(Math.max(p[1],m[1],n[1])-y0));
+  for(let Y=Y0;Y<=Y1;Y++){const y=Y+y0+.5-n[1];for(let X=X0;X<=X1;X++){const x=X+x0+.5-n[0],a=a0*x+a1*y,b=b0*x+b1*y;if(a<-.001||b<-.001||a+b>1.001)continue;const u=Math.floor(n[2]+U0*a+U1*b)+tex.ox,v=Math.floor(n[3]+V0*a+V1*b)+tex.oy;if(u<0||v<0||u>=tex.w||v>=tex.h)continue;const c=tex.d[v*tex.w+u];if(c)d[Y*W+X]=c}}};
+ for(let i=s.length-2;i>=0;i--){tri(T[i],T[i+1],B[i]);tri(T[i+1],B[i+1],B[i])}
+ return[x0,y0,w,g]}
+// La lumière du ciel, vue par le poisson : elle tourne quand il tourne. (x, y) : d'où elle vient, depuis son milieu, en pixels fins
+function lumiere(c,x,y){let a=c.x[2]-c.x[N-3],b=c.y[2]-c.y[N-3];const d=Math.hypot(a,b)||1;a/=d;b/=d;return[c.X[N>>1]+x*a+y*b,c.Y-(c.mir?-x*b+y*a:x*b-y*a)]}
+return{N,PAS,calibre,barque,saute,calme,pose,neuf,place,elan,milieu,sommet,reveille,oriente,tient,lache,decale,pousse,pas,plie,lumiere}})();
+</script>
+<script>
+// Le concours : chaque course donne un poisson à celui qui est allé le plus bas. Il s'ajoute au tas, sur son bateau.
+// Le premier à trois poissons gagne, puis on recommence avec des bateaux vides.
+// Ni page, ni hasard ici : des téléphones qui ont joué les mêmes courses arrivent tous au même tas. Sert à la course (course.js) et au mode à deux (duo.js).
+const Concours=(()=>{
+const BUT=3,MEMOIRE=9,MOTS=["zéro","un","deux","trois","quatre","cinq"],maj=s=>s[0].toUpperCase()+s.slice(1),liste=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" et "+l.at(-1);
+// n : la dernière course comptée. p : les prises du concours, dans l'ordre [joueur, prénom, espèce, mètres, course].
+// f : les concours gagnés [joueur, prénom, combien]. v : les dernières espèces sorties, pour ne pas revoir les mêmes
+const neuf=()=>({n:0,p:[],f:[],v:[]}),prises=(c,id)=>c.p.filter(x=>x[0]===id).map(x=>x.slice(2)),fanions=(c,id)=>c.f.find(x=>x[0]===id)?.[2]||0;
+const gagnant=c=>{const x=c.p.at(-1);return x&&prises(c,x[0]).length>=BUT?x[0]:null};
+// Un concours gagné reste sur les bateaux jusqu'à la course suivante
+const ouvre=c=>gagnant(c)==null?c:{...c,p:[]};
+// Une course finie. Sans joueur : égalité en tête, le poisson s'échappe
+function ajoute(c,{n,id,nom="",m}){if(!(n>c.n))return c;const d=ouvre(c);if(id==null||!(m>0))return{...d,n};const e=Prises.tire(m,n,d.v),r={n,p:[...d.p,[id,nom,e.id,m,n]],f:d.f,v:[...d.v,e.id].slice(-MEMOIRE)};
+ if(gagnant(r)===id)r.f=[...d.f.filter(x=>x[0]!==id),[id,nom,fanions(d,id)+1]].slice(-8);return r}
+// Une appli fermée puis rouverte revient sous un autre numéro : elle retrouve ses poissons par son prénom, si personne d'autre ne le porte
+function rattache(c,l){const la=new Set(l.map(x=>x.id)),neuve=new Map;for(const x of[...c.p,...c.f]){if(la.has(x[0])||neuve.has(x[0])||!x[1])continue;const m=l.filter(y=>y.nom===x[1]);if(m.length===1&&![...c.p,...c.f].some(y=>y[0]===m[0].id))neuve.set(x[0],m[0].id)}
+ const f=x=>neuve.has(x[0])?[neuve.get(x[0]),...x.slice(1)]:x;return neuve.size?{...c,p:c.p.map(f),f:c.f.map(f)}:c}
+// Ce qui arrive d'un autre téléphone est vérifié avant de servir
+function lit(w){if(!w||typeof w!=="object"||!(+w.n>0))return null;const mot=x=>typeof x==="string"&&x.length<25,l=(a,f,k)=>(Array.isArray(a)?a:[]).filter(f).slice(-k);
+ return{n:+w.n,p:l(w.p,x=>Array.isArray(x)&&mot(x[0])&&mot(x[1])&&!!Prises.DE(x[2])&&x[3]>0&&x[3]<9e3&&x[4]>0,16).map(x=>[x[0],x[1],x[2],+x[3],+x[4]]),f:l(w.f,x=>Array.isArray(x)&&mot(x[0])&&mot(x[1])&&x[2]>0&&x[2]<999,8).map(x=>[x[0],x[1],+x[2]]),v:l(w.v,x=>!!Prises.DE(x),MEMOIRE)}}
+// Où en est le concours, en une phrase. l : les joueurs [{id,nom}]. moi : celui à qui on parle, ou rien quand le téléphone est partagé
+function dire(c,l,moi){const k=l.map(x=>prises(c,x.id).length),M=Math.max(0,...k),t=l.filter((_,i)=>k[i]===M),il=MOTS[BUT],noms=liste([...t.filter(x=>x.id!==moi).map(x=>x.nom),...(t.some(x=>x.id===moi)?["toi"]:[])]);
+ if(gagnant(c)!=null){const a=k.filter(x=>x<BUT);return`${maj(il)} poissons${l.length===2?" à "+MOTS[a[0]]:""}. La prochaine course ouvre un nouveau concours.`}
+ if(!M)return`Le premier à ${il} poissons gagne le concours.`;const bord=M===BUT-1;
+ if(t.length===1)return bord?`Encore un, et ${t[0].id===moi?"tu gagnes":t[0].nom+" gagne"} le concours.`:`Il en faut ${il} pour gagner le concours.`;
+ return`${maj(MOTS[M])} poisson${M>1?"s":""} ${t.length<l.length?`chacun pour ${noms}`:l.length>2?"chacun":"partout"}. ${!bord?`Il en faut ${il}.`:t.length<l.length?"Le prochain peut suffire.":"Le prochain décide de tout."}`}
+return{BUT,neuf,prises,fanions,gagnant,ouvre,ajoute,rattache,lit,dire}})();
+</script>
+<script>
 // L'eau et le ciel : un seul shader, calculé en gros pixels puis tramé comme une sérigraphie. 1 pixel = 1 mètre = 2 px d'écran.
 const Eau=(()=>{
 const cv=document.getElementById("eau"),heure=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h>=19.5||h<6?"nuit":h>=16.5?"soir":"jour"},HEURE=heure();document.documentElement.dataset.heure=HEURE;
@@ -590,7 +982,7 @@ return{HEURE,heure,TON,rvb,ecrire,oublie(){titre={t:"",w:0,h:0}},titre:()=>titre
   const E=new Float32Array(24),K=new Float32Array(18);s.ondes.slice(-6).forEach((e,i)=>{E.set([e.x,e.z,e.a,e.f],i*4);K.set(e.c,i*3)});gl.uniform4fv(U["E[0]"],E);gl.uniform3fv(U["K[0]"],K);gl.drawArrays(gl.TRIANGLES,0,3)}}})();
 </script>
 <script>
-// Le décor vivant, posé sur la même grille de pixels que l'eau : cordes, lampe au bout de la ligne, réponses qui coulent, bancs de poissons.
+// Le décor vivant, posé sur la même grille de pixels que l'eau : cordes, lampe au bout de la ligne, réponses qui coulent, bancs de poissons, bateaux et prises.
 const Mer=(()=>{
 const cv=document.getElementById("mer"),g=cv.getContext("2d"),P=2,SURF=-600,calme=matchMedia("(prefers-reduced-motion:reduce)"),OS="#ece8da",ENCRE="#040c13",LUEUR="#9ff2e0",F16='16.5px "Departure Mono",monospace',F22='22px "Departure Mono",monospace';
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)},R=Math.round;
@@ -611,12 +1003,12 @@ function poissons(dt){if(mode==="help"||mode==="end")return;for(const b of bancs
 // Un cachalot passe parfois, à peine visible
 const CACHALOT="M5 13C3 8 9 5 20 4C36 2 56 3 74 5C92 7 106 10 116 13L121 11L127 16C136 18 144 20 151 21C156 16 162 10 170 7C169 14 166 19 163 23C166 27 168 32 169 37C162 35 155 31 150 27C132 33 112 38 90 39L80 39C82 43 80 47 74 50C70 47 67 43 66 39L46 37C36 36 24 33 14 31L13 29L42 30C30 28 18 27 9 26C5 23 5 17 5 13Z";
 const baleines=[[250,1,1],[1370,-1,1],[3120,1,1]].map(([z,d,s])=>({z,d,s,x:hash(z)*600}));let peau=null;
-function cachalot(){if(mode==="help"||mode==="end")return;for(const b of baleines){const y=b.z-haut;if(y<-60||y>H/P+20)continue;peau??=(()=>{const c=document.createElement("canvas");c.width=174;c.height=54;const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle=OS;x.fill(new Path2D(CACHALOT));const i=x.getImageData(0,0,174,54);for(let k=3;k<i.data.length;k+=4){const n=(k-3)/4;i.data[k]=i.data[k]>110&&(n%174+(n/174|0))%2===0?255:0};x.putImageData(i,0,0);return c})();
+function cachalot(){if(mode==="help"||mode==="end"||gros)return;for(const b of baleines){const y=b.z-haut;if(y<-60||y>H/P+20)continue;peau??=(()=>{const c=document.createElement("canvas");c.width=174;c.height=54;const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle=OS;x.fill(new Path2D(CACHALOT));const i=x.getImageData(0,0,174,54);for(let k=3;k<i.data.length;k+=4){const n=(k-3)/4;i.data[k]=i.data[k]>110&&(n%174+(n/174|0))%2===0?255:0};x.putImageData(i,0,0);return c})();
  const T=L*2+500,x=((b.x+b.d*6.5*t)%T+T)%T-250;b.X=x;b.Y=y;if(x>L+4||x<-180*b.s)continue;g.imageSmoothingEnabled=false;g.globalAlpha=.2*(mode==="ask"?clamp((y-plafond/P)/30):1);for(let i=0;i<174;i+=2){const k=i/174,j=b.d<0?x+i*b.s:x+(172-i)*b.s;g.drawImage(peau,i,0,2,54,R(j),R(y+Math.sin(t*1.1-k*3)*k*k*5),Math.ceil(2*b.s),R(54*b.s))}}g.globalAlpha=1}
 
 // --- Repères ---
 const NOTES=[[93,"Statue de la Liberté"],[200,"Zone crépusculaire"],[330,"Tour Eiffel, à l'envers"],[828,"Burj Khalifa, à l'envers"],[1000,"Zone de minuit"],[1200,"Territoire des cachalots"],[2992,"Record d'une baleine à bec"],[3800,"Épave du Titanic"],[4000,"Zone abyssale"],[4806,"Mont Blanc, à l'envers"],[5895,"Kilimandjaro, à l'envers"],[6000,"Zone hadale"],[6500,"Limite du Shinkai 6500"],[7000,"Le fond. Plongée parfaite"]];
-function regle(){if(calmeplat())return;grille();g.fillStyle=OS;const p=E<1?50:10;for(let z=Math.max(0,Math.ceil(haut/E/p)*p);z<=Math.min(7000,Z(H)/E);z+=p){const c=z%(p*10)===0,m=z%(p*5)===0;g.globalAlpha=c?.8:m?.5:.25;px(L-(c?8:m?5:3),z*E-haut,8)}
+function regle(){if(calmeplat()||gros)return;grille();g.fillStyle=OS;const p=E<1?50:10;for(let z=Math.max(0,Math.ceil(haut/E/p)*p);z<=Math.min(7000,Z(H)/E);z+=p){const c=z%(p*10)===0,m=z%(p*5)===0;g.globalAlpha=c?.8:m?.5:.25;px(L-(c?8:m?5:3),z*E-haut,8)}
  page();g.font=F16;g.textBaseline="middle";g.textAlign="right";g.globalAlpha=.7;for(let z=Math.max(0,Math.ceil(haut/E/p/10)*p*10);z<=Math.min(7000,Z(H)/E);z+=p*10)if(Y(z*E)>(mode==="ask"?plafond+6:64+bord)&&!cordes.some(k=>Math.abs(k.z-z*E)<.1)&&!(mode==="res"&&Y(z*E)>cam.y+10))g.fillText(z.toLocaleString("fr-FR").replace(/\u202f/g," "),W-22,Y(z*E)+1);if(E<1)return g.globalAlpha=1;
  g.textAlign="left";for(const[z,s]of NOTES){const y=Y(z);if(y<78+bord||y>H-20||cordes.some(k=>Math.abs(k.z-z)<19)||(mode==="ask"&&y<plafond+30)||(mode==="res"&&y>cam.y+10))continue;g.globalAlpha=.5*(G()+g.measureText(s).width>W/2-30?clamp((Math.abs(y-Y(lampe.z))-56)/26):1);g.fillText(s,G(),y)}g.globalAlpha=1}
 // Une corde : pointillés au repos ; elle plie sous la réponse, puis vibre. On peut aussi la pincer au doigt.
@@ -631,7 +1023,7 @@ const CORPS=["......#......",".....#.#.....","......#......","....#####....","..
 const bas=()=>[xm(lampe.z)+Math.sin(lampe.a)*bras(lampe.z),lampe.z-haut+Math.sin(t*1.1)*1.2-(1-Math.cos(lampe.a))*20];
 function ligne(dt){const z0=lampe.z;if(duo&&!duo.libre)lampe.z=SURF+canne(duo)[1]+pend(duo);else lampe.z+=(lampe.but-lampe.z)*(1-Math.exp(-lampe.k*dt));if(duo)plouf(z0,lampe.z,duo);lampe.w+=(-Math.sin(lampe.a)*9-lampe.w*.9)*dt;lampe.a+=lampe.w*dt;if(calmeplat()||lampe.vue<=0)return;const[x,y]=bas(),yl=y-7;grille();g.fillStyle=OS;const fin=cap?Math.max(yl,Math.min(H/P,cap.z-haut-mi()-1)):yl,bout=duo?SURF+canne(duo)[1]-haut:-99,y1=Math.max(plafond/P,0,bout),long=duo?clamp(yl-bout,6,90):90;
  for(let v=Math.floor(y1);v<fin;v++){g.fillStyle=teinte(v);const u=v<yl?clamp((v-yl+long)/long)**2:0;g.globalAlpha=(v<yl?.42:.3)*(y1===bout?1:clamp((v-y1)/14));if(v<yl||v>y+8)g.fillRect(R(v<yl?lerp(xm(haut+v),x,u):L/2),v,1,1)}
- g.globalAlpha=1;if(y<-20||y>H/P+20)return;const chaud=lampe.peur&&Math.sin(t*12)>0,o=chaud?"#f2553a":"#fff3cf",X=R(x)-6,V=R(y)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c===".")return;g.fillStyle=c==="o"?o:teinte(V+j);g.fillRect(X+i,V+j,1,1)}));if(duo)hamecon(R(x)-4,V+13,1)}
+ g.globalAlpha=1;if(duo&&y>-90&&y<H/P+20)pendu(duo,x-1,y+14,dt);if(y<-20||y>H/P+20)return;const chaud=lampe.peur&&Math.sin(t*12)>0,o=chaud?"#f2553a":"#fff3cf",X=R(x)-6,V=R(y)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c===".")return;g.fillStyle=c==="o"?o:teinte(V+j);g.fillRect(X+i,V+j,1,1)}));if(duo)hamecon(R(x)-4,V+13,1)}
 // --- La réponse qui coule ---
 const mi=()=>R(cap.h/P*.5)+2,etape=()=>{const k=cordes[cap.i];cap.st="chute";cap.p=0;cap.de=cap.z;cap.a=k.z-mi();cap.d=.36+(cap.a-cap.de)/700};
 function reponse(dt){if(!cap)return;const f=vite*(calme.matches?6:1);cap.p+=dt*f/cap.d;const k=cordes[cap.i];
@@ -648,65 +1040,136 @@ const HAM=["....#....","...#.#...","....#....","....#....","....#....","....#...
 const PECHEUR=["...###....","..#####...","...###....","...###....","....#.....","..####....",".######...",".#######..",".#####.##.",".#####..##",".#####....",".######...",".#######.."],PETIT=["..##...",".####..","..##...","..#....",".###...",".####..",".###.#.",".###..#",".####.."];
 const doux=k=>k*k*(3-2*k),dans=z=>doux(clamp((z-SURF-6)/260)),vague=x=>{const T=calme.matches?0:t%900;return Math.sin(x*.026+T*1.1)*1.5+Math.sin(x*.047-T*.8)*.9};
 // À deux, on se fait face. À trois ou quatre, une petite flottille : même sens, et des bateaux assez petits pour tenir dans l'écran. [milieu, sens, taille, place du nom]
-const poste=(i,n)=>{if(n<3)return i?[L*.61+35,-1,1,0]:[L*.39-35,1,1,0];const s=(L-4)/n,k=Math.min(1,s/66);return[2+s*(i+.5)-12*k,1,k,12*k]},FICELLES=[[.76],[.66,.8],[.62,.72,.82]];
-const restent=()=>duo.eux.filter(o=>!o.part),lui=i=>duo?.eux.find(o=>o.id===i),coque=b=>lerp(b===duo?-40:L+40,b.x,1-(1-b.a)**3),pend=b=>(b===duo?24:22)*b.s;
+const poste=(i,n)=>{if(n<3)return i?[L*.61+35,-1,1,0]:[L*.39-35,1,1,0];const s=(L-4)/n,k=Math.min(1,s/66);return[2+s*(i+.5)-7*k,1,k,7*k]},FICELLES=[[.76],[.66,.8],[.62,.72,.82]];
+const restent=()=>duo.eux.filter(o=>!o.part),lui=i=>duo?.eux.find(o=>o.id===i),coque=b=>lerp(b===duo||b.moi?-40:L+40,b.x,1-(1-b.a)**3),sens=b=>b.d<0?-1:1,flot=(b,x)=>vague(x)+(b.en||0),pend=b=>(b===duo?24:22)*b.s;
 const angle=j=>j<=0||j>=1?.59:j<.42?lerp(.59,1.95,doux(j/.42)):j<.62?lerp(1.95,.35,(j-.42)/.2):lerp(.35,.59,(j-.62)/.38);
-function canne(b){const x=coque(b),y=vague(x),a=angle(duo.jet);return[x+b.d*(2+Math.cos(a)*40)*b.s,y-(8+Math.sin(a)*40)*b.s,x+b.d*2*b.s,y-8*b.s]}
+// Un poisson au bout la fait plier ; le coup de canne qui le sort de l'eau la jette en arrière
+const fouet=b=>{const a=t-(b.coup??-9);return a<0||a>.95?0:a<.13?1-(1-a/.13)**2:a<.32?1:1-doux((a-.32)/.63)},incl=b=>angle(duo?duo.jet:0)+fouet(b)-.14*(b.po||0);
+function canne(b){const x=coque(b),y=flot(b,x),a=incl(b);return[x+b.d*(9+Math.cos(a)*33)*b.s,y-(10+Math.sin(a)*33)*b.s,x+b.d*9*b.s,y-9*b.s]}
 const xm=z=>duo?lerp(canne(duo)[0],L/2,dans(z)):L/2,xa=(o,z)=>lerp(canne(o)[0],L*o.u,dans(z)),bras=z=>duo?46*clamp((z-SURF+30)/120,.12,1):46;
 const teinte=y=>duo&&haut+y<SURF-1?Eau.TON.th:OS,hamecon=(x,y,a)=>{g.globalAlpha=a;HAM.forEach((l,j)=>{g.fillStyle=teinte(y+j);[...l].forEach((c,i)=>{if(c==="#")g.fillRect(x+i,y+j,1,1)})});g.globalAlpha=1};
-const etiquette=(s,x,y,a)=>{page();g.font=F16;g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#0a2a36";g.globalAlpha=a*.6;for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2]])g.fillText(s,x+i,y+j);g.fillStyle=OS;g.globalAlpha=a;g.fillText(s,x,y);g.globalAlpha=1};
+const etiquette=(s,x,y,a)=>{page();g.font=F16;g.textAlign="center";g.textBaseline="alphabetic";g.fillStyle="#0a2a36";g.globalAlpha=a*(Eau.HEURE==="nuit"?.6:.8);for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2],...(Eau.HEURE==="nuit"?[]:[[-2,-2],[2,-2],[-2,2],[2,2]])])g.fillText(s,x+i,y+j);g.fillStyle=OS;g.globalAlpha=a;g.fillText(s,x,y);g.globalAlpha=1};
 const plouf=(a,z,b)=>{if((a<SURF)!==(z<SURF)&&duo.libre){const x=b===duo?xm(SURF):xa(b,SURF);onde(x*P,Y(SURF)+4,1.1,OS);grain(x*P,Y(SURF)+10,10,26,OS);on.plouf?.(b===duo?0:1)}};
 function suit(dt){duo.a=Math.min(1,duo.a+dt/1.5);if(duo.jet>0)duo.jet=duo.jet+dt/1.02>=1?0:duo.jet+dt/1.02;const M=duo.monte,l=restent();
  for(const o of duo.eux){o.r+=(o.w+=(-Math.sin(o.r)*9-o.w*.9)*dt)*dt;o.a=clamp(o.a+(o.part?-1:1)*dt/1.5)}duo.eux=duo.eux.filter(o=>!o.part||o.a>0);
- [duo,...l].forEach((b,i)=>{const v=poste(i,l.length+1),u=b.x==null?1:1-Math.exp(-3.2*dt);["x","d","s","e"].forEach((k,j)=>b[k]=lerp(b[k]??v[j],v[j],u))});if(M)return monte(M,l,dt);
+ [duo,...l].forEach((b,i)=>{const v=poste(i,l.length+1),u=b.x==null?1:1-Math.exp(-3.2*dt);["x","d","s","e"].forEach((k,j)=>b[k]=lerp(b[k]??v[j],v[j],u));
+  // Chaque poisson l'enfonce un peu, et il tangue quand on le touche
+  b.po=lerp(b.po||0,b.pris?1:0,1-Math.exp(-6*dt));b.en=b.en||0;b.ev=(b.ev||0)+(((b.tas||[]).filter(p=>p.la).length*1.2*b.s-b.en)*70-(b.ev||0)*5)*dt;b.en+=b.ev*dt;vivre(b,dt)});if(M)return monte(M,l,dt);
  for(const o of duo.eux){const z0=o.z;if(!duo.libre)o.z=SURF+canne(o)[1]+pend(o);else{o.v=(o.but-o.z)*(1-Math.exp(-o.k*dt));o.z+=o.v;o.fil+=o.v;if(Math.abs(o.v)>1.2&&Math.random()<.5)bulle(xa(o,o.z),o.z-4);if(o.t!=null&&Math.abs(o.but-o.z)<3){onde(xa(o,o.z)*P,Y(o.z),.75+o.t*.12,TIERS[o.t].c);on.autre?.(o.t);o.t=null}}plouf(z0,o.z,o)}
  // Quand j'ai fini, la caméra regarde ceux qui jouent encore : tous avec moi si on tient dans l'écran, sinon entre eux, sinon le dernier qui a bougé
  if(mode==="attente"){const v=l.filter(o=>!o.fin),d=(v.length?v:l).reduce((a,b)=>!a||b.mu>a.mu?b:a,null),z=(v.length?v:d?[d]:[]).map(o=>o.z),h=H/P*.45,tient=z=>Math.max(...z)-Math.min(...z)<h?(Math.max(...z)+Math.min(...z))/2:null;cam.but=!d||t<duo.fixe?lampe.but:tient([...z,lampe.z])??tient(z)??d.z}}
 // Les hameçons les plus profonds rejoignent le plus haut, puis tous remontent côte à côte
 function monte(M,l,dt){M.t=Math.min(1,M.t+dt/M.d);const s=M.t,b=[duo,...l],haute=Math.min(...b.map(b=>b.z0)),u=doux(clamp(s/.24)),v=doux(clamp((s-.17)/.83));let creux=SURF;for(const x of b){const z=lerp(lerp(x.z0,haute,u),SURF+canne(x)[1]+pend(x),v),a=x===duo?lampe.z:x.z;if(x===duo)lampe.z=lampe.but=z;else{x.v=z-a;x.fil+=x.v;x.z=x.but=z}plouf(a,z,x);creux=Math.max(creux,z)}
  if(s<1&&Math.random()<.6){bulle(xm(lampe.z),lampe.z+6);for(const o of l)bulle(xa(o,o.z),o.z+6)}cam.z=cam.but=lerp(M.c,Math.max(SURF,creux-8),doux(clamp(s/.2)));if(s>=1){duo.monte=null;duo.libre=false;M.r()}}
-function barque(b){if(b.a<=0)return;const c=coque(b),y=SURF-haut+vague(c);if(y<-50||y>H/P+20)return;const s=b.s,m=R(21*s),d=b.d<0?-1:1,pente=(vague(c+16)-vague(c-16))/32,n=1+restent().length;grille();g.fillStyle=Eau.TON.th;
- for(let x=-m;x<=m;x++){const u=Math.abs(x)/m,h=R((4+3.4*u**2.4)*s),q=u>.78?R((u-.78)*23*s):0;px(c+x,y+x*pente-h,1,h+2-q)}
- const F=s<.86?PETIT:PECHEUR,X=R(c-d*2*s),V=R(y)-F.length-(s<.86?2:3),e=s<.86?3:5;F.forEach((l,j)=>[...l].forEach((q,k)=>{if(q==="#")g.fillRect(X+d*(k-e)-(d<0?1:0),V+j,1,1)}));
- const[bx,by,mx,my]=canne(b),k=Math.cos(angle(duo.jet))*s;for(let i=0;i<=44;i++){const u=i/44;px(lerp(mx,bx,u),SURF-haut+lerp(my,by,u)-Math.sin(u*3.1416)*3*k)}
+// Une barque est un creux : les poissons sont dedans, entre ses deux bords, et le pêcheur est devant eux
+const flanc=u=>5+5*u**2.6;
+function barque(b){if(b.a<=0)return;const c=coque(b),y=SURF-haut+flot(b,c);if(y<-90||y>H/P+50)return;const s=b.s,m=R(21*s),d=sens(b),pente=(vague(c+16)-vague(c-16))/32,n=duo?1+restent().length:2,plein=b.tas?.length||b.fuite?.length;grille();mat(b,c,y);
+ const bord=f=>{g.fillStyle=Eau.TON.th;for(let x=-m;x<=m;x++){const u=Math.abs(x)/m,h=R(flanc(u)*s);f(c+x,y+x*pente-h,h,u)}};if(plein){g.globalAlpha=.4;bord((X,V,h,u)=>u<.96&&px(X,V-R(2*s),1,R(2*s)));g.globalAlpha=1;tas(b,c,y,pente)}
+ bord((X,V,h,u)=>px(X,V,1,h+2-(u>.78?R((u-.78)*23*s):0)));
+ const F=s<.86?PETIT:PECHEUR,X=R(c+d*5*s),V=R(y)-F.length-(s<.86?2:3),e=s<.86?3:5;const pose=(a,b)=>F.forEach((l,j)=>[...l].forEach((q,k)=>{if(q==="#")g.fillRect(X+d*(k-e)-(d<0?1:0)+a,V+j+b,1,1)}));if(plein){g.fillStyle=Eau.HEURE==="nuit"?ENCRE:Eau.TON.bas;for(const[a,b]of[[-1,0],[1,0],[0,-1]])pose(a,b);g.fillStyle=Eau.TON.th}pose(0,0);
+ const[bx,by,mx,my]=canne(b),k=Math.max(0,Math.cos(incl(b)))*s*(3+3*(b.po||0));for(let i=0;i<=44;i++){const u=i/44;px(lerp(mx,bx,u),SURF-haut+lerp(my,by,u)-Math.sin(u*3.1416)*k)}
  const yb=(SURF-haut+17)*P;if(b.nom){const x=(c+b.e)*P;etiquette(b.nom.slice(0,Math.max(3,Math.floor((W/Math.max(2,n)-14)/10.5))).trim(),x,yb,b.a);if(b.fond!=null)etiquette(b.fond,x,yb+24,b.a)}}
 // Les lignes des autres passent derrière mes questions. Si l'un d'eux a trop d'avance, on ne voit plus que sa ficelle, qui file quand il descend.
-function autreLigne(o){if(o.a<=0||o.a<1&&!duo.libre&&o.part)return;const y=o.z-haut,bout=SURF+canne(o)[1]-haut,x=xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,long=clamp(y-bout,6,90),file=Math.abs(o.v)>.8,cache=mode==="ask"?plafond/P:0;grille();g.fillStyle=OS;
+function autreLigne(o,dt){if(o.a<=0||o.a<1&&!duo.libre&&o.part)return;const y=o.z-haut,bout=SURF+canne(o)[1]-haut,x=xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,long=clamp(y-bout,6,90),file=Math.abs(o.v)>.8,cache=mode==="ask"?plafond/P:0;grille();g.fillStyle=OS;
  for(let v=Math.floor(Math.max(0,bout));v<Math.min(H/P,y-1);v++){if(file&&((v-o.fil)%15+15)%15>9)continue;g.fillStyle=teinte(v);const u=clamp((v-y+long)/long)**2;g.globalAlpha=(v<cache?.26:file?.7:.42)*o.a;g.fillRect(R(lerp(xa(o,haut+v),x,u)),v,1,1)}
- g.globalAlpha=1;if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:.95)*o.a);if(duo.libre&&o.nom&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.court||o.nom,x*P,(y+22)*P,.8*o.a)}
+ g.globalAlpha=1;if(y>-90&&y<H/P+4)pendu(o,x-1,y+7,dt);if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:.95)*o.a);if(duo.libre&&o.nom&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.court||o.nom,x*P,(y+22)*P,.8*o.a)}
 const lueurs=()=>[0,1,2].map(i=>{const o=duo?.eux[i];return o&&duo.libre?[xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,o.z+6,19,.62*o.a*(mode==="ask"&&Y(o.z)<plafond?.5:1)]:[0,0,1,0]});
+
+// --- Les prises (prises.js) : celle qui mord au fond, puis au bout de la ligne, puis dans la barque (corps.js, concours.js) ---
+const toile=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),i=x.createImageData(w,h);return{c,x,i,d:new Uint32Array(i.data.buffer),w,h}};
+// Un poisson prêt à peindre : son relief S, et une toile un peu plus grande, où (ox, oy) est l'origine du relief
+const modele=(id,w,h,max=1)=>{const S=Prises.ajuste(Prises.DE(id),w,h,max),m=Math.ceil(7*S.k)+3;return Object.assign(toile(S.x[1]-S.x[0]+2*m,S.y[1]-S.y[0]+2*m),{S,ox:m-S.x[0],oy:m-S.y[0]})};
+const peins=(T,o)=>{T.d.fill(0);Prises.eclaire(T.S,T.d,T.w,{t,ox:T.ox,oy:T.oy,...o});T.x.putImageData(T.i,0,0)},colle=(T,x,y)=>{g.imageSmoothingEnabled=false;g.drawImage(T.c,R(x),R(y))};
+// Hors du fond, les pixels d'un poisson sont trois fois plus fins que ceux du décor : on voit autant de détails que quand il a mordu. fin : leur taille, en pixels de l'écran
+const fin=()=>Math.max(1,R(D*P/3)),AIR=Prises.encres(300),SEUIL=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+// La place d'un bateau, [milieu, sens, taille…], et ce qui retient ses poissons
+const rang=b=>{const l=restent();return poste(b===duo?0:Math.max(0,l.indexOf(b)+1),l.length+1)};
+function amarre(b){const[x,d,s]=b.pl=rang(b);b.q=fin();b.loi=Corps.barque(d,s,3-x,L-3-x)}
+// Le corps d'un poisson, sa peau éclairée T, et son image pliée B. i : son rang dans la barque, les têtes d'un côté puis de l'autre
+function corps(b,p,i){const[,d,s]=b.pl,c=p.c=Corps.neuf(p.id,...Corps.calibre(p.id,s),D*P/b.q,(i%2===0)===d>0,(Prises.hasard(p.n,5)-.5)*2),{S}=c,T=p.T={w:S.x[1]-S.x[0]+4,h:S.y[1]-S.y[0]+4,ox:2-S.x[0],oy:2-S.y[0]},n=Math.ceil(Math.hypot(T.w,T.h))+8;T.d=new Uint32Array(T.w*T.h);p.B=toile(n,n);p.im=0;p.lu=-9;p.f=0;c.ph=Prises.hasard(p.n,9)*6;return c}
+const poses=b=>(b.tas||[]).filter(p=>p.c&&(p.la||p.c.air)).map(p=>p.c);
+function couche(b,p,i){const l=poses(b).filter(c=>c!==p.c);Corps.pose(corps(b,p,i),l,b.loi,Prises.hasard(p.n,3));p.la=true;p.vol=null}
+// Au bout de la ligne, il pend par la bouche, traîne derrière elle et se débat
+function pendu(b,x,y,dt){const p=b.pris;if(!p||p.c?.air||p.la)return;if(!b.pl||b.q!==fin())amarre(b);const X=coque(b),V=SURF-haut+flot(b,X),l=b.tas||[],i=l.indexOf(p),s=b.pl[2],c=p.c||corps(b,p,i<0?l.length:i),a=x-X,e=y-V;
+ if(!c.pin){Corps.place(c,a,e+c.L*(Corps.N-1)/2,-Math.PI/2);Corps.tient(c,a,e)}else if(Math.hypot(a-c.pin[0],e-c.pin[1])>40)Corps.decale(c,a-c.pin[0],e-c.pin[1]);
+ const[x0,y0]=c.pin,eau=clamp(e/60),m=(haut+y)/E;p.reste=Math.min(.05,(p.reste||0)+dt);const n=Math.floor(p.reste/Corps.PAS);p.reste-=n*Corps.PAS;if(!calme.matches)c.f=Math.max(c.f,p.vol==null?.3+.5*Math.max(0,Math.sin(t*1.9+c.ph))**5:.95);
+ for(let k=1;k<=n;k++){Corps.tient(c,lerp(x0,a,k/n),lerp(y0,e,k/n));Corps.pas([c],{g:lerp(600,230,eau)*s,frein:lerp(.994,.972,eau)})}
+ const[mx,my]=Corps.milieu(c),q=c.q,[lx,ly]=Corps.lumiere(c,(a-mx+3)*q,(e-my-15)*q);peindre(p,X,V,{L:[lx,ly,32*q,1.5],encres:m<300?AIR:Prises.encres(m),fond:.34},0,clamp(e/90),.5)}
+// Un poisson : sa peau, éclairée quand il le faut, puis pliée comme son corps, cernée d'encre, et voilée là où elle trempe.
+// (X, V) : l'origine du bateau. m : ce que la coque cache sous l'eau. k, mini : ce que l'eau laisse voir
+function peindre(p,X,V,o,m,k=0,mini=0){const{c,T,B}=p,{S}=c,q=b0(p),bouge=!c.dort||c.pin,vif=S.lu.length||S.fi.length||p.f>.04;
+ if(!p.im||bouge||vif&&t-p.im>.11){if(t-p.lu>(bouge?.07:.1)){p.lu=t;T.d.fill(0);Prises.eclaire(S,T.d,T.w,{t,ox:T.ox,oy:T.oy,am:0,...o})}p.im=t;p.r=Corps.plie(c,T,B.d,B.w,B.h);const[x0,y0,w,h]=p.r,{d,w:l}=B,Q=c.q;
+  for(let y=0;y<h;y++)for(let x=0,i=y*l;x<w;x++,i++)if(!d[i]&&(x&&d[i-1]>1||x<w-1&&d[i+1]>1||y&&d[i-l]>1||y<h-1&&d[i+l]>1))d[i]=1;
+  for(let y=0;y<h;y++){const Y=(y0+y)/Q,v=lerp(Math.max(mini,.8-Y/34),1,k);for(let x=0,i=y*l;x<w;x++,i++){if(d[i]===1)d[i]=0xff130c04;if(Y>0&&(Math.abs(x0+x)<m*Q||SEUIL[(y&3)*4+(x&3)]>v))d[i]=0}}B.x.putImageData(B.i,0,0,0,0,w,h)}
+ const[x0,y0,w,h]=p.r;g.setTransform(q,0,0,q,R(R(X)*D*P),R(R(V)*D*P));g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(B.c,0,0,w,h,x0,y0,w,h);grille()}
+const b0=p=>D*P/p.c.q;
+function tas(b,c,y,pente){for(const p of[...(b.fuite||[]).map(f=>f.p),...(b.tas||[])]){if(!p.c||!(p.la||p.c.air))continue;const Q=p.c.q,[x]=Corps.milieu(p.c),[lx,ly]=Corps.lumiere(p.c,-10*Q,-37*Q);p.f*=.93;peindre(p,c,y+(p.c.air?0:x*pente),{L:[lx,ly,23*Q,1.2+p.f*.7],encres:AIR,fond:.24+p.f*.1},21*b.s)}}
+// Le coup de canne : il jaillit de l'eau, bascule en l'air, et retombe dans la barque
+function lance(b,p,i){const s=b.pl[2],c=p.c||corps(b,p,i);if(!c.pin)Corps.place(c,canne(b)[0]-coque(b),24*s,-Math.PI/2);Corps.saute(c,b.loi,clamp(SURF-haut-30,44,80),(Prises.hasard(p.n,3)-.5)*4);const x=coque(b)+c.x[0];b.pris=null;if(b===duo)lampe.w+=1.8;else b.w+=1.8;onde(x*P,Y(SURF)+4,1.3,OS);grain(x*P,Y(SURF)+10,18,30,OS);goutte(x,SURF,16,120)}
+function tombe(b,p){const s=b.pl[2],x=coque(b);p.la=true;p.vol=null;for(const q of b.tas)if(q.la){Corps.reveille(q.c);q.c.f=Math.max(q.c.f,q===p?.9:.2)}p.sursaut=t+1.3+Prises.hasard(p.n,4)*.6;b.ev+=46*s;onde(x*P,Y(SURF)+4,1.2,OS);grain(x*P,Y(SURF)+8,14,24,OS);on.charge?.(b.tas.indexOf(p),b.tas.length)}
+// Ce qui bouge dans une barque : le nouveau qui vole puis tombe, ceux qu'il bouscule, et ceux qui repartent à la mer quand un concours commence
+function vivre(b,dt){if(!b.tas||!b.pl)return;if(b.q!==fin()){amarre(b);b.fuite=[];b.tas.forEach(p=>p.la=false);b.tas.forEach((p,i)=>couche(b,p,i));b.pris=b.tas.includes(b.pris)?null:b.pris}
+ b.tas.forEach((p,i)=>{if(p.vol!=null&&t>=p.vol&&!p.c?.air){if(!p.tire){p.tire=true;b.coup=t;on.tire?.(b===duo?0:1)}if(t-p.vol>.11)lance(b,p,i)}if(p.sursaut&&t>p.sursaut){p.sursaut=0;Corps.pousse(p.c,Corps.N-3,0,-120*b.pl[2]);p.c.f=.7}});
+ b.reste=Math.min(.05,(b.reste||0)+dt);const n=Math.floor(b.reste/Corps.PAS),l=poses(b);b.reste-=n*Corps.PAS;if(l.some(c=>!c.dort))for(let k=0;k<n;k++){const c=Corps.pas(l,b.loi);if(c)tombe(b,b.tas.find(p=>p.c===c))}for(const c of l)if(c.air&&Math.random()<.5)goutte(coque(b)+c.x[Math.random()*Corps.N|0],SURF+c.y[Corps.N>>1],1,24);
+ b.fuite=(b.fuite||[]).filter(f=>{const c=f.p.c,s=b.pl[2],k=c.mir?-1:1;if(t<f.t0)return true;if(!c.air){Corps.elan(c,k*(26+f.i*8)*s,-200*s,k*2.1);c.air=1;c.f=.8}for(let i=0;i<n;i++)Corps.pas([c],{g:b.loi.g,frein:f.eau?.965:.9975});const[x,y]=Corps.milieu(c);if(!f.eau&&y>2*s&&c.air===2){f.eau=true;const X=(coque(b)+x)*P;onde(X,Y(SURF)+4,.9,OS);grain(X,Y(SURF)+8,9,22,OS);on.plouf?.(1)}return y<48*s&&t-f.t0<4})}
+// L'eau qui retombe d'un poisson sorti de la mer
+let gouttes=[];const goutte=(x,z,n,v)=>{if(!calme.matches)for(let i=0;i<n&&gouttes.length<70;i++)gouttes.push({x:x+(Math.random()-.5)*8,z:z-1,vx:(Math.random()-.5)*v,vz:-Math.random()*v*1.3})};
+function goutter(dt){grille();g.fillStyle=Eau.TON.th;g.globalAlpha=.6;gouttes=gouttes.filter(q=>{q.vz+=520*dt;q.x+=q.vx*dt;q.z+=q.vz*dt;if(q.z>SURF)return false;px(q.x,q.z-haut,1,q.vz>90?2:1);return true});g.globalAlpha=1}
+// Un pavillon rouge par concours gagné. Il se hisse quand le poisson est tombé dans la barque
+function mat(b,c,y){if(!b.fa)return;b.mt=Math.min(1,(b.mt??1)+1/70);const n=Math.min(4,b.mt<0?b.fa-1:b.fa);if(!n)return;const s=b.s,d=sens(b),x=R(c-d*18*s),h=R(lerp(b.mt<0?44:8,44,doux(clamp(b.mt)))*s),y0=R(y-5*s-h);g.fillStyle=Eau.TON.th;px(x,y0,1,h);const l=R(10*s),e=R(6*s);
+ // Un trait sombre autour : devant le soleil, rouge lui aussi, le pavillon disparaîtrait
+ for(const o of[1,0]){g.fillStyle=o?"#07131f":"#f2553a";for(let i=0;i<n;i++)for(let k=0;k<l;k++){const v=Math.max(1,R(e*(1-k/l)));px(x+d*(k+1)-(o&&d<0&&k===l-1?1:0),y0+i*(e+2)+(e-v)/2+(calme.matches?0:Math.sin(t*3.2-k*.55+i)*1.1*k/l)-o,1+(o&&k===l-1?1:0),v+2*o)}}}
+// Toucher un poisson le fait sauter et dit son nom. Toucher un bateau secoue tout le monde
+let dite=null;const vus=b=>(b.tas||[]).filter(p=>p.la&&p.r),ici=b=>{const c=coque(b);return[c,SURF-haut+flot(b,c)]};
+function tape(x,y){if(!duo||duo.libre)return false;const X=x/P,V=y/P;for(const b of[duo,...restent()]){if(!b.pl)continue;const[c,yb]=ici(b),s=b.pl[2];for(const p of vus(b).reverse()){const Q=p.c.q,[x0,y0,w,h]=p.r,i=R((X-c)*Q-x0),j=R((V-yb)*Q-y0),e=Math.ceil(3*Q);let vu=false;for(let k=-e;k<=e&&!vu;k+=2)for(let l=-e;l<=e&&!vu;l+=2)vu=i+k>=0&&i+k<w&&j+l>=0&&j+l<h&&p.B.d[(j+l)*p.B.w+i+k]>0;if(!vu)continue;
+   let n=0,d=1e9;for(let k=0;k<Corps.N;k++){const a=Math.abs(p.c.x[k]-X+c);if(a<d){d=a;n=k}}for(const q of vus(b))Corps.reveille(q.c);if(!calme.matches){Corps.pousse(p.c,n,(p.c.x[n]-X+c)*6,-170*s);p.c.f=.8}p.f=1;b.ev+=9;dite={b,p,t};on.touche?.(p.m);return true}
+  if(Math.abs(X-c)<24*b.s&&V>yb-22*b.s&&V<yb+8){b.ev+=30;if(!calme.matches)for(const p of vus(b)){Corps.pousse(p.c,Corps.N>>1,0,-80*s);p.c.f=Math.max(p.c.f,.35)}onde(c*P,Y(SURF)+4,.9,OS);on.bois?.();return true}}return false}
+function fiche(){if(!dite||t-dite.t>3.4||!duo||!vus(dite.b).includes(dite.p))return dite=null;const{b,p}=dite,[c,yb]=ici(b),y=(yb+Math.min(-32*b.s,...vus(b).map(p=>Corps.sommet(p.c)-4*b.s),b.fa?-50*b.s:0)-7)*P,s=`${Prises.DE(p.id).nom}, ${p.m.toLocaleString("fr-FR").replace(/\u202f/g," ")} m`;dite.y=Math.min(dite.y??y,y);page();g.font=F16;g.textAlign="center";g.textBaseline="alphabetic";const w=g.measureText(s).width/2+14,x=clamp(c*P,w,W-w);g.fillStyle=Eau.TON.haut;g.globalAlpha=.75;for(const[i,j]of[[-2,0],[2,0],[0,-2],[0,2]])g.fillText(s,x+i,dite.y+j);g.globalAlpha=1;g.fillStyle=Eau.TON.th;g.fillText(s,x,dite.y)}
+// La touche. La ligne du plus profond vient au milieu ; le poisson sort du noir, hésite devant l'hameçon, puis mord. Ensuite la lumière suit le doigt.
+// q : X, l'origine du relief à l'écran ; z, la profondeur de l'hameçon ; mordu, l'instant où il a mordu
+let gros=null;
+function peche(dt){const q=gros,{S}=q.T,fixe=calme.matches,a=t-q.t0,k=doux(clamp(a/1.2)),part=q.part?t-q.part:0,file=part*part*1150+part*30;
+ if(!q.mordu&&a>3.07){q.mordu=t;const x=(q.X+S.m[0])*P,y=Y(q.z);onde(x,y,1.5,OS);grain(x,y,26,34,OS,1.6);grain(x,y,12,20,LUEUR,2);flash=.22;q.mord?.()}
+ const v=q.mordu?t-q.mordu:-1,sec=v<0||fixe?0:Math.exp(-v*3)*Math.cos(v*12)*9,flo=v<0||fixe?0:clamp(v-.5),ap=clamp((a-.5)/2),loin=v>=0?0:a<2.95?lerp(q.loin,22,1-(1-ap)**2.6)+Math.sin(t*3)*1.5*ap:22*(1-clamp((a-2.95)/.12)),X=q.X-loin+Math.sin(t*.55)*3*flo,dz=Math.sin(t*.9)*2.2*flo+sec-file,O=q.z-S.m[1]+dz-haut;
+ const bx=v<0?lerp(q.x0,q.X+S.m[0],k):X+S.m[0]-1,by=(v<0?lerp(q.z0,q.z,k)-file:q.z+dz)-haut,lx=bx+(fixe?0:Math.sin(t*1.3)*1.3+sec*.4),ly=by-21;q.sent=(q.sent||0)+dt;if(v<0&&ap>.1&&q.sent>.25){q.sent=0;fuir((X+S.m[0])*P,by*P);bulle(X+S.m[0]*.8,haut+by-4)}
+ // La lumière : la lanterne, ou le doigt
+ const but=doigt.bas&&v>.3?[doigt.x/P,doigt.y/P]:[lx-S.k*12,ly-S.k*14],u=1-Math.exp(-(doigt.bas?16:5)*dt),clair=v<0?0:clamp(v/.9);q.L=q.L&&v>.3?[lerp(q.L[0],but[0],u),lerp(q.L[1],but[1],u)]:but;q.f*=Math.exp(-dt*1.7);
+ grille();g.fillStyle=OS;for(let y=Math.max(0,Math.floor(haut<SURF?SURF-haut:0));y<ly-6;y++){g.globalAlpha=.42+.4*clamp((y-ly+90)/90)**2;g.fillRect(R(lerp(bx,lx,clamp(y/Math.max(1,ly)))),y,1,1)}g.globalAlpha=1;
+ peins(q.T,{am:fixe?0:v<0?1.5:.5+q.f*1.8+Math.exp(-v*2)*1.5,L:[q.L[0]-X,q.L[1]-O,lerp(36,60,clair)*Math.max(.7,S.k),lerp(.42,1.45,clair)],encres:q.I,fond:lerp(.015,.3,clair)});colle(q.T,X-q.T.ox,O-q.T.oy);
+ const o="#fff3cf",A=R(lx)-6,B=R(ly)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!=="."){g.fillStyle=c==="o"?o:OS;g.fillRect(A+i,B+j,1,1)}}));g.fillStyle=OS;HAM.slice(0,v<0?12:8).forEach((l,j)=>[...l].forEach((c,i)=>{if(c==="#")g.fillRect(R(lx)-4+i,B+13+j,1,1)}));
+ q.lam=[[q.L[0],q.L[1]+haut,lerp(26,36,clair),1.1],...S.lu.filter(l=>l[2]>=1).map(([x,y,r])=>[X+x,O+y+haut,9+r*2.4,.42]),...S.fi.filter(f=>f.lu&&f.X!=null).map(f=>[X+f.X-0,O+f.Y+haut,15,.5])].slice(0,5);while(q.lam.length<5)q.lam.push([0,0,1,0])}
 
 // --- Image ---
 const heure=new Date().getHours()+new Date().getMinutes()/60;
 function astre(){const h=H/P,ciel=cam.ybut/P;if(Eau.HEURE==="nuit"){if(fini||duo)return[R(L*.64),SURF-R(ciel-26-bord/P),16,0];const r=R(Math.min(L*.14,34));return[R(L/2),SURF-R(Math.min(h*.27,ciel-r-6)),r,0]}if(duo){const r=R(Math.min(L*.21,54));return[R(L/2),SURF-R(r*.18),r,0]}if(Eau.HEURE==="soir"){const r=R(Math.min(L*.33,92));return[R(L/2),SURF-R(r*lerp(.45,-.3,clamp((heure-16.5)/3))),r,0]}const r=R(Math.min(L*.2,52));return[R(L/2),SURF-R(Math.min(lerp(.1,.29,Math.sin(Math.PI*clamp((heure-6)/10.5)))*h,ciel-r-6)),r,0]}
 function image(ms){requestAnimationFrame(image);const dt=Math.min(.05,(ms-last)/1e3||0);last=ms;if(document.hidden)return;t+=dt;taille();if(cap&&cap.st!=="pose")cam.but=cap.z;cam.z+=(cam.but-cam.z)*(1-Math.exp(-cam.k*dt));cam.y+=(cam.ybut-cam.y)*(1-Math.exp(-5*dt));haut=R(cam.z-cam.y/P+glisse/P);flash=Math.max(0,flash-dt*1.1);ondes=ondes.filter(o=>(o.a+=dt)<3.4);if(cap)on.metres?.((cap.z+mi())/E);if(duo)suit(dt);
  const plonge=!calmeplat(),[lx,ly]=bas(),T=Eau.titre(),k=T.k||4;lampe.vue=clamp(lampe.vue+(plonge?dt*1.6:-dt*4));
- Eau.dessine({t:calme.matches?0:t%900,c:haut,astre:astre(),miroir:fini,titre:SURF-R(mot?.ciel?44+k*8:k*(fini?8:5.2)),echelle:1/E-1,flash,ondes,lampes:[[lx,ly+haut,30,plonge?lampe.vue*(lampe.peur?.75+.25*Math.sin(t*12):1):0],cap?[L/2,cap.z,26,cap.st==="pose"?.9:.7]:[0,0,1,0],...lueurs()]});
- page();g.clearRect(0,0,W,H);grille();cachalot();poissons(dt);regle();dessineCordes();grainer(dt);if(duo){for(const b of[duo,...duo.eux])barque(b);duo.eux.forEach(autreLigne)}ligne(dt);reponse(dt);perle()}
-let fini=false,tres=0,sans=false;const calmeplat=()=>mode==="home"||mode==="end"||mode==="help";
+ Eau.dessine({t:calme.matches?0:t%900,c:haut,astre:astre(),miroir:fini,titre:SURF-R(mot?.ciel?44+k*8:k*(fini?8:5.2)),echelle:1/E-1,flash,ondes,lampes:gros?.lam||[[lx,ly+haut,30,plonge?lampe.vue*(lampe.peur?.75+.25*Math.sin(t*12):1):0],cap?[L/2,cap.z,26,cap.st==="pose"?.9:.7]:[0,0,1,0],...lueurs()]});
+ page();g.clearRect(0,0,W,H);grille();cachalot();poissons(dt);regle();dessineCordes();grainer(dt);if(adieux.length){adieux.forEach(barque);if(SURF-haut<-60)adieux=[]}if(gros)return peche(dt);if(duo){for(const b of[duo,...duo.eux])barque(b);duo.eux.forEach(o=>autreLigne(o,dt))}ligne(dt);if(duo&&!duo.libre){goutter(dt);fiche()}reponse(dt);perle()}
+let fini=false,tres=0,sans=false,adieux=[];const calmeplat=()=>mode==="home"||mode==="end"||mode==="help";
 // --- Le doigt ---
 function traverse(x0,y0,x1,y1){for(const k of cordes){const y=Y(k.z);if((y0-y)*(y1-y)<=0&&y0!==y1&&!(cap&&cap.st!=="pose"&&cap.i===k.i))pincer(k,Math.abs(y1-y0)/22)}}
 let trace=[0,0,0];
-function touche(x,y){if(mode==="drop"&&cap&&cap.st!=="pose"){vite=5;return}const[lx,ly]=bas();if(lampe.vue>0&&Math.hypot(x/P-lx,y/P-ly)<17){lampe.w+=(x/P<=lx?1:-1)*3.4;onde(x,y,1,"#fff3cf");return on.lampe?.()}
+function touche(x,y){if(mode==="drop"&&cap&&cap.st!=="pose"){vite=5;return}if(gros){on.lampion?.(clamp(y/H));if(!gros.mordu)return;gros.f=1;onde(x,y,.8,LUEUR);return grain(x,y,8)}if(mode==="salon"&&tape(x,y))return;const[lx,ly]=bas();if(lampe.vue>0&&Math.hypot(x/P-lx,y/P-ly)<17){lampe.w+=(x/P<=lx?1:-1)*3.4;onde(x,y,1,"#fff3cf");return on.lampe?.()}
  const b=baleines.find(b=>b.X!=null&&x/P>b.X&&x/P<b.X+174*b.s&&y/P>b.Y&&y/P<b.Y+46*b.s&&Math.abs(b.z-haut-b.Y)<2);fuir(x,y);const k=cordes.find(k=>Math.abs(Y(k.z)-y)<15);if(k){grain(x,y,6,14,TIERS[k.i].c);return pincer(k,.8)}onde(x,y,1,Z(y)<SURF+40?OS:LUEUR);if(Z(y)>SURF)grain(x,y,12);trace=[x,y,t];on.eau?.(clamp(y/H));if(b)on.baleine?.()}
 function fuir(x,y){for(const b of bancs)for(const p of b.p)if(p.Y!=null&&Math.abs(b.z-haut-p.Y)<60){const dx=p.X-x/P,dy=p.Y-y/P,d=Math.hypot(dx,dy);if(d<52){const f=(1-d/52)*150/(d+1);p.vx+=dx*f;p.vz+=dy*f}}}
 const lieu=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener("pointerdown",e=>{[doigt.x,doigt.y]=lieu(e);doigt.bas=1;touche(doigt.x,doigt.y)});
 // Jouer avec l'eau ne doit pas fermer le clavier
 cv.addEventListener("mousedown",e=>e.preventDefault());cv.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
-addEventListener("pointermove",e=>{const[x,y]=lieu(e);if((doigt.bas||e.pointerType==="mouse")&&e.target===cv){traverse(doigt.x,doigt.y,x,y);if(doigt.bas){if(Z(y)>SURF)grain(x,y,2,8);fuir(x,y);if(Math.hypot(x-trace[0],y-trace[1])>54&&t-trace[2]>.12){trace=[x,y,t];onde(x,y,.55,Z(y)<SURF+40?OS:LUEUR);on.eau?.(clamp(y/H))}}}doigt.x=x;doigt.y=y});
+addEventListener("pointermove",e=>{const[x,y]=lieu(e);if((doigt.bas||e.pointerType==="mouse")&&e.target===cv){traverse(doigt.x,doigt.y,x,y);if(doigt.bas){if(Z(y)>SURF)grain(x,y,2,8);fuir(x,y);if(Math.hypot(x-trace[0],y-trace[1])>54&&t-trace[2]>.12){trace=[x,y,t];if(gros){gros.f=Math.max(gros.f,.6);on.lampion?.(clamp(y/H));return doigt.x=x,doigt.y=y}onde(x,y,.55,Z(y)<SURF+40?OS:LUEUR);on.eau?.(clamp(y/H))}}}doigt.x=x;doigt.y=y});
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>doigt.bas=0);
 const tendre=z=>cordes=PTS.slice(0,sans?5:6).map((p,i)=>({i,z:(z+p*10)*E,s:0,a:0,t0:-9}));
-const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,x:duo.x,eux:duo.eux.map(o=>({id:o.id,nom:o.nom,z:o.z,but:o.but,a:o.a,x:o.x,s:o.s,part:!!o.part}))},cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
- accueil(y){mode="home";fini=false;E=1;duo=mot=null;Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
- bilan(y,m){mode="end";fini=true;E=1;duo=mot=null;Eau.ecrire(m,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";E=1;duo=mot=null;cam.but=lampe.but=z;cam.k=3},
+const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,x:duo.x,tas:(duo.tas||[]).map(p=>[p.id,!!p.la]),ou:vus(duo).map(p=>{const[c,y]=ici(duo),[a,b]=Corps.milieu(p.c);return[(c+a)*P,(y+b)*P]}),dort:vus(duo).every(p=>p.c.dort),fa:duo.fa||0,en:duo.en,pris:duo.pris?.id,eux:duo.eux.map(o=>({id:o.id,nom:o.nom,z:o.z,but:o.but,a:o.a,x:o.x,s:o.s,part:!!o.part,tas:(o.tas||[]).map(p=>[p.id,!!p.la]),fa:o.fa||0,pris:o.pris?.id}))},gros:gros&&{id:gros.id,m:gros.m,mordu:!!gros.mordu},adieux:adieux.length,dite:dite&&dite.p.id,cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
+ accueil(y){mode="home";fini=false;E=1;duo=mot=gros=dite=null;adieux=[];Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
+ bilan(y,m){mode="end";fini=true;E=1;duo=mot=gros=null;adieux=[];Eau.ecrire(m,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";E=1;duo=mot=gros=null;adieux=[];cam.but=lampe.but=z;cam.k=3},
  question(m,y,p,s){const z=m*E;sans=!!s;plafond=p||0;const depart=calmeplat()||mode==="salon";mode="ask";glisse=0;vite=1;cap=hote=null;tendre(m);if(depart&&duo){duo.libre=true;duo.eux=restent();duo.fils={};duo.eux.forEach((o,i)=>{o.but=o.mu=0;o.fin=false;duo.fils[o.id]=o.u=FICELLES[duo.eux.length-1][i]})}else if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
  lettre(){const[x,y]=bas();bulle(x,y+haut-6,2);lampe.w+=(Math.random()-.5)*.25},rate(){const[x,y]=bas();lampe.w+=2.2;onde(x*P,y*P,1.1,"#f2553a")},
  lacher(mot,T,z,y){mode="drop";plafond=0;vite=duo?2.5:1;lampe.peur=false;tendre(z);let s=38.5,f,l=[mot],w;const mesure=()=>{s-=5.5;f=s+'px "Departure Mono",monospace';g.font=f;w=Math.max(...l.map(m=>g.measureText(m).width));return w>W-56};while(mesure()&&s>22);if(w>W-56&&mot.includes(" ")){const m=mot.split(" ");let b=1e9;for(let i=1;i<m.length;i++){const a=[m.slice(0,i).join(" "),m.slice(i).join(" ")],n=Math.max(a[0].length,a[1].length);if(n<b){b=n;l=a}}s=27.5}while(w>W-56&&s>8)mesure();cam.k=9;cam.ybut=y||H*.42;cap={l,s,T,f,h:s*l.length*(l.length>1?1.2:1),w,z:z*E+12,c:-1,i:0,p:0};etape();cap.d=.72;bulle(L/2,z*E+12,14);lampe.w+=1.2;return new Promise(r=>cap.fini=r)},
  rejoindre(z,y){mode="res";tres=t;cam.k=4;cam.but=z*E-4;cam.ybut=y;lampe.k=2.8;lampe.but=z*E-(hote?.T===5?78:42)},
  rien(y){mode="res";tres=t;cam.ybut=y},
  // --- En ligne : la surface, le lancer, les autres hameçons, la remontée ---
- salon(y,nom,garde){mode="salon";fini=false;E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={...(duo||{a:0,eux:[]}),jet:0,libre:false,fixe:0,monte:null,nom,fond:garde?duo?.fond:null};for(const o of duo.eux){o.t=null;o.v=0;if(!garde)o.fond=null}lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y},
+ salon(y,nom,garde){mode="salon";fini=false;gros=dite=null;adieux=[];E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={...(duo||{a:0,eux:[]}),jet:0,libre:false,fixe:0,monte:null,nom,fond:garde?duo?.fond:null};for(const o of duo.eux){o.t=null;o.v=0;if(!garde)o.fond=o.pris=null}if(!garde)duo.pris=null;lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y},
  nomme(n){if(duo)duo.nom=n},ecris(t,k,ciel){mot={ciel};t?Eau.ecrire(t,k):Eau.oublie()},
  // Qui est là, dans l'ordre : les nouveaux bateaux arrivent, ceux qui manquent s'en vont
  equipage(l){if(!duo)return;const de=l.map(({id,nom,court,m=0})=>{const o=lui(id);if(o){o.nom=nom;o.court=court;o.part=false;return o}return{id,nom,court,a:0,u:duo.fils?.[id]??.76,z:SURF-9,but:duo.libre?m*E:SURF-9,k:2.6,v:0,fil:0,r:.1,w:0,t:null,mu:0,fond:null}});duo.eux=[...de,...duo.eux.filter(o=>!de.includes(o)&&(o.part=true))]},
@@ -714,7 +1177,20 @@ const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=
  autre(i,m,c,fin){const o=lui(i);if(!o||!duo.libre)return;o.but=m*E;o.k=3;o.t=c;o.mu=t;o.fin=!!fin;if(c==null)o.w+=.6},
  autreLettre(i){const o=lui(i);if(!o)return;o.w+=(Math.random()-.5)*.9;if(duo.libre)bulle(xa(o,o.z),o.z-3,1)},autreRate(i){const o=lui(i);if(!o)return;o.w+=2.6;if(duo.libre)onde(xa(o,o.z)*P,Y(o.z),.5,"#f2553a")},
  attente(m,y){mode="attente";plafond=0;cap=hote=null;cordes=[];cam.k=2.4;cam.ybut=y;lampe.k=2.4;lampe.but=m*E;duo.fixe=t+1.9},
- remonterTous(y,fond,fonds){mode="rise";plafond=0;cap=hote=null;cordes=[];cam.ybut=y;for(const o of duo.eux){o.t=null;o.z0=o.z;o.fond=fonds[o.id]??null;o.w-=.9}duo.fond=fond;duo.z0=lampe.z;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,c:cam.z,r})},
+ // Ce que chaque bateau a pêché : l = [[espèce, mètres, course]…], k : les concours gagnés. Le poisson qui pend à l'hameçon vole jusque dans la barque ; ceux qui n'y sont plus retournent à l'eau
+ charge(id,l,k=0){const b=id?lui(id):duo;if(!b)return;const vieux=b.tas||[];b.tas=vieux;if(k!==b.fa){b.mt=b.fa!=null&&k>b.fa?-1.9:1;b.fa=k}const v=rang(b),cle=[v[1],v[2],...l.map(x=>x[2])].join();if(b.cle===cle)return;const refait=!b.pl||b.pl[1]!==v[1]||b.pl[2]!==v[2]||b.q!==fin();b.cle=cle;amarre(b);
+  const la=l.map(([id,m,n])=>vieux.find(p=>p.n===n)||(b.pris?.n===n?b.pris:{id,m,n}));b.fuite=[...(refait?[]:b.fuite||[]),...vieux.filter(p=>p.la&&!la.includes(p)&&!refait&&!calme.matches).map((p,i)=>({p,i,t0:t+i*.16}))];b.tas=la;if(refait)for(const p of la)p.la=false;
+  la.forEach((p,i)=>{if(p.la||p.vol!=null&&!refait)return;const pend=p===b.pris;if(pend&&!refait&&!calme.matches)return p.vol=t+.5;if(pend)b.pris=null;couche(b,p,i);if(pend)on.charge?.(i,la.length)})},
+ tape,
+ // Le plus profond a une touche. qui : un des autres, ou rien si c'est moi. y et h : le milieu et la hauteur de la place libre à l'écran. mord : appelé quand il mord
+ prise({qui,id,m,n,y,h,mord}){const b=qui?lui(qui):duo,moi=b===duo||!b,[lx]=bas(),T=modele(id,Math.min(L-16,330),h/P-36,1.15),S=T.S,d=Math.max(S.x[1],S.m[0]+9),X=R((L-S.x[0]-d)/2)-2,z=m*E;mode="prise";plafond=0;cap=hote=null;cordes=[];lampe.peur=false;
+  gros={T,b,id,m,n,mord,X,z,I:Prises.encres(m),x0:moi?lx:xa(b,b.z),z0:moi?lampe.z:b.z,t0:calme.matches?t-3.05:t,loin:X+S.x[1]+26,f:0,mordu:0,part:0};cam.k=calme.matches?30:2.6;cam.but=z-S.m[1]+(Math.min(S.m[1]-34,S.y[0])+S.y[1])/2;cam.ybut=y},
+ // À deux sur un même téléphone, la course finit comme en ligne : deux bateaux, deux hameçons
+ flottille(nom,autre,a,b){E=.25;cap=hote=null;cordes=[];cam.z=cam.but=Math.max(a,b)*E-40;lampe.z=lampe.but=a*E;mode="attente";duo={a:1,eux:[{id:"t",nom:autre,a:1,u:.76,z:b*E,but:b*E,k:2.6,v:0,fil:0,r:.1,w:0,t:null,mu:0,fond:null}],jet:0,libre:true,fixe:0,monte:null,nom,fond:null};[duo,...duo.eux].forEach((b,i)=>[b.x,b.d,b.s,b.e]=poste(i,2));mot={ciel:true};Eau.oublie()},
+ // On replonge sans eux : les bateaux restent en haut, et sortent de l'écran quand on descend
+ debarque(){if(!duo)return;duo.moi=true;adieux=[duo,...duo.eux];for(const b of adieux){b.nom=b.pris=null;b.fuite=[];(b.tas||[]).forEach((p,i)=>p.la||couche(b,p,i));if(b.pl)Corps.calme(poses(b),b.loi)}duo=null;E=1;mode="home"},
+ async remonterTous(y,fond,fonds){const q=gros;if(q){q.part=t;await new Promise(r=>setTimeout(r,calme.matches?30:560));if(gros!==q||!duo)return;gros=null;const b=q.b;if(b&&(b===duo||duo.eux.includes(b))){b.pris={id:q.id,m:q.m,n:q.n};amarre(b)}lampe.z=Math.min(lampe.z,haut-30);for(const o of duo.eux)o.z=Math.min(o.z,haut-30)}
+  mode="rise";plafond=0;cap=hote=null;cordes=[];cam.ybut=y;for(const o of duo.eux){o.t=null;o.z0=o.z;o.fond=fonds[o.id]??null;o.w-=.9}duo.fond=fond;duo.z0=lampe.z;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,c:cam.z,r})},
  remonter(){mode="rise";cap=hote=null;cordes=[];cam.but=lampe.but=SURF;cam.k=lampe.k=calme.matches?30:2.1;return new Promise(r=>setTimeout(r,calme.matches?60:1900))}};
 taille();requestAnimationFrame(image);return api})();
 </script>
@@ -740,6 +1216,13 @@ return{start,set(b){on=b;if(out)out.gain.value=b?1:0},
  // À deux : la ligne qu'on lance, l'hameçon qui entre dans l'eau, les deux qui remontent ensemble
  lance(){souffle(.4,.6,420,2600);note(1318.5,.3,.07,.34,0,"sine",.5)},plouf(i){souffle(.45,i?.35:.6,1500,260);note(i?392:329.63,.5,i?.12:.2,.02,i?196:164.81)},
  remonte(){for(let i=0;i<13;i++){pince(GAMME[14-i],.34,.1+i*.27,.4);if(i>1)pince(GAMME[Math.max(0,12-i)],.2,.23+i*.27,.4)}},
+ // La pêche : le poisson approche, mord, sort de l'eau d'un coup de canne, tombe dans la barque, frétille ; puis le concours gagné
+ approche(){note(82.41,3,.3,0,0,"sine",.5);note(123.47,2.4,.16,.8,0,"sine",.5);for(const[w,v]of[[.35,.2],[1.1,.26],[1.7,.32],[2.2,.4],[2.6,.48]])note(61.74,.22,v,w,41.2,"sine",0)},
+ mord(){souffle(.4,.9,260,1900);note(164.81,.5,.45,0,61.74);note(82.41,2.6,.34,.1);[329.63,493.88,659.26,783.99,987.77].forEach((f,i)=>pince(f,.4,.2+i*.11,.6))},
+ tire(i){souffle(.3,i?.4:.6,380,3000);note(i?246.94:196,.34,.16,.02,i?987.77:783.99,"sine",.3);souffle(.5,.35,1500,300)},
+ charge(i){note(98,.3,.5,0,49,"sine",.1);souffle(.16,.5,700,160);[[329.63],[440,659.26],[493.88,659.26,987.77]][Math.min(2,i)].forEach((f,k)=>pince(f,.45,.08+k*.1,.5))},
+ poisson(m){const f=GAMME[Math.min(14,2+Math.round(m/560))];pince(f,.45);note(f/2,.3,.12,.02,f*.75)},bois(){note(196,.11,.34,0,98,"triangle",.1);note(123.47,.16,.3,.05,61.74,"sine",0)},
+ sacre(){[164.81,246.94,329.63,392,493.88,587.33,659.26,783.99,987.77,1174.7,1318.5].forEach((f,i)=>pince(f,.42,i*.085,.5));for(const f of[329.63,493.88,659.26,987.77])pince(f,.4,1.25,.6);note(82.41,3,.4,1.25);note(164.81,2.6,.2,1.25)},
  // La lanterne tinte, la baleine répond, le sonar ouvre chaque question
  lampe(){note(1318.5,1.5,.17,0,0,"sine",.5);note(3639,.5,.05);note(659.26,1.8,.12)},ping(){note(987.77,1.3,.13,.05,0,"sine",.8)},sourd(){pince(123.47,.5)},
  baleine(){if(!ac||!on)return;for(const[w,a,b,c,d]of[[0,164.8,329.6,246.9,1.7],[1.5,246.9,392,196,1.5]]){const T=ac.currentTime+w,o=ac.createOscillator(),v=ac.createOscillator(),k=ac.createGain(),g=ac.createGain(),l=ac.createBiquadFilter();o.type="triangle";o.frequency.setValueAtTime(a,T);o.frequency.exponentialRampToValueAtTime(b,T+d*.45);o.frequency.exponentialRampToValueAtTime(c,T+d);v.frequency.value=5.2;k.gain.value=4;v.connect(k);k.connect(o.frequency);l.type="lowpass";l.frequency.value=900;g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(.3,T+d*.3);g.gain.linearRampToValueAtTime(.0001,T+d);o.connect(l);l.connect(g);g.connect(out);const x=ac.createGain();x.gain.value=.7;g.connect(x);x.connect(echo);o.start(T);v.start(T);o.stop(T+d+.05);v.stop(T+d+.05)}},
@@ -748,27 +1231,39 @@ return{start,set(b){on=b;if(out)out.gain.value=b?1:0},
 })();
 </script>
 <script>
-// Le carnet : un mois de plongées, les jours manqués à rattraper, et les perles déjà trouvées.
-// Sauvegardes lues ici : days (jour → points), tard (rattrapages), journal (réponses de chaque jour), perles (question → jour).
+// Le carnet : un mois de plongées, les jours manqués à rattraper, les perles déjà trouvées et les poissons pêchés.
+// Sauvegardes lues ici : days (jour → points), tard (rattrapages), journal (réponses de chaque jour), perles (question → jour),
+// prises (espèce → [combien de fois, mètres au plus profond, centimètres au plus long, premier jour]).
 let moisVu=null,jourVu=null;
 const JOURS="L M M J V S D".split(" "),dateDe=(n,o)=>dayDate(n).toLocaleDateString("fr-FR",{timeZone:"UTC",...o});
+// Une prise entre dans le carnet. Renvoie vrai quand l'espèce est nouvelle
+function garnit([,,id,m,n]){const p=load("prises",{}),a=p[id];p[id]=[(a?.[0]||0)+1,Math.max(a?.[1]||0,m),Math.max(a?.[2]||0,Prises.taille(Prises.DE(id),n)),a?.[3]||auj()];save("prises",p);return!a}
+// Les espèces, de la surface au fond. Celles qu'on n'a pas pêchées ne sont que des ombres. Elles se dessinent peu à peu : toutes d'un coup, un téléphone se figerait
+const ombres=new Map,VIVIER=[...Prises.TOUS].sort((a,b)=>a.z[0]+a.z[1]-b.z[0]-b.z[1]);
+// Comme sur les bateaux, un pixel de poisson vaut un tiers de pixel du décor
+function vivier(p){const D=Math.min(3,devicePixelRatio||1),l=[...$("vivier").querySelectorAll("button")];let i=0;(function pas(){for(let k=0;k<2&&i<l.length;k++,i++){const b=l[i],id=b.dataset.e,cle=id+!!p[id];if(!b.isConnected)return;if(!ombres.has(cle)){const q=2*D/Math.max(1,Math.round(2*D/3)),w=Math.round(40*q),h=Math.round(26*q),S=Prises.ajuste(Prises.DE(id),37*q,23*q,1),c=Object.assign(document.createElement("canvas"),{width:w,height:h}),x=c.getContext("2d"),m=x.createImageData(w,h),d=new Uint32Array(m.data.buffer);
+   Prises.eclaire(S,d,w,{t:1,am:0,ox:Math.round((w-S.x[0]-S.x[1])/2),oy:Math.round((h-S.y[0]-S.y[1])/2),L:[S.m[0]-6*q,S.m[1]-22*q,34*q,1.5],encres:Prises.encres(Prises.DE(id).z[1]),fond:.24});if(!p[id])for(let n=0;n<d.length;n++)if(d[n])d[n]=0x2edae8ec;x.putImageData(m,0,0);ombres.set(cle,c)}b.replaceChildren(ombres.get(cle))}if(i<l.length)requestAnimationFrame(pas)})()}
 function carnet(mois){if(phase!=="carnet"){phase="carnet";run=null;montre("carnet");Mer.regles(700);Son.plonge();$("carnet").scrollTop=0}
  const n=auj(),faits=load("days",{}),tard=load("tard",{}),perles=load("perles",{}),points=j=>faits[j]??tard[j],premier=d=>dayNo(new Date(d.getUTCFullYear(),d.getUTCMonth(),1));
  // Sans choix, on montre le dernier jour manqué ; sinon aujourd'hui
  if(jourVu==null){jourVu=n;for(let j=n-1;j>=Math.max(DAY1,n-60);j--)if(points(j)==null){jourVu=j;break}if(points(n)==null)jourVu=n}
  moisVu=mois??moisVu??premier(dayDate(jourVu));const d=dayDate(moisVu),nb=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),vide=(d.getUTCDay()+6)%7,avant=premier(dayDate(moisVu-1)),apres=moisVu+nb;
  const caseDe=j=>{const p=points(j),h=p==null?0:Math.max(8,Math.round(p/700*36/2)*2),c=p==null?"":RANKS.findIndex(r=>p>=r[0]);return`<button data-j="${j}" ${j<DAY1||j>n?"disabled":""} class="${j===n?"auj":""}" aria-pressed="${j===jourVu}" aria-label="${dateDe(j,{day:"numeric",month:"long"})}${p==null?"":`, ${p*10} mètres`}">${dayDate(j).getUTCDate()}<i ${p==null?"":`class="fait" style="height:${h}px;color:${TIERS[5-c].c}"`}></i></button>`};
- const trouvees=Q.filter(q=>perles[q.id]!=null),s=serie(),titre=dateDe(moisVu,{month:"long",year:"numeric"});
+ const trouvees=Q.filter(q=>perles[q.id]!=null),peches=load("prises",{}),especes=VIVIER.filter(e=>peches[e.id]).length,s=serie(),titre=dateDe(moisVu,{month:"long",year:"numeric"});
  const haut=$("carnet").scrollTop;$("carnet").innerHTML=`<div class="ligne bouts" style="margin-right:-12px"><h2>Carnet</h2><button class="ic" id="ferme3" aria-label="Fermer">${CROIX}</button></div>
  <p style="margin-bottom:18px">${Moi.plays?`${s1(Moi.plays,"plongée")}, ${fmt(Math.round(Moi.sum/Moi.plays)*10)} m en moyenne, record ${fmt(load("best",0)*10)} m.${s>1?` ${s} jours de suite.`:""}`:"Aucune plongée pour l'instant."}</p>
  <div class="ligne bouts"><button class="ic" id="mAv" aria-label="Mois précédent" ${moisVu<=DAY1?"disabled style=\"opacity:.25\"":""}>←</button><h3>${titre}</h3><button class="ic" id="mAp" aria-label="Mois suivant" ${apres>n?"disabled style=\"opacity:.25\"":""}>→</button></div>
  <div id="mois">${JOURS.map(x=>`<span>${x}</span>`).join("")}${"<span></span>".repeat(vide)}${Array.from({length:nb},(_,i)=>caseDe(moisVu+i)).join("")}</div>
  <p id="jour" aria-live="polite"></p><button class="go" id="refaire" data-f="↓"></button>
  <h3>${trouvees.length?`${s1(trouvees.length,"perle")} sur ${Q.length}`:"Aucune perle"}</h3><div id="ecrin" aria-hidden="true">${[...THEMES,NOEL].flatMap(t=>Q.filter(q=>q.c===t)).map(q=>`<i ${perles[q.id]!=null?'class="vue"':""}></i>`).join("")}</div>
- ${trouvees.length?[...THEMES,NOEL].map(t=>{const l=trouvees.filter(q=>q.c===t);return l.length?`<details><summary><b>${t}</b><span class="p">${l.length}</span></summary>${l.map(q=>`<p class="perle">${esc(q.t)}\u00a0: <b>${esc(pearl(q).name)}.</b> ${esc(q.fact)}</p>`).join("")}</details>`:""}).join(""):"<p>Il y en a une par question, la réponse à 100 points. Celles que tu trouves restent ici.</p>"}`;
+ ${trouvees.length?[...THEMES,NOEL].map(t=>{const l=trouvees.filter(q=>q.c===t);return l.length?`<details><summary><b>${t}</b><span class="p">${l.length}</span></summary>${l.map(q=>`<p class="perle">${esc(q.t)}\u00a0: <b>${esc(pearl(q).name)}.</b> ${esc(q.fact)}</p>`).join("")}</details>`:""}).join(""):"<p>Il y en a une par question, la réponse à 100 points. Celles que tu trouves restent ici.</p>"}
+ <h3 id="hVivier">${especes?`${s1(especes,"poisson")} sur ${VIVIER.length}`:"Aucun poisson"}</h3><p id="fiche" aria-live="polite">${especes?"Touche un poisson.":"À plusieurs, le plus profond de chaque course en pêche un. Les tiens restent ici."}</p><div id="vivier">${VIVIER.map(e=>`<button data-e="${e.id}" aria-pressed="false" aria-label="${peches[e.id]?esc(e.nom):"Poisson à pêcher"}"></button>`).join("")}</div>`;vivier(peches);
  $("carnet").scrollTop=haut;const choisir=()=>{const p=points(jourVu),numero=`Plongée nº ${jourVu-DAY1+1}, ${dateDe(jourVu,{weekday:"long",day:"numeric",month:"long"})}`,encours=(jourVu===n?Moi.run:Moi.vieux)?.day===jourVu;
   $("jour").textContent=`${numero}. ${p!=null?`${fmt(p*10)} m${faits[jourVu]==null?", rattrapée":""}.`:encours?"En cours.":jourVu===n?"Elle t'attend.":"Manquée, mais tu peux la rattraper."}`;$("refaire").textContent=p!=null?"Revoir":encours?"Reprendre":"Plonger";$("refaire").hidden=p!=null&&!revoir(jourVu)};
  choisir();$("mois").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;jourVu=+b.dataset.j;$("mois").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const p=points(jourVu);p==null?Son.sourd():Son.corde(5-RANKS.findIndex(r=>p>=r[0]),.6);choisir()};
+ // Sa fiche s'ouvre juste sous sa rangée
+ $("vivier").onclick=x=>{const b=x.target.closest("button");if(!b)return;const e=Prises.DE(b.dataset.e),p=peches[e.id],l=[...$("vivier").querySelectorAll("button")],n=getComputedStyle($("vivier")).gridTemplateColumns.split(" ").length;l.forEach(x=>x.setAttribute("aria-pressed",x===b));l[Math.min(l.length-1,l.indexOf(b)-l.indexOf(b)%n+n-1)].after($("fiche"));p?Son.poisson(p[1]):Son.sourd();
+  $("fiche").innerHTML=p?`<b>${esc(e.nom)}.</b> ${s1(p[0],"prise")}, à ${fmt(p[1])}\u00a0m${p[0]>1?" au plus profond":""}, ${Prises.long(p[2])}${p[0]>1?" au plus long":""}. ${esc(e.dit)}`:`Pas encore pêché. Il vit entre ${e.z[0]<50?"la surface":fmt(e.z[0])+"\u00a0m"} et ${fmt(e.z[1])}\u00a0m.`};
  $("mAv").onclick=()=>{Son.touche();carnet(avant)};$("mAp").onclick=()=>{Son.touche();carnet(apres)};$("ferme3").onclick=()=>{jourVu=moisVu=null;home()};
  $("carnet").querySelectorAll("details").forEach(x=>x.ontoggle=()=>x.open&&Son.lampe());
  $("refaire").onclick=()=>{const j=jourVu;retour=j===n?null:()=>{retour=null;jourVu=null;carnet()};if(points(j)!=null)return bilan(revoir(j),true);if(j===n)return start(true);plonge(Moi.vieux?.day===j?Moi.vieux:{day:j,tard:true,theme:"",ids:dailyIds(j),res:[]})}}
@@ -777,11 +1272,12 @@ const revoir=j=>{if(Moi.last?.day===j)return Moi.last;const x=load("journal",{})
 </script>
 <script>
 // À deux sur le même téléphone : chacun répond en secret à la même question, puis les deux réponses coulent.
-// Même réponse : personne ne coule. Rien n'est compté dans le carnet.
+// Même réponse : personne ne coule. Rien n'est compté dans le carnet, sauf le poisson pêché.
+// La prise et la page de résultat, plus bas, servent aussi à la course en ligne (course.js).
 const Duo=(()=>{
-const NOMS=["Bâbord","Tribord"];let j=null,ordre=[0,1],rang=0;
+const NOMS=["Bâbord","Tribord"];let j=null,ordre=[0,1],rang=0,lot=Concours.neuf(),prise=null,touche=null;
 const nom=r=>NOMS[r.duo-1],pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/4:ms)),numero=()=>Math.max(1,Math.min(7,j[ordre[0]].res.length+(rang?0:1)));
-function commence(premier=0,meme){const bis=meme&&j?{bis:1,deja:dejaDonnees(j)}:{},ids=bis.bis?j[0].ids:freeIds("",Moi.recent,auj());vues(ids);garde();j=[1,2].map(d=>({day:0,duo:d,theme:"",ids,res:[],...bis}));ordre=[premier,1-premier];Son.plonge();tour(0,true)}
+function commence(premier=0,meme,suite){if(!suite)lot=Concours.neuf();lot=Concours.ouvre(lot);Mer.debarque();const bis=meme&&j?{bis:1,deja:dejaDonnees(j)}:{},ids=bis.bis?j[0].ids:freeIds("",Moi.recent,auj());vues(ids);garde();j=[1,2].map(d=>({day:0,duo:d,theme:"",ids,res:[],...bis}));ordre=[premier,1-premier];Son.plonge();tour(0,true)}
 // Le téléphone change de main
 function tour(k,debut){rang=k;run=j[ordre[k]];const autre=NOMS[ordre[1-k]];phase="tour";$("tourNum").textContent=`Question ${numero()} sur 7`;$("tourNom").textContent=`À ${nom(run)}`;
  $("tourMot").textContent=debut?`${run.bis?BIS:"Vous répondez chacun en secret à la même question. Si vous dites la même chose, personne ne coule."} ${autre}, regarde ailleurs.`:k?`${autre} a répondu. Passe le téléphone.`:`${autre}, regarde ailleurs.`;$("tourOk").textContent="Voir la question";
@@ -794,22 +1290,36 @@ async function revele(){const[a,b]=j.map(r=>r.res.at(-1)),meme=a.t>=0&&b.t>=0&&a
  const[A,B]=j.map(total),n=a.p===0&&b.p===0&&!meme;phase="duel";montre("duel");for(const[l,x,i]of[["A",a,0],["B",b,1]]){$("nom"+l).textContent=NOMS[i];$("mot"+l).textContent=x.t<0?"Pas de réponse":x.name;$("pt"+l).textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("pt"+l).style.color=$("mot"+l).style.color=x.t<0||meme?"":TIERS[x.t].c}
  $("duelMot").textContent=(meme?"Même réponse, personne ne coule. ":n?"Rien ne coule. ":"")+(A===B?`Vous êtes à égalité, à ${fmt(A*10)} m.`:`${NOMS[A>B?0:1]} mène de ${fmt(Math.abs(A-B)*10)} m.`);
  const fin=j[0].res.length===7;$("duelOk").textContent=fin?"Remonter":"Question suivante";$("duelOk").dataset.f=fin?"↑":"↓";profondeur(total(run)*10);Mer.rejoindre(total(run)*10,hauteur("duel"));if(souris)$("duelOk").focus({preventScroll:true})}
-async function suivant(){if(phase!=="duel")return;if(j[0].res.length<7){ordre=ordre.reverse();return tour(0)}phase="rise";montre("");Son.plonge();Son.fond(-1);await Mer.remonter();bilanDuo()}
-function bilanDuo(){const[A,B]=j.map(total),g=A>=B?0:1,y=Math.round(Math.min(210,innerHeight*.3)/2)*2;Mer.bilan(y+marge().haut,Math.max(A,B)*10+" m");
- page({haut:y+Eau.titre().k*12+4,tete:"À deux",titre:A===B?"Égalité parfaite":`${NOMS[g]} gagne`,dire:A===B?"Il va falloir une revanche.":`${fmt(Math.abs(A-B)*10)} m plus bas que ${NOMS[1-g]}.`,noms:NOMS,j,encore:m=>commence(A===B?0:1-g,m),sortir(){j=null;home()}})}
+async function suivant(){if(phase!=="duel")return;if(j[0].res.length<7){ordre=ordre.reverse();return tour(0)}
+ const l=j,vif=()=>j===l&&["prise","rise"].includes(phase),z=l.map(r=>total(r)*10),g=z[0]>z[1]?0:z[1]>z[0]?1:null;phase="rise";montre("");lot=Concours.ajoute(lot,{n:lot.n+1+Math.floor(Math.random()*1e6),...(g==null?{}:{id:String(g),nom:NOMS[g],m:z[g]})});prise=g==null?null:lot.p.at(-1);
+ Mer.flottille(...NOMS,...z);if(prise){await peche({x:prise,nom:NOMS[g],qui:g?"t":"",vif});if(!vif())return}phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterTous(enTete(),fmt(z[0])+" m",{t:fmt(z[1])+" m"});if(vif())bilanDuo()}
+const enTete=()=>Math.round(Math.max(marge().haut+150,Math.min(230+marge().haut,innerHeight*.34))/2)*2;
+function bilanDuo(){const[A,B]=j.map(total),g=A>=B?0:1,y=enTete(),gens=NOMS.map((nom,i)=>({id:String(i),nom})),sacre=!!prise&&Concours.gagnant(lot)===prise[0];
+ page({haut:y+78-marge().haut,tete:"À deux",titre:A===B?"Égalité parfaite":`${NOMS[g]} gagne${sacre?" le concours":""}`,dire:`${A===B?A?"Le poisson s'échappe.":"Rien n'a mordu.":sacre?"":`${fmt(Math.abs(A-B)*10)} m plus bas que ${NOMS[1-g]}.`} ${Concours.dire(lot,gens)}`.trim(),noms:NOMS,j,nu:1,tableau:tableau(prise,lot,gens),encore:m=>commence(A===B?0:1-g,m,true),sortir(){j=null;home()}});
+ Mer.salon(y,NOMS[0],true);Mer.equipage([{id:"t",nom:NOMS[1]}]);gens.forEach((x,i)=>Mer.charge(i?"t":"",Concours.prises(lot,x.id),Concours.fanions(lot,x.id)));const l=j;if(!prise)Son.sourd();else if(sacre)setTimeout(()=>j===l&&phase==="end"&&Son.sacre(),1500)}
+// Le plus profond a une touche : le poisson sort du noir et mord, puis on lit ce que c'est. Toucher l'eau déplace la lumière et laisse plus de temps.
+// Sinon, on remonte tout seul après neuf secondes : en ligne, les autres attendent. x : la prise (concours.js). qui : le bateau d'un autre, ou rien si c'est le mien
+function peche({x,moi,nom,qui,vif}){const[,,id,m,n]=x,e=Prises.DE(id),s=$("prise"),neuve=(moi||moi==null)&&garnit(x);phase="prise";$("pQui").textContent=`${moi?"Tu pêches":nom+" pêche"} à ${fmt(m)} m`;$("pNom").textContent=e.nom;$("pDit").textContent=`${Prises.long(Prises.taille(e,n))}. ${e.dit}${neuve?" Nouveau dans ton carnet.":""}`;
+ s.classList.add("attend");montre("prise");const haut=marge().haut+14,fond=s.offsetTop;
+ return new Promise(r=>{const t0=Date.now();let fin=t0+14e3;const bat=setInterval(()=>{if(vif()&&Date.now()<fin)return;clearInterval(bat);touche=null;s.classList.remove("attend");r()},120);touche=()=>fin=fin&&Math.min(t0+35e3,Math.max(fin,Date.now()+6e3));$("pOk").onclick=()=>fin=0;
+  Son.approche();Mer.prise({qui,id,m,n,y:Math.round((haut+fond)/2),h:fond-haut,mord(){if(!vif()||!fin)return;s.classList.remove("attend");fin=Date.now()+9e3;Son.mord();try{navigator.vibrate?.([25,50,90])}catch{}if(souris)$("pOk").focus({preventScroll:true})}})})}
+// Le poisson du jour, et ceux de chacun depuis le début du concours
+const tableau=(x,c,gens)=>{const e=x&&Prises.DE(x[2]),l=gens.map(g=>[g.nom,Concours.prises(c,g.id)]).filter(([,p])=>p.length);
+ return(e?`<p class="prise"><b>${esc(e.nom)}, ${Prises.long(Prises.taille(e,x[4]))}.</b> ${esc(e.dit)}</p>`:"")+(c.p.length>1?l.map(([nom,p])=>`<p class="prise"><b>${esc(nom)} :</b> ${p.map(([id,m])=>`${esc(Prises.DE(id).nom)}, ${fmt(m)}\u00a0m`).join(". ")}.</p>`).join(""):"")};
 // Le bilan à plusieurs, sur un seul téléphone ou en ligne (course.js) : qui gagne, la revanche, les profils côte à côte, puis chaque question
+// o.tableau : les prises. o.nu : la profondeur se lit déjà sous les bateaux
 function page(o){const{j,noms,plus=[0,0],courts}=o,foule=j.length>2,el=$("end"),pts=j.map((r,i)=>total(r)+plus[i]),vide={t:-1,p:0,name:""};phase="end";montre("end");
  const cote=(r,i)=>`<div>${esc(noms[i])}${o.nu?"":foule?`<br>${fmt(pts[i]*10)} m`:`<br><span style="font-size:22px">${fmt(pts[i]*10)} m</span>`}<svg role="img" aria-label="Profil de ${esc(noms[i])}"></svg></div>`;
- el.innerHTML=`<div style="height:${o.haut}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>${o.tete}</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
+ el.innerHTML=`<div id="pont" style="height:${o.haut}px;color:var(--on)"><div class="ligne bouts" style="margin-right:-12px"><span>${o.tete}</span><button class="ic" id="ferme" aria-label="Accueil">${CROIX}</button></div></div>
  <p style="font-size:22px">${o.titre}</p><p>${o.dire}</p>
- <div class="ligne actes"><button class="go" id="encore">Nouvelles questions</button><button class="alt" id="meme">Mêmes questions</button></div><p id="voeu" aria-live="polite">${BIS}</p>
+ <div class="ligne actes"><button class="go" id="encore">Nouvelles questions</button><button class="alt" id="meme">Mêmes questions</button></div><p id="voeu" aria-live="polite">${BIS}</p>${o.tableau||o.suite?`<div id="tableau">${o.suite?`<p>${esc(o.suite)}</p>`:""}${o.tableau||""}</div>`:""}
  <div class="deuxprofils${foule?" foule":""}">${j.map(cote).join("")}</div><button id="air" style="margin-bottom:14px">Réécouter la plongée</button>
  ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]||vide);return`<details>${foule?`<summary class="foule"><small>${esc(k.t)}</small>${x.map((v,n)=>`<i>${esc(courts[n])}</i><span>${v.t<0?"Rien":esc(v.name)}</span><span style="color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</span>`).join("")}</summary>`:`<summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${v.t<0?"Rien":esc(v.name)}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary>`}<p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}${foule?"":`<p id="bas">En haut, les réponses de ${esc(noms[0])}. En dessous, celles de ${esc(noms[1])}.</p>`}`;
  // Un bonus s'ajoute au profil comme une huitième marche
  el.scrollTop=0;const M=Math.max(...pts,60),C=plus.some(Boolean)?8:7,T=foule?104:144,svg=[...el.querySelectorAll(".deuxprofils svg")];svg.forEach((e,i)=>{const w=e.clientWidth/C;let y=0;e.innerHTML=[...j[i].res,...(plus[i]?[{t:9,p:plus[i]}]:[])].map((x,k)=>{const a=Math.round(y/2)*2+2,b=Math.round((y+=x.p/M*T)/2)*2+2,X=Math.round(k*w/2)*2,c=x.t===9?"#ece8da":x.t<0||!x.p?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="4"/><path d="M${X} ${b}H${Math.round((k+1)*w/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/></g>`}).join("")});
  const air=()=>{airs.forEach(clearTimeout);airs=[];const g=svg.map(e=>[...e.querySelectorAll("g")]);g.flat().forEach(e=>e.classList.add("non"));g.forEach((l,i)=>l.forEach((e,k)=>airs.push(setTimeout(()=>{const x=j[i].res[k];e.classList.remove("non");!x?Son.lampe():x.t<0||!x.p?Son.sourd():Son.corde(x.t,.5)},260+k*360+i*180))))};air();
- const part=f=>()=>{airs.forEach(clearTimeout);f()};$("air").onclick=air;$("ferme").onclick=part(o.sortir);$("encore").onclick=part(()=>o.encore(false));$("meme").onclick=part(()=>o.encore(true))}
-return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo,page}})();
+ const part=f=>()=>{airs.forEach(clearTimeout);f()};$("pont").onclick=e=>e.target.closest("button")||Mer.tape(e.clientX,e.clientY);$("air").onclick=air;$("ferme").onclick=part(o.sortir);$("encore").onclick=part(()=>o.encore(false));$("meme").onclick=part(()=>o.encore(true))}
+return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo,page,peche,tableau,enTete,touche:()=>touche?.(),_test:()=>({lot,prise})}})();
 </script>
 <script>
 // La liaison entre deux téléphones. Pas de serveur à nous : des relais publics gratuits (MQTT), tous à la fois, pour qu'une panne ne coupe rien.
@@ -845,7 +1355,7 @@ return{ouvre,alea}})();
 // Pas d'arbitre : chaque téléphone envoie tout ce qu'il a joué, et tous font le même calcul. Chargé seulement dans l'appli (assemble.cjs).
 const Course=(()=>{
 // Deux téléphones ne jouent ensemble que s'ils ont le même jeu : les mêmes messages, et autant de questions
-const BONUS=500,VERSION="3-"+Q.length,PLACES=4,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,OUBLI=45000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
+const BONUS=500,VERSION="4-"+Q.length,PLACES=4,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,OUBLI=45000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
 const ADRESSE=location.protocol==="https:"?location.origin+location.pathname:"https://rotorrrrr.github.io/abysse/";
 // etape : choix, code, attente (personne d'autre), ensemble, pret, depart, course, fini, monte, bilan
 let etape="",fil=null,code="",id="",num=0,relais=0,ouvertA=0,place=false,ecart=null,eveilA=0,voeu="",force=false,pretA=0,depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
@@ -854,6 +1364,8 @@ let etape="",fil=null,code="",id="",num=0,relais=0,ouvertA=0,place=false,ecart=n
 // place : j'ai déjà eu ma place. Si une liste neuve m'oublie, je garde mon écran et mon choix, le premier va m'y remettre
 // gens : tous ceux qu'on a entendus, par identifiant
 let salle=null,gens=new Map;
+// lot : le concours, d'une course à l'autre (concours.js). Il ne voyage qu'entre deux courses, et avec le départ : tous partent du même tas
+let lot=Concours.neuf();
 const propre=s=>[...String(s??"").replace(/[\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").trim()].slice(0,12).join("");
 const monNom=()=>propre(load("nom","")),chef=()=>salle?.l[0]===id,perdu=g=>ici()-g.vu>SILENCE,present=g=>!!g&&!g.part,connu=i=>Q.some(q=>q.id===i);
 const dedans=()=>!!salle&&(salle.l.includes(id)||place&&salle.l.length<PLACES),complet=()=>!!salle&&!dedans()&&salle.l.length>=PLACES;
@@ -866,7 +1378,7 @@ const eau=()=>quai(),haut=()=>Math.round(marge().haut)+62;
 
 // --- La liaison ---
 function envoie(){clearTimeout(plusTard);plusTard=0;if(!fil)return;envoiA=ici();const c=chef();fil.envoie({v:VERSION,q:id,k:++num,h:c?1:0,nom:monNom(),c:envoiA,voeu,z:force?1:0,b:occupe()?1:0,
- ...(salle?{s:salle}:{}),...(c?{e:Object.fromEntries(autres().map(g=>[g.id,[g.c,envoiA-g.vu]])),...(depart?{d:{n:depart.n,g:depart.g,ids:depart.ids,qui:depart.qui,dans:depart.t0-envoiA,...(depart.deja&&envoiA<depart.t0+2e4?{deja:depart.deja}:{})}}:{})}:{}),
+ ...(salle?{s:salle}:{}),...(lot.n&&!occupe()?{w:lot}:{}),...(c?{e:Object.fromEntries(autres().map(g=>[g.id,[g.c,envoiA-g.vu]])),...(depart?{d:{n:depart.n,g:depart.g,ids:depart.ids,qui:depart.qui,dans:depart.t0-envoiA,...(envoiA<depart.t0+2e4?{w:depart.w,...(depart.deja?{deja:depart.deja}:{})}:{})}}:{})}:{}),
  ...(P?{n:P.n,r:P.moi.res.map(x=>[x.t,x.t<0?"":x.name]),l:P.l,x:P.x,t:envoiA-P.t0,f:P.f}:{}),...(!c&&!P?{vu:Moi.recent}:{})})}
 // Les lettres tapées font bouger mon hameçon chez les autres : pas plus de quatre envois par seconde
 const bientot=()=>{if(!plusTard)plusTard=setTimeout(envoie,Math.max(0,240-(ici()-envoiA)))};
@@ -876,7 +1388,7 @@ async function veille(){if(!id||document.hidden||ecran&&!ecran.released)return;t
 async function branche(c,h,qui){coupe();code=c;id=qui||Ligne.alea(8,"abcdefghijklmnopqrstuvwxyz0123456789");veille();num=Date.now();ouvertA=ici();relais=0;place=false;ecart=null;note="";const moi=id;retiens(false);if(h)pose(1,[id]);etape="attente";affiche();
  const f=await Ligne.ouvre(c,o=>{if(id===moi)recu(o)},n=>{if(id!==moi)return;const avant=relais;relais=n;if(n>avant)envoie();if(etape==="attente")affiche()});if(id!==moi)return f.ferme();fil=f;envoie();bat=setInterval(tic,400)}
 const retiens=h=>save("salon",{code,hote:h,id,quand:Date.now()});
-function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:chef()?1:0,part:1});setTimeout(()=>f.ferme(),500)}salle=depart=P=null;gens=new Map;voeu=id=code="";force=tient=place=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
+function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:chef()?1:0,part:1});setTimeout(()=>f.ferme(),500)}salle=depart=P=null;gens=new Map;lot=Concours.neuf();voeu=id=code="";force=tient=place=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
 // Le temps passé en veille ne compte pas : les autres ne se sont pas tus, c'est moi qui dormais
 function reveil(){const d=ici()-eveilA;eveilA=ici();if(d>2500)for(const g of gens.values())g.vu=Math.min(eveilA,g.vu+d)}
 function tic(){reveil();if(ici()-envoiA>1100)envoie();let bouge=false;for(const g of gens.values())if(present(g)&&perdu(g)!==!!g.muet){g.muet=!g.muet;bouge=true;if(g.muet)fil.reveille()}
@@ -904,12 +1416,17 @@ function recu(o){if(!o||typeof o.q!=="string"||o.q===id)return;reveil();if(o.v!=
  let g=gens.get(o.q);if(o.part){if(present(g)){g.k=Math.max(g.k,+o.k||0);sen_va(g)}return}
  if(!g)gens.set(o.q,g={id:o.q,k:0,c:0,vu:0,nom:"",voeu:"",recent:[],n:0,b:0,part:true});if(!(o.k>g.k))return;
  const avant=autres().map(g=>g.id),nom=propre(o.nom),v=["neuf","meme","libre"].includes(o.voeu)?o.voeu:"";let change=nom!==g.nom||v!==g.voeu||!!o.b!==!!g.b||g.muet||g.part;Object.assign(g,{k:o.k,c:+o.c||0,vu:ici(),nom,voeu:v,force:!!o.z,n:+o.n||0,b:!!o.b,muet:false,part:false,r:lit(o.r)});if(Array.isArray(o.vu))g.recent=o.vu.filter(connu).slice(-105);
- const s=salle;if(o.s)adopte(o.s);range();if(salle!==s)change=true;
+ const s=salle,w=lot;if(o.s)adopte(o.s);range();if(o.w)entend(o.w,g.id);if(salle!==s||lot!==w)change=true;
  if(o.e?.[id]){const a=ici()-o.e[id][0]-o.e[id][1];if(a>=0)g.aller=Math.min(g.aller??1e4,a)}
  if(autres().some(g=>!avant.includes(g.id))&&!occupe()){Son.lampe();try{navigator.vibrate?.(30)}catch{}}
  // Sa course : le même numéro que la mienne, sinon il l'a quittée
  const e=P?.eux.find(e=>e.id===g.id);if(e){const h=["course","fini"].includes(etape)&&g.n!==P.n&&ici()-P.t0>6000;if(h!==e.hors){e.hors=h;change=true}if(g.n===P.n)joue(e,o)}
  if(o.d&&salle?.l[0]===g.id)prends(o.d,g);if(change){recale();maj()}accord()}
+// Le concours le plus avancé l'emporte. À égalité, celui du premier : une coupure en pleine course a pu faire compter autre chose à quelqu'un
+function entend(w,de){const c=occupe()?null:Concours.lit(w);if(c&&(c.n>lot.n||c.n===lot.n&&de===salle?.l[0]&&JSON.stringify(c)!==JSON.stringify(lot)))lot=c}
+// Les poissons de chacun, sur son bateau
+function cargaison(){const l=[{id,nom:monNom()},...autres().map(g=>({id:g.id,nom:g.nom}))],c=Concours.rattache(lot,l);for(const x of l)Mer.charge(x.id===id?"":x.id,Concours.prises(c,x.id),Concours.fanions(c,x.id))}
+const ouEnEst=()=>Concours.dire(Concours.rattache(lot,equipe()),equipe(),id),equipe=()=>[{id,nom:monNom()},...autres().map(g=>({id:g.id,nom:surnom(g)}))];
 function sen_va(g){const s=salle,la=dedans()&&s.l.includes(g.id)||P?.eux.some(e=>e.id===g.id);g.part=true;g.voeu="";g.force=g.b=false;if(la)note=autres().length?"":`${surnom(g)} a quitté la partie`;range();releve();if(la)Son.sourd();if(la||salle!==s){recale();maj();accord()}}
 // Selon qui est là, le salon change d'étape
 function recale(){const n=autres().length;if(etape==="attente"&&n)etape="ensemble";else if(etape==="ensemble"&&!n)etape="attente";else if(etape==="pret"&&!n){voeu="";force=tient=false;$("ans").blur();if(P)return bilan();etape="attente"}else if(etape==="depart"&&P.eux.every(absent)){voeu="";P=run=null;tient=false;$("ans").blur();etape=n?"ensemble":"attente"}if(n)note=""}
@@ -922,15 +1439,16 @@ function accord(){if(!chef()||occupe()||depart&&ici()<depart.t0+1500)return;cons
  // Les mêmes questions : celles de la dernière course, même si je ne l'ai pas jouée.
  // Le numéro d'une course grandit toujours, et finit au hasard : deux téléphones qui en lancent une chacun de leur côté ne les confondent pas
  const vieille=depart?.n>(P?.n||0)?depart:P,g=v[0]==="meme"&&vieille?"meme":"neuf",joue=vieille&&(vieille===P?joueurs():[{ids:vieille.ids,res:[],deja:vieille.deja},...vieille.qui.map(x=>gens.get(x)).filter(g=>g?.n===vieille.n).map(g=>({ids:vieille.ids,res:g.r}))]);
- depart={n:(Math.floor(Math.max(P?.n||0,depart?.n||0,...l.map(g=>g.n))/1e6)+1)*1e6+Math.floor(Math.random()*1e6),g,ids:g==="meme"?vieille.ids:freeIds("",[...prets.flatMap(g=>g.recent),...Moi.recent,...(depart?.ids||[])],auj()),qui,deja:g==="meme"?dejaDonnees(joue):null,t0:ici()+3800};if(moi)lance(depart);envoie();if(!moi)maj()}
+ lot=Concours.ouvre(Concours.rattache(lot,[...(moi?[{id,nom:monNom()}]:[]),...l.map(g=>({id:g.id,nom:g.nom}))]));
+ depart={w:lot,n:(Math.floor(Math.max(P?.n||0,depart?.n||0,lot.n,...l.map(g=>g.n))/1e6)+1)*1e6+Math.floor(Math.random()*1e6),g,ids:g==="meme"?vieille.ids:freeIds("",[...prets.flatMap(g=>g.recent),...Moi.recent,...(depart?.ids||[])],auj()),qui,deja:g==="meme"?dejaDonnees(joue):null,t0:ici()+3800};if(moi)lance(depart);envoie();if(!moi)maj()}
 // On peut encore entrer dans une course partie depuis peu, si quelqu'un y joue toujours
 function prends(d,g){if(!(d.n>(P?.n||0))||!Array.isArray(d.qui)||!Array.isArray(d.ids)||d.ids.length!==7)return;const j=etape==="pret"&&d.qui.includes(id)&&(d.dans>0||d.dans>-2e4&&d.qui.some(x=>x!==id&&gens.get(x)?.b));if(!d.ids.every(connu)){if(j)croise(true);return}
- depart={n:+d.n,g:d.g==="meme"?"meme":"neuf",ids:d.ids,qui:d.qui.filter(x=>typeof x==="string").slice(0,PLACES),deja:Array.isArray(d.deja)?d.deja:depart?.n===d.n?depart.deja:null,t0:ici()+d.dans-(g.aller||0)/2};if(j){lance(depart);envoie()}}
+ depart={n:+d.n,g:d.g==="meme"?"meme":"neuf",ids:d.ids,qui:d.qui.filter(x=>typeof x==="string").slice(0,PLACES),deja:Array.isArray(d.deja)?d.deja:depart?.n===d.n?depart.deja:null,w:Concours.lit(d.w)||(depart?.n===d.n?depart.w:null)||lot,t0:ici()+d.dans-(g.aller||0)/2};if(j){lance(depart);envoie()}}
 function veut(g){veille();voeu=g;force=false;pretA=ici();etape="pret";tient=true;affiche();$("ans").value="";$("ans").focus({preventScroll:true});envoie();accord()}
 
 // --- Le salon, à la surface ---
 const ferme=()=>{save("nom",propre($("sChamp").value));Mer.nomme(monNom()||"Toi");bientot()};
-function affiche(){if(["course","fini","monte","bilan"].includes(etape))return maj();phase="salon";run=etape==="depart"?run:null;const neuf=$("salon").hidden,l=autres(),noms=l.map(surnom);montre("salon");$("prof").textContent=["ensemble","pret","depart"].includes(etape)?"Code "+code:"À plusieurs";$("pts").replaceChildren();if(neuf){Mer.salon(eau(),monNom()||"Toi");Son.fond(-1)}else Mer.ancre(eau());etape==="depart"?flotte():Mer.equipage(l.map((g,i)=>({id:g.id,nom:noms[i]})));
+function affiche(){if(["course","fini","monte","bilan"].includes(etape))return maj();phase="salon";run=etape==="depart"?run:null;const neuf=$("salon").hidden,l=autres(),noms=l.map(surnom);montre("salon");$("prof").textContent=["ensemble","pret","depart"].includes(etape)?"Code "+code:"À plusieurs";$("pts").replaceChildren();if(neuf){Mer.salon(eau(),monNom()||"Toi");Son.fond(-1)}else Mer.ancre(eau());etape==="depart"?flotte():Mer.equipage(l.map((g,i)=>({id:g.id,nom:noms[i]})));cargaison();
  const cree=etape==="code",nomme=etape==="choix"||etape==="ensemble",c=$("sChamp"),avant=c.dataset.k||"",quoi=cree?"code":nomme?"nom":"";$("sForm").hidden=!quoi;if(quoi!==avant){c.dataset.k=quoi;c.value=quoi==="nom"?monNom():"";c.maxLength=quoi==="nom"?12:8;c.placeholder=quoi==="nom"?"Facultatif":"Quatre lettres";c.setAttribute("autocapitalize",quoi==="nom"?"words":"characters");c.setAttribute("enterkeyhint",quoi==="nom"?"done":"go")}
  $("sLabel").textContent=cree?"Le code de la partie":"Ton prénom";$("sVa").hidden=!cree;$("sPars").hidden=true;
  const pose=(b,t)=>{b=$(b);b.hidden=!t;if(b.textContent!==(t||""))b.textContent=t||""},dit=(haut,titre,mot,ok,alt,seul,f="↓")=>{for(const[b,t]of[["sTitre",titre],["sOk",ok],["sAlt",alt],["sSeul",seul]])pose(b,t);for(const[b,t]of[["sDit",haut],["sMot",mot]])if($(b).textContent!==t)$(b).textContent=t;$("sOk").dataset.f=f};
@@ -942,7 +1460,7 @@ function affiche(){if(["course","fini","monte","bilan"].includes(etape))return m
   if(dedans())dit("",note||"En attente",ancien||copie||net||"Donne ce code, ou envoie le lien. Garde Abysse ouvert.",inviter,"","","→");
   else dit("",complet()?"Partie complète":"On cherche la partie",complet()?"Vous seriez plus de quatre avec ce code.":net||(long>14000?"Personne pour l'instant. Vérifie le code, et que l'autre a bien Abysse ouvert.":"L'autre doit garder Abysse ouvert."))}
  else if(etape==="ensemble"){ciel("");const prets=l.filter(g=>g.voeu).map(surnom),place=salle.l.length<PLACES,jouent=l.some(g=>g.b);
-  dit("",jouent?"Course en cours":l.length>1?`Vous êtes ${["trois","quatre"][l.length-2]}`:`${noms[0]} est là`,ancien||copie||(jouent?"Tu joueras la prochaine, dès qu'ils remontent.":prets.length?accorde(prets,"t'attend.","t'attendent."):chef()&&place?`Tout le monde est là\u00a0? Lance ta ligne. Le premier à finir gagne ${BONUS}\u00a0m.`:`Le premier à finir gagne ${BONUS}\u00a0m. Le plus profond l'emporte.`),"Lancer ma ligne",place?inviter:"");$("sAlt").dataset.f="→"}
+  dit("",jouent?"Course en cours":l.length>1?`Vous êtes ${["trois","quatre"][l.length-2]}`:`${noms[0]} est là`,ancien||copie||(jouent?"Tu joueras la prochaine, dès qu'ils remontent.":prets.length?accorde(prets,"t'attend.","t'attendent."):`${chef()&&place?"Tout le monde est là\u00a0? ":""}${lot.p.length?ouEnEst():`Le plus profond pêche un poisson, le premier à ${["","un","deux","trois"][Concours.BUT]} gagne. Finir d'abord vaut ${BONUS}\u00a0m.`}`),"Lancer ma ligne",place?inviter:"");$("sAlt").dataset.f="→"}
  else if(etape==="pret"){ciel("");const muets=l.filter(g=>g.muet).map(surnom),veulent=w=>l.filter(g=>g.voeu===w).map(surnom),contre=voeu==="neuf"?veulent("meme"):voeu==="meme"?veulent("neuf"):[],lents=l.filter(g=>!g.voeu),mixte=voeu==="libre"&&veulent("meme").length&&veulent("neuf").length;
   dit(contre.length?`${accorde(contre,"préfère","préfèrent")} ${voeu==="neuf"?"les mêmes":"de nouvelles"} questions. La croix pour changer.`:mixte?"Les autres se mettent d'accord sur les questions.":muets.length?`${accorde(muets,"ne répond plus. Son appli est peut-être fermée.","ne répondent plus.")}`:l.some(g=>g.b)?"On attend la fin de la course.":lents.length?`On attend ${liste(lents.map(surnom).map(bas1))}.`:"C'est parti.","","");
   $("sPars").hidden=!(!force&&!contre.length&&!mixte&&lents.length&&lents.length<l.length&&!enJeu(l)&&ici()-pretA>6000)}
@@ -955,10 +1473,12 @@ async function invite(){const url=ADRESSE+"?r="+code,text=`Viens jouer avec moi 
 
 // --- La course ---
 const milieu=()=>{const b=$("res").hidden?haut()+60:$("res").offsetTop+$("res").offsetHeight,v=vue();return Math.round(Math.max(Math.min(b+130,v-44),(b+v)/2))};
-function lance(d){const deja=d.g==="meme"?d.deja||(P?dejaDonnees(joueurs()):[]):null;clearTimeout(suite);run={day:0,ligne:1,theme:"",ids:d.ids,res:[],...(deja?{bis:1,deja}:{})};
+function lance(d){lot=d.w||lot;const deja=d.g==="meme"?d.deja||(P?dejaDonnees(joueurs()):[]):null;clearTimeout(suite);run={day:0,ligne:1,theme:"",ids:d.ids,res:[],...(deja?{bis:1,deja}:{})};
  P={n:d.n,ids:d.ids,qui:d.qui,t0:d.t0,l:0,x:0,f:null,sans:false,prem:null,moi:run,eux:d.qui.filter(x=>x!==id).map(x=>{if(!gens.has(x))gens.set(x,{id:x,k:0,c:0,vu:ici(),nom:"",voeu:"",recent:[],n:0});return{id:x,nom:gens.get(x).nom||(d.qui.length>2?"Joueur "+(d.qui.indexOf(x)+1):"L'autre"),ids:d.ids,res:[],l:0,x:0,t:0,f:null,hors:false}})};
  const c=brefs(P.eux.map(e=>e.nom),P.eux.length>2?3:P.eux.length>1?4:12);P.eux.forEach((e,i)=>e.court=c[i]);vues(d.ids);garde();voeu="";force=false;etape="depart";affiche();const p=P;let s=0,jete=false;const top=()=>{if(P!==p||etape!=="depart")return;const r=p.t0-ici(),n=Math.ceil((r-800)/1e3);if(r<=0){etape="course";Mer.ecris("");$("rival").hidden=false;demande(true);return maj()}
   if(n>0&&n<4&&n!==s){s=n;Mer.ecris(String(n),innerHeight<700?6:8,true);Son.coeur(n)}else if(n<=0&&!jete){jete=true;Mer.ecris("");Mer.jette();Son.lance()}setTimeout(top,Math.min(40,r))};top()}
+// Le plus profond pêche le poisson, mais qui a quitté la course sans la finir ne peut pas la gagner
+const cotes=()=>joueurs().map((r,i)=>r.res.length>6?fond(i):fond(i)-1e6),meneur=()=>{const z=cotes(),M=Math.max(...z),l=z.flatMap((v,i)=>v===M?[i]:[]);return l.length<2&&M>0?l[0]:null};
 const joueurs=()=>[P.moi,...P.eux],absent=e=>!present(gens.get(e.id))||e.hors,muet=e=>!!gens.get(e.id)?.muet;
 // Le premier à finir, mesuré depuis le même départ : 0 c'est moi, puis les autres. null : quelqu'un a peut-être fini avant, on ne sait pas encore
 const premier=()=>{const l=[{id,f:P.f,t:ici()-P.t0,moi:1},...P.eux],c=l.filter(x=>x.f!=null).sort((a,b)=>a.f-b.f||P.qui.indexOf(a.id)-P.qui.indexOf(b.id))[0];return c&&l.every(x=>x===c||x.f!=null||x.t>=c.f||!x.moi&&(P.sans||absent(x)))?l.indexOf(c):null};
@@ -985,16 +1505,20 @@ async function recoit(x,titre,mot){const r=run,p=P,z=total(r)*10;clearTimeout(su
  phase="res";$("tier").textContent=titre;$("tier").style.color=$("gain").style.color=x.t<0?"":TIERS[x.t].c;$("gain").textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("mot").textContent=mot||(p.eux.length>1?monRang():"");montre("res");x.t<0?Mer.ancre(milieu()):Mer.rejoindre(z+x.p*10,milieu());suite=setTimeout(saute,mot?2300:1150)}
 function saute(){clearTimeout(suite);if(phase==="res"&&run?.ligne)demande()}
 function arrivee(){etape="fini";phase="attente";tient=false;$("ans").blur();$("sForm").hidden=$("sAlt").hidden=$("sSeul").hidden=$("sOk").hidden=$("sPars").hidden=true;$("sDit").textContent="";montre("salon");Mer.attente(total(run)*10,milieuFini());maj()}
-async function remonte(){if(etape!=="fini")return;etape="monte";const p=P;await pause(P.prem===0?2300:1300);if(P!==p||etape!=="monte")return;phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterTous(enTete(),fmt(fond(0))+" m",Object.fromEntries(P.eux.map((e,i)=>[e.id,fmt(fond(i+1))+" m"])));if(P===p&&etape==="monte")bilan()}
+async function remonte(){if(etape!=="fini")return;etape="monte";const p=P,vif=()=>P===p&&etape==="monte";await pause(P.prem===0?2300:1300);if(!vif())return;
+ const g=meneur(),e=g?P.eux[g-1]:null;lot=Concours.ajoute(lot,{n:p.n,...(g==null?{}:{id:e?e.id:id,nom:e?gens.get(e.id)?.nom||"":monNom(),m:fond(g)})});p.prise=lot.p.find(x=>x[4]===p.n)||null;
+ if(p.prise){await Duo.peche({x:p.prise,moi:!e,nom:e?.nom,qui:e?e.id:"",vif});if(!vif())return}
+ phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterTous(Duo.enTete(),fmt(fond(0))+" m",Object.fromEntries(P.eux.map((e,i)=>[e.id,fmt(fond(i+1))+" m"])));if(vif())bilan()}
 
 // --- Le bilan : les bateaux en haut, puis la revanche ---
-const enTete=()=>Math.round(Math.max(marge().haut+150,Math.min(230+marge().haut,innerHeight*.34))/2)*2;
-function bilan(){etape="bilan";voeu="";tient=false;$("ans").blur();run=P.moi;const y=enTete(),l=joueurs(),n=l.length,z=l.map((_,i)=>fond(i)),r=rangs(z),noms=[monNom()||"Toi",...P.eux.map(e=>e.nom)],ordre=z.map((_,i)=>i);if(n>2)ordre.sort((a,b)=>z[b]-z[a]||a-b);
- const tete=ordre.filter(i=>r[i]===1),seul=tete.length<2,autre=Math.max(...z.filter((_,i)=>i!==tete[0])),prem=P.prem===0?`Tu as fini en premier, +${BONUS}\u00a0m.`:P.prem?`${P.eux[P.prem-1].nom} a fini en premier, +${BONUS}\u00a0m.`:"";
- const titre=!seul?n>2?`${liste(tete.map(i=>i?noms[i]:"Toi"))} à égalité`:"Égalité parfaite":tete[0]?`${noms[tete[0]]} gagne`:"Tu gagnes",ecart=!seul?r[0]===1?"Il va falloir une revanche.":`Tu es ${r[0]}e.`:tete[0]?n>2?`Tu es ${r[0]}e, ${fmt(z[tete[0]]-z[0])} m plus haut.`:`${fmt(z[1]-z[0])} m de plus que toi.`:`${fmt(z[0]-autre)} m plus bas que ${n>2?liste(ordre.filter(i=>r[i]===2).map(i=>noms[i])):bas1(noms[1])}.`;
- Duo.page({haut:y+78-marge().haut,tete:["À deux","À trois","À quatre"][n-2],titre:esc(titre),dire:esc(`${ecart} ${prem}`),noms:ordre.map(i=>noms[i]),courts:brefs(ordre.map(i=>noms[i]),4),j:ordre.map(i=>l[i]),plus:ordre.map(i=>P.prem===i?BONUS/10:0),nu:n<3,encore:m=>veut(m?"meme":"neuf"),sortir:quitte});Mer.salon(y,monNom()||"Toi",true);Mer.equipage(autres().map(g=>({id:g.id,nom:surnom(g)})));seul&&Son[tete[0]?"sourd":"arrive"](4);voeux()}
+function bilan(){etape="bilan";voeu="";tient=false;$("ans").blur();run=P.moi;const p=P,y=Duo.enTete(),l=joueurs(),n=l.length,z=l.map((_,i)=>fond(i)),k=cotes(),r=rangs(k),noms=[monNom()||"Toi",...P.eux.map(e=>e.nom)],ordre=z.map((_,i)=>i);if(n>2)ordre.sort((a,b)=>k[b]-k[a]||a-b);
+ const tete=ordre.filter(i=>r[i]===1),seul=tete.length<2,g=tete[0],reste=ordre.filter(i=>i!==g&&k[i]>=0),second=ordre.filter(i=>r[i]===2&&k[i]>=0),sacre=!!p.prise&&Concours.gagnant(lot)===p.prise[0],prem=P.prem===0?`Tu as fini en premier, +${BONUS}\u00a0m.`:P.prem?`${P.eux[P.prem-1].nom} a fini en premier, +${BONUS}\u00a0m.`:"";
+ const titre=!seul?n>2?`${liste(tete.map(i=>i?noms[i]:"Toi"))} à égalité`:"Égalité parfaite":(g?`${noms[g]} gagne`:"Tu gagnes")+(sacre?" le concours":"");
+ const ecart=!seul?z[g]?"Le poisson s'échappe.":"Rien n'a mordu.":sacre?"":g?n>2?`Tu es ${r[0]}e, ${fmt(z[g]-z[0])} m plus haut.`:`${fmt(z[1]-z[0])} m de plus que toi.`:reste.length?`${fmt(z[0]-z[second[0]])} m plus bas que ${n>2?liste(second.map(i=>noms[i])):bas1(noms[1])}.`:n>2?"Personne d'autre n'a fini la course.":`${noms[1]} n'a pas fini la course.`;
+ Duo.page({haut:y+78-marge().haut,tete:["À deux","À trois","À quatre"][n-2],titre:esc(titre),dire:esc(`${ecart} ${ouEnEst()}`.trim()),suite:prem,tableau:Duo.tableau(p.prise,Concours.rattache(lot,equipe()),equipe().map((x,i)=>i?x:{id,nom:"Toi"})),noms:ordre.map(i=>noms[i]),courts:brefs(ordre.map(i=>noms[i]),4),j:ordre.map(i=>l[i]),plus:ordre.map(i=>P.prem===i?BONUS/10:0),nu:n<3,encore:m=>veut(m?"meme":"neuf"),sortir:quitte});Mer.salon(y,monNom()||"Toi",true);voeux();
+ if(p.dit)return;p.dit=true;if(!p.prise)Son.sourd();else if(sacre)suite=setTimeout(()=>P===p&&etape==="bilan"&&Son.sacre(),1500)}
 function voeux(){const v=$("voeu");if(!v)return;const l=autres(),veulent=w=>l.filter(g=>g.voeu===w).map(surnom),a=veulent("neuf"),b=veulent("meme"),dits=[a.length&&accorde(a,"veut","veulent")+" de nouvelles questions.",b.length&&accorde(b,"veut","veulent")+" rejouer les mêmes questions."].filter(Boolean).join(" ");for(const x of["encore","meme"])$(x).disabled=!l.length;
- const partis=l.some(g=>g.b&&g.n>P.n);v.textContent=partis?"Course en cours. Tu joueras la prochaine.":l.length?dits||BIS:complet()?"La partie est complète.":P.eux.length<2?`${P.eux[0].nom} a quitté la partie.`:"Tout le monde est parti.";v.classList.toggle("appel",!!dits||partis);Mer.equipage(l.map(g=>({id:g.id,nom:surnom(g)})))}
+ const partis=l.some(g=>g.b&&g.n>P.n);v.textContent=partis?"Course en cours. Tu joueras la prochaine.":l.length?dits||BIS:complet()?"La partie est complète.":P.eux.length<2?`${P.eux[0].nom} a quitté la partie.`:"Tout le monde est parti.";v.classList.toggle("appel",!!dits||partis);Mer.equipage(l.map(g=>({id:g.id,nom:surnom(g)})));cargaison()}
 
 // --- La croix, le réveil, le lien ---
 function quitte(){coupe();etape="";home()}
@@ -1011,7 +1535,7 @@ return{BONUS,salon,rejoint,rouvre,perime,reviens,recoit,saute,croix,relie,envoie
  pret(){$("bDuo").textContent="À plusieurs";$("sOk").onclick=()=>{if(etape==="choix")cree();else if(etape==="attente")invite();else if(etape==="ensemble")veut("libre");else if(etape==="fini"){P.sans=true;maj()}};$("sAlt").onclick=()=>{if(etape==="ensemble")return invite();if(etape!=="choix")return;etape="code";affiche();$("sChamp").focus({preventScroll:true})};$("sSeul").onclick=()=>{etape="";Mer.accueil();Duo.commence()};$("sPars").onclick=()=>{$("ans").focus({preventScroll:true});force=true;envoie();accord();if(etape==="pret")affiche()};
   const va=()=>{if(etape!=="code")return $("sChamp").blur();if(!rejoint($("sChamp").value)){$("sDit").textContent="Un code a quatre lettres, sans voyelle.";Son.non()}};$("sVa").onclick=va;$("sChamp").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();va()}};
   $("sChamp").oninput=()=>{Son.touche();if(etape!=="code")return ferme();const c=$("sChamp").value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);$("sChamp").value=c;$("sDit").textContent="";if(c.length===4)va()};$("mer").addEventListener("pointerdown",()=>{if(phase==="res")saute();else if(phase==="salon")$("sChamp").blur()})},
- _test:()=>({etape,code,id,relais,salle,ecart,chef:chef(),gens:[...gens.values()],autres:autres(),voeu,P,fond:P&&joueurs().map((_,i)=>fond(i))})}})();
+ _test:()=>({etape,code,id,relais,salle,ecart,chef:chef(),gens:[...gens.values()],autres:autres(),voeu,P,lot,fond:P&&joueurs().map((_,i)=>fond(i))})}})();
 </script>
 <script>
 // Déroulé d'une plongée : question, correction à confirmer, chute de la réponse, résultat, bilan.
@@ -1026,7 +1550,7 @@ const CROIX='<svg viewBox="0 0 11 11"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H
 const instant=()=>run?.ligne?Date.now():performance.now();
 let run=null,q=null,phase="home",reste=SEC,avant=0,horloge=0,idee=null,refus="",tic=99,retour=null,tient=false;
 // tient : en ligne, le clavier reste ouvert d'une question à l'autre. Le champ reste donc en place, invisible
-function montre(id){const h=$("hud"),ciel=id==="salon"&&phase==="salon";for(const s of["home","ask","res","tour","duel","salon","end","help","carnet"])$(s).hidden=s!==id&&!(tient&&s==="ask");$("ask").classList.toggle("fantome",id!=="ask");$("res").classList.toggle("court",!!run?.ligne);
+function montre(id){const h=$("hud"),ciel=id==="salon"&&phase==="salon";for(const s of["home","ask","res","tour","duel","salon","prise","end","help","carnet"])$(s).hidden=s!==id&&!(tient&&s==="ask");$("ask").classList.toggle("fantome",id!=="ask");$("res").classList.toggle("court",!!run?.ligne);
  h.hidden=!["ask","res","drop","tour","duel","salon"].includes(id);h.classList.toggle("deux",!!run?.duo);h.classList.toggle("ciel",ciel);h.classList.toggle("course",!!run?.ligne&&!ciel);$("rival").hidden=!run?.ligne||ciel}
 // Rejouer les mêmes questions : ce qui a été donné, et les perles dévoilées au bilan, ne comptent plus
 const BIS="Avec les mêmes questions, les réponses déjà données ne comptent plus, ni les perles.",dejaDonnees=l=>[...new Set([...(l[0].deja||[]),...l.flatMap(r=>r.res.flatMap((x,i)=>x.t<0?[]:[r.ids[i]+"|"+x.name])),...l[0].ids.map(i=>i+"|"+pearl(byId[i]).name)])],pris=e=>!!run.deja?.includes(q.id+"|"+e.name);
@@ -1113,7 +1637,7 @@ setInterval(()=>{const u=$("quand");if(!u||$("end").hidden)return;const n=new Da
 
 function regles(){phase="help";$("help").innerHTML=`<div class="ligne" style="justify-content:flex-end;margin-right:-12px"><button class="ic" id="ferme2" aria-label="Fermer">${CROIX}</button></div><h2>Règles</h2><p>Sept questions, 25 secondes chacune. Trouve une réponse juste à laquelle peu de gens penseraient, et regarde-la couler. Un point vaut 10 mètres.</p>
  <ol id="echelle">${TIERS.map((t,i)=>`<li><button data-i="${i}" style="color:${t.c}"><span>${t.n}</span><span>${PTS[i]}</span></button></li>`).join("")}</ol>
- <p>Une seule réponse par question vaut 100 points : la perle. Elle est dévoilée à la fin.</p><p>Une faute, un mot oublié ? Le jeu te propose la réponse la plus proche, et tu dis oui ou non. Une réponse inconnue ? Réessaie tant qu'il reste du temps. À zéro, ce que tu as écrit part tout seul.</p><p>Un jour manqué se rattrape dans le carnet. Les perles que tu trouves y restent aussi.</p><p>La rareté est estimée à l'avance, elle ne vient pas de vrais joueurs.</p><p>Les listes de réponses doivent beaucoup à Wikipédia, au Wiktionnaire, à JeuxDeMots, à l'Insee, à GeoNames, à Pantheon, à Google Livres et à Lexique.</p>`;montre("help");$("help").scrollTop=0;Mer.regles();$("ferme2").onclick=home;$("echelle").onclick=e=>{const b=e.target.closest("button");if(b)Son.corde(+b.dataset.i,.6)}}
+ <p>Une seule réponse par question vaut 100 points : la perle. Elle est dévoilée à la fin.</p><p>Une faute, un mot oublié ? Le jeu te propose la réponse la plus proche, et tu dis oui ou non. Une réponse inconnue ? Réessaie tant qu'il reste du temps. À zéro, ce que tu as écrit part tout seul.</p><p>Un jour manqué se rattrape dans le carnet. Les perles que tu trouves y restent aussi, et les poissons que tu pêches.</p><p>À plusieurs, le plus profond de chaque course pêche un poisson, une vraie espèce qui vit à cette profondeur. Le premier à trois poissons gagne le concours.</p><p>La rareté est estimée à l'avance, elle ne vient pas de vrais joueurs.</p><p>Les listes de réponses doivent beaucoup à Wikipédia, au Wiktionnaire, à JeuxDeMots, à l'Insee, à GeoNames, à Pantheon, à Google Livres et à Lexique. Les poissons viennent de FishBase.</p>`;montre("help");$("help").scrollTop=0;Mer.regles();$("ferme2").onclick=home;$("echelle").onclick=e=>{const b=e.target.closest("button");if(b)Son.corde(+b.dataset.i,.6)}}
 
 // --- Commandes ---
 $("daily").onclick=()=>start(true);$("bFree").onclick=()=>{const o=$("themes").hidden;$("themes").hidden=!o;$("bFree").setAttribute("aria-expanded",o);pose()};$("themes").onclick=e=>{const b=e.target.closest("button");if(b)start(false,b.dataset.t)};$("bHelp").onclick=regles;$("bDuo").onclick=()=>typeof Course==="undefined"?Duo.commence():Course.salon();$("bCarnet").onclick=()=>carnet();$("tourOk").onclick=()=>Duo.pret();$("duelOk").onclick=()=>Duo.suivant();
@@ -1125,7 +1649,7 @@ const bruit=()=>document.querySelectorAll(".son").forEach(b=>{b.setAttribute("ar
 document.querySelectorAll(".son").forEach(b=>b.onclick=()=>{Moi.son=!Moi.son;garde();Son.set(Moi.son);bruit();if(Moi.son)Son.corde(2)});Son.set(Moi.son);bruit();
 // Sur iPhone, seul un doigt qui se relève a le droit de lancer le son
 for(const n of["pointerdown","pointerup","touchend","click","keydown"])addEventListener(n,()=>Son.start(),true);
-Mer.on({metres(m){if(phase!=="drop")return;const b=total(run)*10,a=b-run.res.at(-1).p*10;profondeur(Math.max(a,Math.min(m,b)))},passe:i=>Son.corde(i,.6),corde:(i,v)=>Son.corde(i,v),eau:k=>Son.eau(k),lampe:()=>Son.lampe(),baleine:()=>Son.baleine(),autre:t=>Son.corde(t,.2),plouf:i=>Son.plouf(i)});
+Mer.on({metres(m){if(phase!=="drop")return;const b=total(run)*10,a=b-run.res.at(-1).p*10;profondeur(Math.max(a,Math.min(m,b)))},passe:i=>Son.corde(i,.6),corde:(i,v)=>Son.corde(i,v),eau:k=>Son.eau(k),lampe:()=>Son.lampe(),baleine:()=>Son.baleine(),autre:t=>Son.corde(t,.2),plouf:i=>Son.plouf(i),tire:i=>Son.tire(i),charge:i=>Son.charge(i),touche:m=>Son.poisson(m),bois:()=>Son.bois(),lampion(k){Son.eau(k);Duo.touche()}});
 const cale=()=>{Mer.bord(marge().haut);if(phase==="home")pose();if(phase==="ask")Mer.ancre(place(),bas());if(phase==="res")Mer.ancre(run.ligne?Course.milieu():hauteur());if(phase==="salon"||phase==="attente")Course.place();if(phase==="tour"||phase==="duel")Mer.ancre(hauteur(phase));if(phase==="end"&&run&&!run.duo)profil(run),document.querySelectorAll("#profil g").forEach(g=>g.classList.remove("non"))};let large=innerWidth;
 addEventListener("resize",()=>{plein=innerWidth===large?Math.max(plein,innerHeight):innerHeight;if(phase!=="end"||innerWidth!==large)cale();large=innerWidth});visualViewport?.addEventListener("resize",()=>(phase==="ask"||run?.ligne)&&cale());for(const s of["ask","res","tour","duel"])new ResizeObserver(()=>phase===s&&cale()).observe($(s));
 home();Mer.bord(marge().haut);Mer.poser(quai());(document.fonts?.load('22px "Departure Mono"')||Promise.resolve()).then(()=>{Eau.oublie();if(phase==="home"){Eau.ecrire("ABYSSE");pose()}}).catch(()=>{});
@@ -1135,7 +1659,7 @@ home();Mer.bord(marge().haut);Mer.poser(quai());(document.fonts?.load('22px "Dep
 // Android appelle bords() quand l'écran ou le clavier change. Entre deux questions, on garde la dernière hauteur du clavier : il va revenir.
 function bords(haut,bas,k){const s=document.documentElement.style;s.setProperty("--haut",haut+"px");s.setProperty("--bas",bas+"px");if(k>0||phase==="ask")window.clavier=k;cale()}
 // Le bouton retour fait comme la croix. À l'accueil, il n'y a plus rien à fermer : on répond false et Android range l'appli.
-function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",salon:"quit",attente:"quit",drop:run?.ligne?"quit":"",help:"ferme2",carnet:"ferme3",end:"ferme"}[phase]||(phase==="home"&&!$("themes").hidden?"bFree":"");if(b)$(b).click();return!!b||phase!=="home"}
+function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",prise:"pOk",salon:"quit",attente:"quit",drop:run?.ligne?"quit":"",help:"ferme2",carnet:"ferme3",end:"ferme"}[phase]||(phase==="home"&&!$("themes").hidden?"bFree":"");if(b)$(b).click();return!!b||phase!=="home"}
 // L'appli reste en mémoire : au réveil, un nouveau jour ou un nouveau ciel demande de repartir de l'accueil
 const jourOuvert=auj();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!Course.relie()&&(["home","help","carnet","end"].includes(phase)&&auj()!==jourOuvert||phase==="home"&&Eau.heure()!==Eau.HEURE))location.reload()});
 if(window.Android){Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>Android.copie(t)},configurable:true});bords(...Android.bords().split(",").map(Number))}
