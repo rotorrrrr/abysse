@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="a5ff512602">
 <title>Abysse, le quiz</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abysse">
@@ -848,7 +848,7 @@ const Course=(()=>{
 const BONUS=500,VERSION="3-"+Q.length,PLACES=4,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,OUBLI=45000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
 const ADRESSE=location.protocol==="https:"?location.origin+location.pathname:"https://rotorrrrr.github.io/abysse/";
 // etape : choix, code, attente (personne d'autre), ensemble, pret, depart, course, fini, monte, bilan
-let etape="",fil=null,code="",id="",num=0,relais=0,ouvertA=0,place=false,vieux=false,autreVersion=0,eveilA=0,voeu="",force=false,pretA=0,depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
+let etape="",fil=null,code="",id="",num=0,relais=0,ouvertA=0,place=false,ecart=null,eveilA=0,voeu="",force=false,pretA=0,depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
 // salle : ceux qui jouent ensemble. l : dans l'ordre, le premier choisit les questions et donne le départ. t : un de plus à chaque changement
 // Le premier tient la liste, et chacun répète la plus récente qu'il connaît : un téléphone qui revient se remet d'accord avec n'importe lequel des autres
 // place : j'ai déjà eu ma place. Si une liste neuve m'oublie, je garde mon écran et mon choix, le premier va m'y remettre
@@ -873,14 +873,14 @@ const bientot=()=>{if(!plusTard)plusTard=setTimeout(envoie,Math.max(0,240-(ici()
 const occupe=()=>["depart","course","fini","monte"].includes(etape);
 // L'écran ne s'éteint pas tout seul pendant qu'on attend les autres
 async function veille(){if(!id||document.hidden||ecran&&!ecran.released)return;try{ecran=await navigator.wakeLock?.request("screen");if(!id)ecran?.release()}catch{}}
-async function branche(c,h,qui){coupe();code=c;id=qui||Ligne.alea(8,"abcdefghijklmnopqrstuvwxyz0123456789");veille();num=Date.now();ouvertA=ici();relais=0;place=vieux=false;autreVersion=0;note="";const moi=id;retiens(false);if(h)pose(1,[id]);etape="attente";affiche();
+async function branche(c,h,qui){coupe();code=c;id=qui||Ligne.alea(8,"abcdefghijklmnopqrstuvwxyz0123456789");veille();num=Date.now();ouvertA=ici();relais=0;place=false;ecart=null;note="";const moi=id;retiens(false);if(h)pose(1,[id]);etape="attente";affiche();
  const f=await Ligne.ouvre(c,o=>{if(id===moi)recu(o)},n=>{if(id!==moi)return;const avant=relais;relais=n;if(n>avant)envoie();if(etape==="attente")affiche()});if(id!==moi)return f.ferme();fil=f;envoie();bat=setInterval(tic,400)}
 const retiens=h=>save("salon",{code,hote:h,id,quand:Date.now()});
 function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:chef()?1:0,part:1});setTimeout(()=>f.ferme(),500)}salle=depart=P=null;gens=new Map;voeu=id=code="";force=tient=place=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
 // Le temps passé en veille ne compte pas : les autres ne se sont pas tus, c'est moi qui dormais
 function reveil(){const d=ici()-eveilA;eveilA=ici();if(d>2500)for(const g of gens.values())g.vu=Math.min(eveilA,g.vu+d)}
 function tic(){reveil();if(ici()-envoiA>1100)envoie();let bouge=false;for(const g of gens.values())if(present(g)&&perdu(g)!==!!g.muet){g.muet=!g.muet;bouge=true;if(g.muet)fil.reveille()}
- const s=salle;range();releve();if(bouge||salle!==s){recale();maj()}else if(etape==="attente"||etape==="pret"||autreVersion)affiche();accord()}
+ const s=salle;range();releve();if(bouge||salle!==s){recale();maj()}else if(etape==="attente"||etape==="pret"||ecart)affiche();accord()}
 const vit=x=>present(gens.get(x))&&!perdu(gens.get(x));
 function pose(t,l){const c=chef();salle={t,l};if(l.includes(id))place=true;if(chef()!==c)retiens(!c)}
 // La liste la plus récente l'emporte. À égalité, la même pour tout le monde
@@ -894,7 +894,13 @@ function range(){if(!chef())return;const reste=x=>{const g=gens.get(x);return x=
 function releve(){if(!id||chef())return;const l=salle?.l||[],c=gens.get(l[0]),neuf=ici()-ouvertA<12000,la=x=>x===id||(gens.has(x)?vit(x):neuf);if(c?present(c)&&ici()-c.vu<15000:neuf)return;
  const suite=[...l,...[id,...gens.keys()].filter(x=>!l.includes(x)).sort()].filter(la);if(suite[0]!==id||suite.length<2&&(!c||present(c)))return;pose((salle?.t||0)+1,[id,...l.filter(x=>x!==id&&la(x))]);envoie()}
 
-function recu(o){if(!o||typeof o.q!=="string"||o.q===id)return;reveil();if(o.v!==VERSION){if(dedans())autreVersion=ici();else if(o.h)vieux=true;if(phase==="salon")affiche();return}
+// Deux versions d'Abysse ne jouent pas ensemble. La plus ancienne se met à jour, puis revient dans la même partie (appli.js).
+// ecart : une autre version parle ici. vu : la dernière fois. depuis : la première. moi : c'est la mienne qui est en retard
+const recente=v=>{const[a,b]=String(v).split("-").map(Number),[c,d]=VERSION.split("-").map(Number);return a>c||a===c&&b>d},decale=()=>!!ecart&&ici()-ecart.vu<8000;
+function croise(moi){const n=ici();if(!decale())ecart={depuis:n,moi:false};ecart.vu=n;if(moi){ecart.moi=true;window.miseAJour?.()}if(phase==="salon")affiche()}
+function retard(la){const tard=ici()-ecart.depuis>20000;if(ecart.moi)return window.Android?["Pas la même version",`Cette appli ne se met pas à jour toute seule. Ouvre ${ADRESSE.replace(/^https:..|.$/g,"")} dans Chrome.`]:tard?["Pas la même version","Ferme complètement Abysse, puis rouvre-le : il se mettra à jour."]:["Mise à jour","Abysse prend la nouvelle version. Tu reviens ici juste après."];
+ return tard?["Pas la même version",la?"Quelqu'un arrive avec une ancienne version d'Abysse, qu'il faut fermer et rouvrir.":"L'autre téléphone a une ancienne version. Il faut y fermer Abysse, puis le rouvrir."]:["Un instant",la?"Quelqu'un arrive. Son téléphone se met à jour.":"L'autre téléphone se met à jour. Reste ici."]}
+function recu(o){if(!o||typeof o.q!=="string"||o.q===id)return;reveil();if(o.v!==VERSION){if(!o.part&&(dedans()||o.h))croise(recente(o.v));return}
  let g=gens.get(o.q);if(o.part){if(present(g)){g.k=Math.max(g.k,+o.k||0);sen_va(g)}return}
  if(!g)gens.set(o.q,g={id:o.q,k:0,c:0,vu:0,nom:"",voeu:"",recent:[],n:0,b:0,part:true});if(!(o.k>g.k))return;
  const avant=autres().map(g=>g.id),nom=propre(o.nom),v=["neuf","meme","libre"].includes(o.voeu)?o.voeu:"";let change=nom!==g.nom||v!==g.voeu||!!o.b!==!!g.b||g.muet||g.part;Object.assign(g,{k:o.k,c:+o.c||0,vu:ici(),nom,voeu:v,force:!!o.z,n:+o.n||0,b:!!o.b,muet:false,part:false,r:lit(o.r)});if(Array.isArray(o.vu))g.recent=o.vu.filter(connu).slice(-105);
@@ -918,7 +924,7 @@ function accord(){if(!chef()||occupe()||depart&&ici()<depart.t0+1500)return;cons
  const vieille=depart?.n>(P?.n||0)?depart:P,g=v[0]==="meme"&&vieille?"meme":"neuf",joue=vieille&&(vieille===P?joueurs():[{ids:vieille.ids,res:[],deja:vieille.deja},...vieille.qui.map(x=>gens.get(x)).filter(g=>g?.n===vieille.n).map(g=>({ids:vieille.ids,res:g.r}))]);
  depart={n:(Math.floor(Math.max(P?.n||0,depart?.n||0,...l.map(g=>g.n))/1e6)+1)*1e6+Math.floor(Math.random()*1e6),g,ids:g==="meme"?vieille.ids:freeIds("",[...prets.flatMap(g=>g.recent),...Moi.recent,...(depart?.ids||[])],auj()),qui,deja:g==="meme"?dejaDonnees(joue):null,t0:ici()+3800};if(moi)lance(depart);envoie();if(!moi)maj()}
 // On peut encore entrer dans une course partie depuis peu, si quelqu'un y joue toujours
-function prends(d,g){if(!(d.n>(P?.n||0))||!Array.isArray(d.qui)||!Array.isArray(d.ids)||d.ids.length!==7)return;const j=etape==="pret"&&d.qui.includes(id)&&(d.dans>0||d.dans>-2e4&&d.qui.some(x=>x!==id&&gens.get(x)?.b));if(!d.ids.every(connu)){if(j){vieux=true;affiche()}return}
+function prends(d,g){if(!(d.n>(P?.n||0))||!Array.isArray(d.qui)||!Array.isArray(d.ids)||d.ids.length!==7)return;const j=etape==="pret"&&d.qui.includes(id)&&(d.dans>0||d.dans>-2e4&&d.qui.some(x=>x!==id&&gens.get(x)?.b));if(!d.ids.every(connu)){if(j)croise(true);return}
  depart={n:+d.n,g:d.g==="meme"?"meme":"neuf",ids:d.ids,qui:d.qui.filter(x=>typeof x==="string").slice(0,PLACES),deja:Array.isArray(d.deja)?d.deja:depart?.n===d.n?depart.deja:null,t0:ici()+d.dans-(g.aller||0)/2};if(j){lance(depart);envoie()}}
 function veut(g){veille();voeu=g;force=false;pretA=ici();etape="pret";tient=true;affiche();$("ans").value="";$("ans").focus({preventScroll:true});envoie();accord()}
 
@@ -928,8 +934,8 @@ function affiche(){if(["course","fini","monte","bilan"].includes(etape))return m
  const cree=etape==="code",nomme=etape==="choix"||etape==="ensemble",c=$("sChamp"),avant=c.dataset.k||"",quoi=cree?"code":nomme?"nom":"";$("sForm").hidden=!quoi;if(quoi!==avant){c.dataset.k=quoi;c.value=quoi==="nom"?monNom():"";c.maxLength=quoi==="nom"?12:8;c.placeholder=quoi==="nom"?"Facultatif":"Quatre lettres";c.setAttribute("autocapitalize",quoi==="nom"?"words":"characters");c.setAttribute("enterkeyhint",quoi==="nom"?"done":"go")}
  $("sLabel").textContent=cree?"Le code de la partie":"Ton prénom";$("sVa").hidden=!cree;$("sPars").hidden=true;
  const pose=(b,t)=>{b=$(b);b.hidden=!t;if(b.textContent!==(t||""))b.textContent=t||""},dit=(haut,titre,mot,ok,alt,seul,f="↓")=>{for(const[b,t]of[["sTitre",titre],["sOk",ok],["sAlt",alt],["sSeul",seul]])pose(b,t);for(const[b,t]of[["sDit",haut],["sMot",mot]])if($(b).textContent!==t)$(b).textContent=t;$("sOk").dataset.f=f};
- const ciel=(t,k)=>Mer.ecris(t,k,true),long=ici()-ouvertA,inviter=ici()-copieA<2500?"Invitation copiée":"Envoyer l'invitation",ancien=ici()-autreVersion<8000?"Quelqu'un arrive avec une ancienne version d'Abysse, qu'il faut fermer et rouvrir.":"";
- if(vieux){ciel("");return dit("","Pas la même version","Retournez tous à l'accueil et attendez un instant : Abysse se met à jour tout seul.")}
+ const ciel=(t,k)=>Mer.ecris(t,k,true),long=ici()-ouvertA,inviter=ici()-copieA<2500?"Invitation copiée":"Envoyer l'invitation",ancien=decale()?retard(true)[1]:"";
+ if(decale()&&!dedans()){ciel("");return dit("",...retard())}
  if(etape==="choix"){ciel("");dit("","","De deux à quatre joueurs, chacun son téléphone. Tu vois leurs hameçons en direct.","Créer une partie","J'ai un code","Un téléphone pour deux")}
  else if(cree){ciel("");dit("","","")}
  else if(etape==="attente"){ciel(code,5);const net=relais?"":long>8000?"Pas de connexion. Vérifie Internet.":"Connexion…";
@@ -998,12 +1004,14 @@ const relie=()=>!!fil;
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!fil)return;reveil();fil.reveille();envoie();veille()});addEventListener("online",()=>fil?.reveille());
 // Une invitation ouverte depuis un message, ou un salon que le téléphone a fermé pendant qu'on envoyait le code
 function rouvre(){const c=new URLSearchParams(location.search).get("r"),s=load("salon",null);if(c){try{history.replaceState(null,"",location.pathname)}catch{}if(rejoint(c))return true}if(s?.code&&s.hote&&Date.now()-s.quand<6e5){branche(String(s.code),true,String(s.id));return true}return false}
-return{BONUS,salon,rejoint,rouvre,recoit,saute,croix,relie,envoie,place:()=>Mer.ancre(phase==="attente"?milieuFini():eau()),milieu,
+// Rien n'est en cours dans le salon : on peut recharger la page. Qui tient la partie la retrouve avec le même code, un invité y rentre par le lien
+const perime=()=>decale()&&ecart.moi&&["attente","ensemble"].includes(etape),reviens=()=>{if(!chef())return location.replace(location.pathname+"?r="+code);retiens(true);location.reload()};
+return{BONUS,salon,rejoint,rouvre,perime,reviens,recoit,saute,croix,relie,envoie,place:()=>Mer.ancre(phase==="attente"?milieuFini():eau()),milieu,
  lettre(){if(P){P.l++;bientot()}},rate(){if(P){P.x++;bientot()}},
  pret(){$("bDuo").textContent="À plusieurs";$("sOk").onclick=()=>{if(etape==="choix")cree();else if(etape==="attente")invite();else if(etape==="ensemble")veut("libre");else if(etape==="fini"){P.sans=true;maj()}};$("sAlt").onclick=()=>{if(etape==="ensemble")return invite();if(etape!=="choix")return;etape="code";affiche();$("sChamp").focus({preventScroll:true})};$("sSeul").onclick=()=>{etape="";Mer.accueil();Duo.commence()};$("sPars").onclick=()=>{$("ans").focus({preventScroll:true});force=true;envoie();accord();if(etape==="pret")affiche()};
   const va=()=>{if(etape!=="code")return $("sChamp").blur();if(!rejoint($("sChamp").value)){$("sDit").textContent="Un code a quatre lettres, sans voyelle.";Son.non()}};$("sVa").onclick=va;$("sChamp").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();va()}};
   $("sChamp").oninput=()=>{Son.touche();if(etape!=="code")return ferme();const c=$("sChamp").value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);$("sChamp").value=c;$("sDit").textContent="";if(c.length===4)va()};$("mer").addEventListener("pointerdown",()=>{if(phase==="res")saute();else if(phase==="salon")$("sChamp").blur()})},
- _test:()=>({etape,code,id,relais,salle,chef:chef(),gens:[...gens.values()],autres:autres(),voeu,P,fond:P&&joueurs().map((_,i)=>fond(i))})}})();
+ _test:()=>({etape,code,id,relais,salle,ecart,chef:chef(),gens:[...gens.values()],autres:autres(),voeu,P,fond:P&&joueurs().map((_,i)=>fond(i))})}})();
 </script>
 <script>
 // Déroulé d'une plongée : question, correction à confirmer, chute de la réponse, résultat, bilan.
@@ -1131,10 +1139,16 @@ function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",salon:"
 // L'appli reste en mémoire : au réveil, un nouveau jour ou un nouveau ciel demande de repartir de l'accueil
 const jourOuvert=auj();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!Course.relie()&&(["home","help","carnet","end"].includes(phase)&&auj()!==jourOuvert||phase==="home"&&Eau.heure()!==Eau.HEURE))location.reload()});
 if(window.Android){Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>Android.copie(t)},configurable:true});bords(...Android.bords().split(",").map(Number))}
-// Ajouté à l'écran d'accueil : une copie du jeu reste dans le téléphone (sw.js), et une nouvelle version se charge en fond
-if(document.querySelector("link[rel=manifest]")&&navigator.serviceWorker){navigator.serviceWorker.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
- // Elle s'affiche dès qu'on est à l'accueil, pour que deux joueurs aient vite la même. Jamais pendant une partie
- if(navigator.serviceWorker.controller){let neuve=false;const passe=()=>{if(neuve&&!document.hidden&&phase==="home"&&$("themes").hidden&&!Course.relie()){neuve=false;location.reload()}};navigator.serviceWorker.addEventListener("controllerchange",()=>{neuve=true;passe()});document.addEventListener("visibilitychange",passe)}}
+// Ajouté à l'écran d'accueil : une copie du jeu reste dans le téléphone (sw.js), et une nouvelle version se charge en fond.
+// Elle s'affiche dès qu'on est à l'accueil, jamais pendant une partie. Dans un salon où quelqu'un l'a déjà, on la prend tout de suite, et on y revient (course.js)
+if(document.querySelector("link[rel=manifest]")&&navigator.serviceWorker){const SW=navigator.serviceWorker,mienne="abysse-"+document.querySelector("meta[name=version]")?.content,jeu=SW.register("sw.js");let neuve="",quand=0;jeu.catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+ // Une seule fois par version : si l'ancienne revenait quand même, la page ne tournerait pas en rond
+ const premiere=v=>{try{const d=sessionStorage.getItem("abysse.maj")!==v;sessionStorage.setItem("abysse.maj",v);return d}catch{return false}};
+ const passe=()=>{if(!neuve||document.hidden)return;const salon=Course.perime();if(!salon&&(phase!=="home"||!$("themes").hidden||Course.relie()))return;const v=neuve;neuve="";if(premiere(v))salon?Course.reviens():location.reload()};
+ // La copie gardée dans le téléphone n'est plus celle qu'on regarde : la nouvelle est prête. Au moment du relais (e), l'ancienne n'est pas encore effacée
+ const regarde=async e=>{try{const l=(await caches.keys()).filter(n=>n.startsWith("abysse-")),autres=l.filter(n=>n!==mienne);if(autres.length&&(e||!l.includes(mienne)))neuve=autres.join()}catch{}passe()};
+ window.miseAJour=()=>{if(Date.now()-quand<5000)return;quand=Date.now();jeu.then(r=>r.update()).catch(()=>{});regarde()};
+ SW.addEventListener("controllerchange",regarde);document.addEventListener("visibilitychange",()=>{if(!document.hidden){quand=0;miseAJour()}});setInterval(passe,700);miseAJour()}
 // iPhone, depuis l'écran d'accueil. iOS 26 compte parfois la page trop courte, de la hauteur de l'encoche : on lui rend tout l'écran (--plein, posé par assemble.cjs).
 // Le clavier ne se voit que dans visualViewport, et l'iPhone pousse parfois la page vers le haut pour montrer le champ : on la remet en place.
 if(navigator.standalone){const lis=Object.getOwnPropertyDescriptor(window,"innerHeight").get,V=visualViewport;Object.defineProperty(window,"innerHeight",{configurable:true,get(){const h=lis.call(window),e=marge().haut;return e>0&&Math.abs(screen.height-h-e)<3?screen.height:h}});
