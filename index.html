@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="0368b3dd0c">
+<html lang="fr"><head><meta charset="utf-8"><meta name="version" content="9258b936ec">
 <title>Abysse, le quiz</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abysse">
@@ -41,7 +41,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <div id="dock"><button class="go" id="daily" data-f="↓"></button><button id="bFree" aria-expanded="false" aria-controls="themes">Plongée libre</button><div id="themes" hidden></div><div id="menu"><button id="bDuo">À deux</button><button id="bCarnet">Carnet</button></div><p id="stats"></p></div>
 </section>
 <style>
-#hud{top:0;left:0;right:0;padding:calc(8px + var(--haut)) calc(var(--bord) - 12px) 0 var(--bord)}#prof{font-size:22px;min-width:7ch}.pts{display:flex;gap:6px}.pts i{width:8px;height:8px;background:rgba(236,232,218,.28)}.pts i.ici{background:var(--os);animation:clin 1s steps(2) infinite}.pts i.rate{background:none;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}@keyframes clin{50%{opacity:.35}}#hud.deux #pts{display:none}
+#hud{top:0;left:0;right:0;padding:calc(8px + var(--haut)) calc(var(--bord) - 12px) 0 var(--bord)}#prof{font-size:22px;min-width:7ch}.pts{display:flex;gap:6px}.pts i{width:8px;height:8px;background:rgba(236,232,218,.28)}.pts i.ici{background:var(--os);animation:clin 1s steps(2) infinite}.pts i.rate{background:none;box-shadow:inset 0 0 0 2px rgba(236,232,218,.6)}.pts i.vote{background:none;box-shadow:inset 0 0 0 2px #7db6f0}@keyframes clin{50%{opacity:.35}}#hud.deux #pts{display:none}
 #hud.ciel{color:var(--on)}#rival{position:absolute;left:var(--bord);top:calc(62px + var(--haut));display:flex;align-items:center;gap:12px}#hud.serre #rival{top:calc(54px + var(--haut))}
 /* En ligne : les deux rangées de points l'une sous l'autre, pour comparer d'un coup d'œil */
 #rival,#hud.course #pts{right:calc(var(--bord) + 90px)}#hud.course #pts{position:absolute}#rival{justify-content:space-between}#rival span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rival b{flex:none}#rival .pts{flex:none;margin-left:auto}.course .pts{gap:4px}.course .pts i{width:6px;height:6px}.course~#ask.loin{animation-delay:.4s}
@@ -85,6 +85,12 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <div id="sBas"><h2 id="sTitre"></h2><p id="sMot" aria-live="polite"></p><button class="go" id="sOk"></button><button class="alt" id="sAlt" data-f="→"></button><button id="sSeul"></button></div></section>
 <section id="tour" hidden><span id="tourNum"></span><h2 id="tourNom"></h2><p id="tourMot" aria-live="polite"></p><button class="go" id="tourOk" data-f="↓"></button></section>
 <section id="duel" aria-live="polite" hidden><p class="main"><span><small id="nomA"></small><b id="motA"></b></span><span class="p" id="ptA"></span></p><p class="main"><span><small id="nomB"></small><b id="motB"></b></span><span class="p" id="ptB"></span></p><p id="duelMot"></p><button class="go" id="duelOk"></button></section>
+<style>
+/* Une réponse au vote. Au dépouillement, les voix apparaissent une par une : un carré plein pour un oui, vide pour un non */
+#vote{left:var(--bord);right:var(--bord);bottom:calc(18px + var(--bas));animation:vient .3s steps(5);text-shadow:2px 0 var(--fond),-2px 0 var(--fond),0 2px var(--fond),0 -2px var(--fond)}#vote h2{font-size:27.5px;line-height:1.3;margin:4px 0 10px;overflow-wrap:anywhere}#vRep{color:#fff;border-bottom:2px solid var(--feu)}#vote p{max-width:32em}#vChoix{margin-top:16px}#vChoix button{flex:1 1 0;justify-content:center;text-shadow:none}
+#vVoix{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}#vVoix span,#vDit{visibility:hidden}#vVoix .vu,#vDit.vu{visibility:visible;animation:vient .2s steps(3)}#vVoix i{display:inline-block;width:10px;height:10px;margin-left:10px;box-shadow:inset 0 0 0 2px rgba(236,232,218,.7)}#vVoix i.oui{box-shadow:none;background:#7db6f0}#vDit{font-size:22px;line-height:1.3;margin-top:8px}
+</style>
+<section id="vote" aria-live="polite" hidden><span id="vQ"></span><h2><b id="vRep"></b></h2><p id="vMot"></p><p id="vVoix"></p><p id="vDit"></p><div class="ligne" id="vChoix"><button class="go" id="vOui">Oui</button><button class="alt" id="vNon">Non</button></div></section>
 <style>
 #prise{left:var(--bord);right:var(--bord);bottom:calc(18px + var(--bas));animation:vient .3s steps(5);text-shadow:2px 0 var(--fond),-2px 0 var(--fond),0 2px var(--fond),0 -2px var(--fond)}#prise.attend{visibility:hidden;animation:none}#prise h2{font-size:27.5px;line-height:1.2;margin:2px 0 8px}#prise p{max-width:32em;margin-bottom:16px}#prise .go{width:calc(100% - 4px);text-shadow:none}
 </style>
@@ -502,6 +508,10 @@ const LETTRES={cinq:compte(5),troislettres:compte(3),prenomquatre:compte(4),deux
  amour:sinon(/our(s|d|ds|t|ts|g|gs|e|es|re|res|ent)?$/,"Ça ne rime pas avec « amour »."),rimeminuit:sinon(/(ui|uis|uie|uies|uient|uit|uits|uix|uid|uids|uy|uys)$/,"Ça ne rime pas avec « minuit »."),
  rimebaleine:j=>(/(ien|ain|ein)s?$/.test(j)||!/(ens?|enn?es?|enn?ent|eines?|aines?|ainent)$/.test(j))&&"Ça ne rime pas avec « baleine ».",
  nombrecache:sinon(/un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille|milliard|zero/,"Je n'y vois aucun nombre.")};
+// À plusieurs, une réponse que le jeu ne connaît pas passe au vote des autres. VOTE : elle attend. ACCEPTE : son palier si elle compte, 60 points
+const VOTE=-2,ACCEPTE=3;
+// Une réponse sans article, accent ni pluriel : pour comparer deux réponses qui ne sont pas dans la banque
+const nue=(q,s)=>{const w=trim(words(s),q.x);return q.net?w.join(""):stem(w)};
 const vide=q=>q.vides??=new Set(words(q.t).map(racine));
 // ok : reconnue. ask : jusqu'à cinq réponses proches, la meilleure d'abord (sur : elle est presque certaine) ; le jeu en propose trois, une à la fois. no : inconnue, avec un mot d'explication (dit) si c'est un piège connu.
 // doute : le jeu dit ce qu'il voit, sans être sûr que la réponse est fausse (« envers » : il ne connaît pas tous les mots)
@@ -986,7 +996,7 @@ return{HEURE,heure,TON,rvb,ecrire,oublie(){titre={t:"",w:0,h:0}},titre:()=>titre
 const Mer=(()=>{
 const cv=document.getElementById("mer"),g=cv.getContext("2d"),P=2,SURF=-600,calme=matchMedia("(prefers-reduced-motion:reduce)"),OS="#ece8da",ENCRE="#040c13",LUEUR="#9ff2e0",F16='16.5px "Departure Mono",monospace',F22='22px "Departure Mono",monospace';
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)},R=Math.round;
-let W=1,H=1,L=1,D=1,t=0,last=0,mode="home",vite=1,E=1,duo=null,mot=null,on={},cap=null,hote=null,cordes=[],plafond=0,bord=0,haut=SURF,flash=0,glisse=0;
+let W=1,H=1,L=1,D=1,t=0,last=0,mode="home",vite=1,E=1,duo=null,mot=null,on={},cap=null,hote=null,cordes=[],plafond=0,sol=1e9,bord=0,haut=SURF,flash=0,glisse=0;
 const cam={z:SURF,but:SURF,y:300,ybut:300,k:3},lampe={z:SURF,but:SURF,k:3,a:0,w:0,vue:0,peur:false,fin:0},doigt={x:0,y:0,bas:0};
 let ondes=[],grains=[];
 const Y=z=>(z-haut)*P,Z=y=>haut+y/P,G=()=>Math.max(20,W/2-270);
@@ -1008,8 +1018,8 @@ function cachalot(){if(mode==="help"||mode==="end"||gros)return;for(const b of b
 
 // --- Repères ---
 const NOTES=[[93,"Statue de la Liberté"],[200,"Zone crépusculaire"],[330,"Tour Eiffel, à l'envers"],[828,"Burj Khalifa, à l'envers"],[1000,"Zone de minuit"],[1200,"Territoire des cachalots"],[2992,"Record d'une baleine à bec"],[3800,"Épave du Titanic"],[4000,"Zone abyssale"],[4806,"Mont Blanc, à l'envers"],[5895,"Kilimandjaro, à l'envers"],[6000,"Zone hadale"],[6500,"Limite du Shinkai 6500"],[7000,"Le fond. Plongée parfaite"]];
-function regle(){if(calmeplat()||gros)return;grille();g.fillStyle=OS;const p=E<1?50:10;for(let z=Math.max(0,Math.ceil(haut/E/p)*p);z<=Math.min(7000,Z(H)/E);z+=p){const c=z%(p*10)===0,m=z%(p*5)===0;g.globalAlpha=c?.8:m?.5:.25;px(L-(c?8:m?5:3),z*E-haut,8)}
- page();g.font=F16;g.textBaseline="middle";g.textAlign="right";g.globalAlpha=.7;for(let z=Math.max(0,Math.ceil(haut/E/p/10)*p*10);z<=Math.min(7000,Z(H)/E);z+=p*10)if(Y(z*E)>(mode==="ask"?plafond+6:64+bord)&&!cordes.some(k=>Math.abs(k.z-z*E)<.1)&&!(mode==="res"&&Y(z*E)>cam.y+10))g.fillText(z.toLocaleString("fr-FR").replace(/\u202f/g," "),W-22,Y(z*E)+1);if(E<1)return g.globalAlpha=1;
+function regle(){if(calmeplat()||gros||glisse)return;grille();g.fillStyle=OS;const p=E<1?50:10;for(let z=Math.max(0,Math.ceil(haut/E/p)*p);z<=Math.min(7000,Z(H)/E);z+=p){const c=z%(p*10)===0,m=z%(p*5)===0;g.globalAlpha=c?.8:m?.5:.25;px(L-(c?8:m?5:3),z*E-haut,8)}
+ page();g.font=F16;g.textBaseline="middle";g.textAlign="right";g.globalAlpha=.7;for(let z=Math.max(0,Math.ceil(haut/E/p/10)*p*10);z<=Math.min(7000,Z(H)/E);z+=p*10)if(Y(z*E)>(mode==="ask"?plafond+6:64+bord)&&Y(z*E)<sol-8&&!cordes.some(k=>Math.abs(k.z-z*E)<.1)&&!(mode==="res"&&Y(z*E)>cam.y+10))g.fillText(z.toLocaleString("fr-FR").replace(/\u202f/g," "),W-22,Y(z*E)+1);if(E<1)return g.globalAlpha=1;
  g.textAlign="left";for(const[z,s]of NOTES){const y=Y(z);if(y<78+bord||y>H-20||cordes.some(k=>Math.abs(k.z-z)<19)||(mode==="ask"&&y<plafond+30)||(mode==="res"&&y>cam.y+10))continue;g.globalAlpha=.5*(G()+g.measureText(s).width>W/2-30?clamp((Math.abs(y-Y(lampe.z))-56)/26):1);g.fillText(s,G(),y)}g.globalAlpha=1}
 // Une corde : pointillés au repos ; elle plie sous la réponse, puis vibre. On peut aussi la pincer au doigt.
 const pli=(k,x)=>{const a=t-k.t0,v=k.a?k.a*Math.exp(-a*2.4)*Math.cos(a*32):0,w=k.a?k.a*.35*Math.exp(-a*4)*Math.cos(a*59):0;const e=Math.max(0,Math.abs(x-L/2)-(k.l||0))/(L/2-(k.l||0));return k.s*Math.pow(1-Math.min(1,e),1.3)+v*Math.sin(Math.PI*x/L)+w*Math.sin(2*Math.PI*x/L)};
@@ -1022,7 +1032,7 @@ function grainer(dt){grille();grains=grains.filter(b=>{b.l-=dt;if(b.l<=0||b.z<SU
 const CORPS=["......#......",".....#.#.....","......#......","....#####....","...#######...","..#.......#..","..#.ooooo.#..","..#.ooooo.#..","..#.ooooo.#..","..#.ooooo.#..","..#.......#..","...#######...","....#...#...."];
 const bas=()=>[xm(lampe.z)+Math.sin(lampe.a)*bras(lampe.z),lampe.z-haut+Math.sin(t*1.1)*1.2-(1-Math.cos(lampe.a))*20];
 function ligne(dt){const z0=lampe.z;if(duo&&!duo.libre)lampe.z=SURF+canne(duo)[1]+pend(duo);else lampe.z+=(lampe.but-lampe.z)*(1-Math.exp(-lampe.k*dt));if(duo)plouf(z0,lampe.z,duo);lampe.w+=(-Math.sin(lampe.a)*9-lampe.w*.9)*dt;lampe.a+=lampe.w*dt;if(calmeplat()||lampe.vue<=0)return;const[x,y]=bas(),yl=y-7;grille();g.fillStyle=OS;const fin=cap?Math.max(yl,Math.min(H/P,cap.z-haut-mi()-1)):yl,bout=duo?SURF+canne(duo)[1]-haut:-99,y1=Math.max(plafond/P,0,bout),long=duo?clamp(yl-bout,6,90):90;
- for(let v=Math.floor(y1);v<fin;v++){g.fillStyle=teinte(v);const u=v<yl?clamp((v-yl+long)/long)**2:0;g.globalAlpha=(v<yl?.42:.3)*(y1===bout?1:clamp((v-y1)/14));if(v<yl||v>y+8)g.fillRect(R(v<yl?lerp(xm(haut+v),x,u):L/2),v,1,1)}
+ for(let v=Math.floor(y1);v<fin;v++){g.fillStyle=teinte(v);const u=v<yl?clamp((v-yl+long)/long)**2:0;g.globalAlpha=(v<yl?.42:.3)*(y1===bout?1:clamp((v-y1)/14))*(v*P>sol?.4:1);if(v<yl||v>y+8)g.fillRect(R(v<yl?lerp(xm(haut+v),x,u):L/2),v,1,1)}
  g.globalAlpha=1;if(duo&&y>-90&&y<H/P+20)pendu(duo,x-1,y+14,dt);if(y<-20||y>H/P+20)return;const chaud=lampe.peur&&Math.sin(t*12)>0,o=chaud?"#f2553a":"#fff3cf",X=R(x)-6,V=R(y)-7;CORPS.forEach((l,j)=>[...l].forEach((c,i)=>{if(c===".")return;g.fillStyle=c==="o"?o:teinte(V+j);g.fillRect(X+i,V+j,1,1)}));if(duo)hamecon(R(x)-4,V+13,1)}
 // --- La réponse qui coule ---
 const mi=()=>R(cap.h/P*.5)+2,etape=()=>{const k=cordes[cap.i];cap.st="chute";cap.p=0;cap.de=cap.z;cap.a=k.z-mi();cap.d=.36+(cap.a-cap.de)/700};
@@ -1071,8 +1081,8 @@ function barque(b){if(b.a<=0)return;const c=coque(b),y=SURF-haut+flot(b,c);if(y<
  const yb=(SURF-haut+17)*P;if(b.nom){const x=(c+b.e)*P;etiquette(b.nom.slice(0,Math.max(3,Math.floor((W/Math.max(2,n)-14)/10.5))).trim(),x,yb,b.a);if(b.fond!=null)etiquette(b.fond,x,yb+24,b.a)}}
 // Les lignes des autres passent derrière mes questions. Si l'un d'eux a trop d'avance, on ne voit plus que sa ficelle, qui file quand il descend.
 function autreLigne(o,dt){if(o.a<=0||o.a<1&&!duo.libre&&o.part)return;const y=o.z-haut,bout=SURF+canne(o)[1]-haut,x=xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,long=clamp(y-bout,6,90),file=Math.abs(o.v)>.8,cache=mode==="ask"?plafond/P:0;grille();g.fillStyle=OS;
- for(let v=Math.floor(Math.max(0,bout));v<Math.min(H/P,y-1);v++){if(file&&((v-o.fil)%15+15)%15>9)continue;g.fillStyle=teinte(v);const u=clamp((v-y+long)/long)**2;g.globalAlpha=(v<cache?.26:file?.7:.42)*o.a;g.fillRect(R(lerp(xa(o,haut+v),x,u)),v,1,1)}
- g.globalAlpha=1;if(y>-90&&y<H/P+4)pendu(o,x-1,y+7,dt);if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:.95)*o.a);if(duo.libre&&o.nom&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.court||o.nom,x*P,(y+22)*P,.8*o.a)}
+ for(let v=Math.floor(Math.max(0,bout));v<Math.min(H/P,y-1);v++){if(file&&((v-o.fil)%15+15)%15>9)continue;g.fillStyle=teinte(v);const u=clamp((v-y+long)/long)**2;g.globalAlpha=(v<cache?.26:v*P>sol?.17:file?.7:.42)*o.a;g.fillRect(R(lerp(xa(o,haut+v),x,u)),v,1,1)}
+ g.globalAlpha=1;if(y>-90&&y<H/P+4)pendu(o,x-1,y+7,dt);if(y<-16||y>H/P+4)return;hamecon(R(x)-4,R(y)-1,(y<cache?.6:y*P>sol?.3:.95)*o.a);if(duo.libre&&o.nom&&(y+34)*P<sol&&y*P>Math.max(plafond+4,bord+70)&&mode!=="rise"&&o.z>SURF+80)etiquette(o.court||o.nom,x*P,(y+22)*P,.8*o.a)}
 const lueurs=()=>[0,1,2].map(i=>{const o=duo?.eux[i];return o&&duo.libre?[xa(o,o.z)+Math.sin(o.r)*bras(o.z)*.7,o.z+6,19,.62*o.a*(mode==="ask"&&Y(o.z)<plafond?.5:1)]:[0,0,1,0]});
 
 // --- Les prises (prises.js) : celle qui mord au fond, puis au bout de la ligne, puis dans la barque (corps.js, concours.js) ---
@@ -1160,37 +1170,37 @@ cv.addEventListener("mousedown",e=>e.preventDefault());cv.addEventListener("touc
 addEventListener("pointermove",e=>{const[x,y]=lieu(e);if((doigt.bas||e.pointerType==="mouse")&&e.target===cv){traverse(doigt.x,doigt.y,x,y);if(doigt.bas){if(Z(y)>SURF)grain(x,y,2,8);fuir(x,y);if(Math.hypot(x-trace[0],y-trace[1])>54&&t-trace[2]>.12){trace=[x,y,t];if(gros){gros.f=Math.max(gros.f,.6);on.lampion?.(clamp(y/H));return doigt.x=x,doigt.y=y}onde(x,y,.55,Z(y)<SURF+40?OS:LUEUR);on.eau?.(clamp(y/H))}}}doigt.x=x;doigt.y=y});
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>doigt.bas=0);
 const tendre=z=>cordes=PTS.slice(0,sans?5:6).map((p,i)=>({i,z:(z+p*10)*E,s:0,a:0,t0:-9}));
-const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0){cam.ybut=y;plafond=p},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,x:duo.x,tas:(duo.tas||[]).map(p=>[p.id,!!p.la]),ou:vus(duo).map(p=>{const[c,y]=ici(duo),[a,b]=Corps.milieu(p.c);return[(c+a)*P,(y+b)*P]}),dort:vus(duo).every(p=>p.c.dort),fa:duo.fa||0,en:duo.en,pris:duo.pris?.id,eux:duo.eux.map(o=>({id:o.id,nom:o.nom,z:o.z,but:o.but,a:o.a,x:o.x,s:o.s,part:!!o.part,tas:(o.tas||[]).map(p=>[p.id,!!p.la]),fa:o.fa||0,pris:o.pris?.id}))},gros:gros&&{id:gros.id,m:gros.m,mordu:!!gros.mordu},adieux:adieux.length,dite:dite&&dite.p.id,cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
- accueil(y){mode="home";fini=false;E=1;duo=mot=gros=dite=null;adieux=[];Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
- bilan(y,m){mode="end";fini=true;E=1;duo=mot=gros=null;adieux=[];Eau.ecrire(m,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";E=1;duo=mot=gros=null;adieux=[];cam.but=lampe.but=z;cam.k=3},
- question(m,y,p,s){const z=m*E;sans=!!s;plafond=p||0;const depart=calmeplat()||mode==="salon";mode="ask";glisse=0;vite=1;cap=hote=null;tendre(m);if(depart&&duo){duo.libre=true;duo.eux=restent();duo.fils={};duo.eux.forEach((o,i)=>{o.but=o.mu=0;o.fin=false;duo.fils[o.id]=o.u=FICELLES[duo.eux.length-1][i]})}else if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
+const api={on:o=>on=o,bord:v=>bord=v,peur:b=>lampe.peur=b,ancre(y,p=0,s=0){cam.ybut=y;plafond=p;sol=s||1e9},etat:()=>({mode,z:cam.z,lampe:lampe.z,E,duo:duo&&{libre:duo.libre,a:duo.a,x:duo.x,tas:(duo.tas||[]).map(p=>[p.id,!!p.la]),ou:vus(duo).map(p=>{const[c,y]=ici(duo),[a,b]=Corps.milieu(p.c);return[(c+a)*P,(y+b)*P]}),dort:vus(duo).every(p=>p.c.dort),fa:duo.fa||0,en:duo.en,pris:duo.pris?.id,eux:duo.eux.map(o=>({id:o.id,nom:o.nom,z:o.z,but:o.but,a:o.a,x:o.x,s:o.s,part:!!o.part,tas:(o.tas||[]).map(p=>[p.id,!!p.la]),fa:o.fa||0,pris:o.pris?.id}))},gros:gros&&{id:gros.id,m:gros.m,mordu:!!gros.mordu},adieux:adieux.length,dite:dite&&dite.p.id,cap:cap&&{st:cap.st,i:cap.i,z:cap.z},ondes:ondes.length,grains:grains.length}),
+ accueil(y){mode="home";sol=1e9;fini=false;E=1;duo=mot=gros=dite=null;adieux=[];Eau.ecrire("ABYSSE");plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;cam.but=lampe.but=SURF;cam.k=lampe.k=4;if(y)cam.ybut=y},poser(y){cam.y=cam.ybut=y;cam.z=cam.but},
+ bilan(y,m){mode="end";sol=1e9;fini=true;E=1;duo=mot=gros=null;adieux=[];Eau.ecrire(m,5);plafond=glisse=0;cap=hote=null;cordes=[];cam.but=lampe.but=cam.z=SURF;cam.y=cam.ybut=y},defile:v=>glisse=v,regles(z=-60){mode="help";E=1;duo=mot=gros=null;adieux=[];cam.but=lampe.but=z;cam.k=3},
+ question(m,y,p,s){const z=m*E;sol=1e9;sans=!!s;plafond=p||0;const depart=calmeplat()||mode==="salon";mode="ask";glisse=0;vite=1;cap=hote=null;tendre(m);if(depart&&duo){duo.libre=true;duo.eux=restent();duo.fils={};duo.eux.forEach((o,i)=>{o.but=o.mu=0;o.fin=false;duo.fils[o.id]=o.u=FICELLES[duo.eux.length-1][i]})}else if(depart){lampe.z=cam.z-160;lampe.a=.5}cam.but=lampe.but=z;cam.k=depart?2.6:3.4;lampe.k=depart?2.7:4.2;if(y)cam.ybut=y},
  lettre(){const[x,y]=bas();bulle(x,y+haut-6,2);lampe.w+=(Math.random()-.5)*.25},rate(){const[x,y]=bas();lampe.w+=2.2;onde(x*P,y*P,1.1,"#f2553a")},
- lacher(mot,T,z,y){mode="drop";plafond=0;vite=duo?2.5:1;lampe.peur=false;tendre(z);let s=38.5,f,l=[mot],w;const mesure=()=>{s-=5.5;f=s+'px "Departure Mono",monospace';g.font=f;w=Math.max(...l.map(m=>g.measureText(m).width));return w>W-56};while(mesure()&&s>22);if(w>W-56&&mot.includes(" ")){const m=mot.split(" ");let b=1e9;for(let i=1;i<m.length;i++){const a=[m.slice(0,i).join(" "),m.slice(i).join(" ")],n=Math.max(a[0].length,a[1].length);if(n<b){b=n;l=a}}s=27.5}while(w>W-56&&s>8)mesure();cam.k=9;cam.ybut=y||H*.42;cap={l,s,T,f,h:s*l.length*(l.length>1?1.2:1),w,z:z*E+12,c:-1,i:0,p:0};etape();cap.d=.72;bulle(L/2,z*E+12,14);lampe.w+=1.2;return new Promise(r=>cap.fini=r)},
+ lacher(mot,T,z,y){mode="drop";plafond=0;sol=1e9;vite=duo?2.5:1;lampe.peur=false;tendre(z);let s=38.5,f,l=[mot],w;const mesure=()=>{s-=5.5;f=s+'px "Departure Mono",monospace';g.font=f;w=Math.max(...l.map(m=>g.measureText(m).width));return w>W-56};while(mesure()&&s>22);if(w>W-56&&mot.includes(" ")){const m=mot.split(" ");let b=1e9;for(let i=1;i<m.length;i++){const a=[m.slice(0,i).join(" "),m.slice(i).join(" ")],n=Math.max(a[0].length,a[1].length);if(n<b){b=n;l=a}}s=27.5}while(w>W-56&&s>8)mesure();cam.k=9;cam.ybut=y||H*.42;cap={l,s,T,f,h:s*l.length*(l.length>1?1.2:1),w,z:z*E+12,c:-1,i:0,p:0};etape();cap.d=.72;bulle(L/2,z*E+12,14);lampe.w+=1.2;return new Promise(r=>cap.fini=r)},
  rejoindre(z,y){mode="res";tres=t;cam.k=4;cam.but=z*E-4;cam.ybut=y;lampe.k=2.8;lampe.but=z*E-(hote?.T===5?78:42)},
  rien(y){mode="res";tres=t;cam.ybut=y},
  // --- En ligne : la surface, le lancer, les autres hameçons, la remontée ---
- salon(y,nom,garde){mode="salon";fini=false;gros=dite=null;adieux=[];E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={...(duo||{a:0,eux:[]}),jet:0,libre:false,fixe:0,monte:null,nom,fond:garde?duo?.fond:null};for(const o of duo.eux){o.t=null;o.v=0;if(!garde)o.fond=o.pris=null}if(!garde)duo.pris=null;lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y},
+ salon(y,nom,garde){mode="salon";sol=1e9;fini=false;gros=dite=null;adieux=[];E=.25;plafond=glisse=0;cap=hote=null;cordes=[];lampe.peur=false;lampe.a=.15;duo={...(duo||{a:0,eux:[]}),jet:0,libre:false,fixe:0,monte:null,nom,fond:garde?duo?.fond:null};for(const o of duo.eux){o.t=null;o.v=0;if(!garde)o.fond=o.pris=null}if(!garde)duo.pris=null;lampe.z=SURF-9;cam.but=SURF;cam.k=4;if(y)cam.ybut=y;if(y&&garde&&calme.matches)cam.y=y},
  nomme(n){if(duo)duo.nom=n},ecris(t,k,ciel){mot={ciel};t?Eau.ecrire(t,k):Eau.oublie()},
  // Qui est là, dans l'ordre : les nouveaux bateaux arrivent, ceux qui manquent s'en vont
  equipage(l){if(!duo)return;const de=l.map(({id,nom,court,m=0})=>{const o=lui(id);if(o){o.nom=nom;o.court=court;o.part=false;return o}return{id,nom,court,a:0,u:duo.fils?.[id]??.76,z:SURF-9,but:duo.libre?m*E:SURF-9,k:2.6,v:0,fil:0,r:.1,w:0,t:null,mu:0,fond:null}});duo.eux=[...de,...duo.eux.filter(o=>!de.includes(o)&&(o.part=true))]},
  jette(){if(duo)duo.jet=.001},
  autre(i,m,c,fin){const o=lui(i);if(!o||!duo.libre)return;o.but=m*E;o.k=3;o.t=c;o.mu=t;o.fin=!!fin;if(c==null)o.w+=.6},
  autreLettre(i){const o=lui(i);if(!o)return;o.w+=(Math.random()-.5)*.9;if(duo.libre)bulle(xa(o,o.z),o.z-3,1)},autreRate(i){const o=lui(i);if(!o)return;o.w+=2.6;if(duo.libre)onde(xa(o,o.z)*P,Y(o.z),.5,"#f2553a")},
- attente(m,y){mode="attente";plafond=0;cap=hote=null;cordes=[];cam.k=2.4;cam.ybut=y;lampe.k=2.4;lampe.but=m*E;duo.fixe=t+1.9},
+ attente(m,y,fixe=1.9){mode="attente";plafond=0;cap=hote=null;cordes=[];cam.k=2.4;cam.ybut=y;lampe.k=2.4;lampe.but=m*E;duo.fixe=t+fixe},regarde(i){const o=lui(i);if(o)o.mu=t},
  // Ce que chaque bateau a pêché : l = [[espèce, mètres, course]…], k : les concours gagnés. Le poisson qui pend à l'hameçon vole jusque dans la barque ; ceux qui n'y sont plus retournent à l'eau
  charge(id,l,k=0){const b=id?lui(id):duo;if(!b)return;const vieux=b.tas||[];b.tas=vieux;if(k!==b.fa){b.mt=b.fa!=null&&k>b.fa?-1.9:1;b.fa=k}const v=rang(b),cle=[v[1],v[2],...l.map(x=>x[2])].join();if(b.cle===cle)return;const refait=!b.pl||b.pl[1]!==v[1]||b.pl[2]!==v[2]||b.q!==fin();b.cle=cle;amarre(b);
   const la=l.map(([id,m,n])=>vieux.find(p=>p.n===n)||(b.pris?.n===n?b.pris:{id,m,n}));b.fuite=[...(refait?[]:b.fuite||[]),...vieux.filter(p=>p.la&&!la.includes(p)&&!refait&&!calme.matches).map((p,i)=>({p,i,t0:t+i*.16}))];b.tas=la;if(refait)for(const p of la)p.la=false;
   la.forEach((p,i)=>{if(p.la||p.vol!=null&&!refait)return;const pend=p===b.pris;if(pend&&!refait&&!calme.matches)return p.vol=t+.5;if(pend)b.pris=null;couche(b,p,i);if(pend)on.charge?.(i,la.length)})},
  tape,
  // Le plus profond a une touche. qui : un des autres, ou rien si c'est moi. y et h : le milieu et la hauteur de la place libre à l'écran. mord : appelé quand il mord
- prise({qui,id,m,n,y,h,mord}){const b=qui?lui(qui):duo,moi=b===duo||!b,[lx]=bas(),T=modele(id,Math.min(L-16,330),h/P-36,1.15),S=T.S,d=Math.max(S.x[1],S.m[0]+9),X=R((L-S.x[0]-d)/2)-2,z=m*E;mode="prise";plafond=0;cap=hote=null;cordes=[];lampe.peur=false;
+ prise({qui,id,m,n,y,h,mord}){const b=qui?lui(qui):duo,moi=b===duo||!b,[lx]=bas(),T=modele(id,Math.min(L-16,330),h/P-36,1.15),S=T.S,d=Math.max(S.x[1],S.m[0]+9),X=R((L-S.x[0]-d)/2)-2,z=m*E;mode="prise";plafond=0;sol=1e9;cap=hote=null;cordes=[];lampe.peur=false;
   gros={T,b,id,m,n,mord,X,z,I:Prises.encres(m),x0:moi?lx:xa(b,b.z),z0:moi?lampe.z:b.z,t0:calme.matches?t-3.05:t,loin:X+S.x[1]+26,f:0,mordu:0,part:0};cam.k=calme.matches?30:2.6;cam.but=z-S.m[1]+(Math.min(S.m[1]-34,S.y[0])+S.y[1])/2;cam.ybut=y},
  // À deux sur un même téléphone, la course finit comme en ligne : deux bateaux, deux hameçons
  flottille(nom,autre,a,b){E=.25;cap=hote=null;cordes=[];cam.z=cam.but=Math.max(a,b)*E-40;lampe.z=lampe.but=a*E;mode="attente";duo={a:1,eux:[{id:"t",nom:autre,a:1,u:.76,z:b*E,but:b*E,k:2.6,v:0,fil:0,r:.1,w:0,t:null,mu:0,fond:null}],jet:0,libre:true,fixe:0,monte:null,nom,fond:null};[duo,...duo.eux].forEach((b,i)=>[b.x,b.d,b.s,b.e]=poste(i,2));mot={ciel:true};Eau.oublie()},
  // On replonge sans eux : les bateaux restent en haut, et sortent de l'écran quand on descend
  debarque(){if(!duo)return;duo.moi=true;adieux=[duo,...duo.eux];for(const b of adieux){b.nom=b.pris=null;b.fuite=[];(b.tas||[]).forEach((p,i)=>p.la||couche(b,p,i));if(b.pl)Corps.calme(poses(b),b.loi)}duo=null;E=1;mode="home"},
  async remonterTous(y,fond,fonds){const q=gros;if(q){q.part=t;await new Promise(r=>setTimeout(r,calme.matches?30:560));if(gros!==q||!duo)return;gros=null;const b=q.b;if(b&&(b===duo||duo.eux.includes(b))){b.pris={id:q.id,m:q.m,n:q.n};amarre(b)}lampe.z=Math.min(lampe.z,haut-30);for(const o of duo.eux)o.z=Math.min(o.z,haut-30)}
-  mode="rise";plafond=0;cap=hote=null;cordes=[];cam.ybut=y;for(const o of duo.eux){o.t=null;o.z0=o.z;o.fond=fonds[o.id]??null;o.w-=.9}duo.fond=fond;duo.z0=lampe.z;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,c:cam.z,r})},
+  mode="rise";plafond=0;sol=1e9;cap=hote=null;cordes=[];cam.ybut=y;for(const o of duo.eux){o.t=null;o.z0=o.z;o.fond=fonds[o.id]??null;o.w-=.9}duo.fond=fond;duo.z0=lampe.z;lampe.w+=.9;return new Promise(r=>duo.monte={t:0,d:calme.matches?.12:3.8,c:cam.z,r})},
  remonter(){mode="rise";cap=hote=null;cordes=[];cam.but=lampe.but=SURF;cam.k=lampe.k=calme.matches?30:2.1;return new Promise(r=>setTimeout(r,calme.matches?60:1900))}};
 taille();requestAnimationFrame(image);return api})();
 </script>
@@ -1234,7 +1244,15 @@ return{start,set(b){on=b;if(out)out.gain.value=b?1:0},
 // Le carnet : un mois de plongées, les jours manqués à rattraper, les perles déjà trouvées et les poissons pêchés.
 // Sauvegardes lues ici : days (jour → points), tard (rattrapages), journal (réponses de chaque jour), perles (question → jour),
 // prises (espèce → [combien de fois, mètres au plus profond, centimètres au plus long, premier jour]).
+// appris (ce que le jeu ne connaissait pas : [question, réponse, palier], et la taille de la banque quand on l'a noté).
 let moisVu=null,jourVu=null;
+// Une réponse acceptée au vote vaut ensuite 60 points sans nouveau vote. Défendue tout seul, elle en vaut 30, et seulement tout seul.
+// Quand la banque grandit, ce qu'elle connaît maintenant quitte la liste
+const Appris=(()=>{const taille=()=>BANK.reduce((s,b)=>s+b.a.length,0),lis=()=>{const l=load("appris",{}).l;return Array.isArray(l)?l.filter(x=>byId[x?.[0]]&&x[1]):[]},garde=l=>save("appris",{b:taille(),l:l.slice(-400)}),trouve=(l,q,mot)=>{const n=nue(q,mot);return l.find(x=>x[0]===q.id&&nue(q,x[1])===n)};
+ return{ajoute(id,mot,t){const l=lis(),x=trouve(l,byId[id],mot);if(x)x[2]=Math.max(x[2],t);else l.push([id,String(mot).slice(0,70),t]);garde(l)},
+  connait(q,mot,seul){const x=trouve(lis(),q,mot);return x&&(seul||x[2]===ACCEPTE)?{name:x[1],t:x[2]}:null},
+  liste(){let l=lis();if(l.length&&load("appris",{}).b!==taille()){l=l.filter(x=>judge(byId[x[0]],x[1]).s!=="ok");garde(l)}return l},
+  texte:l=>[...new Set(l.map(x=>x[0]))].map(id=>`${byId[id].t} : ${l.filter(x=>x[0]===id).map(x=>x[1]).join(", ")}`)}})();
 const JOURS="L M M J V S D".split(" "),dateDe=(n,o)=>dayDate(n).toLocaleDateString("fr-FR",{timeZone:"UTC",...o});
 // Une prise entre dans le carnet. Renvoie vrai quand l'espèce est nouvelle
 function garnit([,,id,m,n]){const p=load("prises",{}),a=p[id];p[id]=[(a?.[0]||0)+1,Math.max(a?.[1]||0,m),Math.max(a?.[2]||0,Prises.taille(Prises.DE(id),n)),a?.[3]||auj()];save("prises",p);return!a}
@@ -1258,6 +1276,8 @@ function carnet(mois){if(phase!=="carnet"){phase="carnet";run=null;montre("carne
  <h3>${trouvees.length?`${s1(trouvees.length,"perle")} sur ${Q.length}`:"Aucune perle"}</h3><div id="ecrin" aria-hidden="true">${[...THEMES,NOEL].flatMap(t=>Q.filter(q=>q.c===t)).map(q=>`<i ${perles[q.id]!=null?'class="vue"':""}></i>`).join("")}</div>
  ${trouvees.length?[...THEMES,NOEL].map(t=>{const l=trouvees.filter(q=>q.c===t);return l.length?`<details><summary><b>${t}</b><span class="p">${l.length}</span></summary>${l.map(q=>`<p class="perle">${esc(q.t)}\u00a0: <b>${esc(pearl(q).name)}.</b> ${esc(q.fact)}</p>`).join("")}</details>`:""}).join(""):"<p>Il y en a une par question, la réponse à 100 points. Celles que tu trouves restent ici.</p>"}
  <h3 id="hVivier">${especes?`${s1(especes,"poisson")} sur ${VIVIER.length}`:"Aucun poisson"}</h3><p id="fiche" aria-live="polite">${especes?"Touche un poisson.":"À plusieurs, le plus profond de chaque course en pêche un. Les tiens restent ici."}</p><div id="vivier">${VIVIER.map(e=>`<button data-e="${e.id}" aria-pressed="false" aria-label="${peches[e.id]?esc(e.nom):"Poisson à pêcher"}"></button>`).join("")}</div>`;vivier(peches);
+ // Les réponses apprises : de quoi agrandir la banque, avec ce que les joueurs disent vraiment
+ const su=Appris.liste();if(su.length){$("carnet").insertAdjacentHTML("beforeend",`<details id="su"><summary><b>Réponses apprises</b><span class="p">${su.length}</span></summary><p>Le jeu ne les connaissait pas. Tu peux copier la liste pour les faire ajouter pour de bon.</p>${Appris.texte(su).map(t=>`<p>${esc(t)}</p>`).join("")}<button id="copieSu">Copier la liste</button></details>`);$("copieSu").onclick=e=>copieTexte(e.currentTarget,"Abysse, réponses à ajouter\n"+Appris.texte(su).join("\n"))}
  $("carnet").scrollTop=haut;const choisir=()=>{const p=points(jourVu),numero=`Plongée nº ${jourVu-DAY1+1}, ${dateDe(jourVu,{weekday:"long",day:"numeric",month:"long"})}`,encours=(jourVu===n?Moi.run:Moi.vieux)?.day===jourVu;
   $("jour").textContent=`${numero}. ${p!=null?`${fmt(p*10)} m${faits[jourVu]==null?", rattrapée":""}.`:encours?"En cours.":jourVu===n?"Elle t'attend.":"Manquée, mais tu peux la rattraper."}`;$("refaire").textContent=p!=null?"Revoir":encours?"Reprendre":"Plonger";$("refaire").hidden=p!=null&&!revoir(jourVu)};
  choisir();$("mois").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;jourVu=+b.dataset.j;$("mois").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const p=points(jourVu);p==null?Son.sourd():Son.corde(5-RANKS.findIndex(r=>p>=r[0]),.6);choisir()};
@@ -1273,10 +1293,10 @@ const revoir=j=>{if(Moi.last?.day===j)return Moi.last;const x=load("journal",{})
 <script>
 // À deux sur le même téléphone : chacun répond en secret à la même question, puis les deux réponses coulent.
 // Même réponse : personne ne coule. Rien n'est compté dans le carnet, sauf le poisson pêché.
-// La prise et la page de résultat, plus bas, servent aussi à la course en ligne (course.js).
+// Le vote, la prise et la page de résultat, plus bas, servent aussi à la course en ligne (course.js).
 const Duo=(()=>{
 const NOMS=["Bâbord","Tribord"];let j=null,ordre=[0,1],rang=0,lot=Concours.neuf(),prise=null,touche=null;
-const nom=r=>NOMS[r.duo-1],pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/4:ms)),numero=()=>Math.max(1,Math.min(7,j[ordre[0]].res.length+(rang?0:1)));
+const nom=r=>NOMS[r.duo-1],pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/4:ms)),lire=ms=>new Promise(f=>setTimeout(f,ms)),numero=()=>Math.max(1,Math.min(7,j[ordre[0]].res.length+(rang?0:1)));
 function commence(premier=0,meme,suite){if(!suite)lot=Concours.neuf();lot=Concours.ouvre(lot);Mer.debarque();const bis=meme&&j?{bis:1,deja:dejaDonnees(j)}:{},ids=bis.bis?j[0].ids:freeIds("",Moi.recent,auj());vues(ids);garde();j=[1,2].map(d=>({day:0,duo:d,theme:"",ids,res:[],...bis}));ordre=[premier,1-premier];Son.plonge();tour(0,true)}
 // Le téléphone change de main
 function tour(k,debut){rang=k;run=j[ordre[k]];const autre=NOMS[ordre[1-k]];phase="tour";$("tourNum").textContent=`Question ${numero()} sur 7`;$("tourNom").textContent=`À ${nom(run)}`;
@@ -1284,12 +1304,15 @@ function tour(k,debut){rang=k;run=j[ordre[k]];const autre=NOMS[ordre[1-k]];phase
  montre("tour");profondeur(total(run)*10);Mer.question(total(run)*10,0,0,run.bis);Mer.rien(hauteur("tour"));if(!debut)Son.corde(k?3:2,.5);if(souris)$("tourOk").focus({preventScroll:true})}
 // Une réponse arrive : on la garde secrète jusqu'à ce que les deux aient joué
 function recoit(x){phase="drop";$("ans").blur();scrollTo(0,0);Mer.peur(false);run.res.push(x);Son.lampe();rang?revele():tour(1)}
-async function revele(){const[a,b]=j.map(r=>r.res.at(-1)),meme=a.t>=0&&b.t>=0&&a.name===b.name;if(meme)a.p=b.p=0;$("sur").hidden=true;
- if(!meme)for(const k of ordre){const x=j[k].res.at(-1);if(x.t<0)continue;run=j[k];const z=(total(run)-x.p)*10;montre("drop");profondeur(z);Mer.question(z,innerHeight*.42,0,run.bis);await pause(650);if(!j||phase!=="drop")return;Son.lache();await Mer.lacher(x.name,x.t,z);if(!j||phase!=="drop")return;profondeur(total(run)*10);Son.arrive(x.t);await pause(1500);if(!j||phase!=="drop")return}
+async function revele(){const l=j,[a,b]=j.map(r=>r.res.at(-1)),q=byId[j[0].ids[j[0].res.length-1]],meme=a.t>=0&&b.t>=0&&a.name===b.name||a.t===VOTE&&b.t===VOTE&&nue(q,a.name)===nue(q,b.name);if(meme)for(const x of[a,b]){x.p=0;if(x.t===VOTE)x.t=ACCEPTE}$("sur").hidden=true;
+ if(!meme)for(const k of ordre){const x=j[k].res.at(-1);if(x.t===VOTE){await tranche(x,k,q);if(j!==l||phase!=="drop")return}if(x.t<0)continue;run=j[k];const z=(total(run)-x.p)*10;montre("drop");profondeur(z);Mer.question(z,innerHeight*.42,0,run.bis);await pause(650);if(!j||phase!=="drop")return;Son.lache();await Mer.lacher(x.name,x.t,z);if(!j||phase!=="drop")return;profondeur(total(run)*10);Son.arrive(x.t);await pause(1500);if(!j||phase!=="drop")return}
  else Son.perdu();
- const[A,B]=j.map(total),n=a.p===0&&b.p===0&&!meme;phase="duel";montre("duel");for(const[l,x,i]of[["A",a,0],["B",b,1]]){$("nom"+l).textContent=NOMS[i];$("mot"+l).textContent=x.t<0?"Pas de réponse":x.name;$("pt"+l).textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("pt"+l).style.color=$("mot"+l).style.color=x.t<0||meme?"":TIERS[x.t].c}
+ const[A,B]=j.map(total),n=a.p===0&&b.p===0&&!meme;phase="duel";montre("duel");for(const[l,x,i]of[["A",a,0],["B",b,1]]){$("nom"+l).textContent=NOMS[i];$("mot"+l).textContent=dite(x,"Pas de réponse");$("pt"+l).textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("pt"+l).style.color=$("mot"+l).style.color=x.t<0||meme?"":TIERS[x.t].c}
  $("duelMot").textContent=(meme?"Même réponse, personne ne coule. ":n?"Rien ne coule. ":"")+(A===B?`Vous êtes à égalité, à ${fmt(A*10)} m.`:`${NOMS[A>B?0:1]} mène de ${fmt(Math.abs(A-B)*10)} m.`);
  const fin=j[0].res.length===7;$("duelOk").textContent=fin?"Remonter":"Question suivante";$("duelOk").dataset.f=fin?"↑":"↓";profondeur(total(run)*10);Mer.rejoindre(total(run)*10,hauteur("duel"));if(souris)$("duelOk").focus({preventScroll:true})}
+// Une réponse que le jeu ne connaît pas : l'autre joueur dit si elle compte
+const jury=()=>`${NOMS[2-run.duo]} décidera`,dite=(x,rien="Rien")=>x.t>=0?x.name:x.v&&x.name?`${x.name}, refusée`:rien;
+const tranche=(x,k,q)=>new Promise(r=>{run=j[k];phase="vote";carte({q,nom:x.name,mot:`Réponse de ${NOMS[k]}. À ${NOMS[1-k]} de dire si elle compte.`,choix(v){if(phase!=="vote")return;Object.assign(x,{v:true,t:v?ACCEPTE:-1,p:v?PTS[ACCEPTE]:0});if(v)Appris.ajoute(q.id,x.name,ACCEPTE);else Son.non();phase="drop";r()}});profondeur(total(run)*10);Mer.question(total(run)*10,0,0,run.bis);Mer.rien(hauteur("vote"))});
 async function suivant(){if(phase!=="duel")return;if(j[0].res.length<7){ordre=ordre.reverse();return tour(0)}
  const l=j,vif=()=>j===l&&["prise","rise"].includes(phase),z=l.map(r=>total(r)*10),g=z[0]>z[1]?0:z[1]>z[0]?1:null;phase="rise";montre("");lot=Concours.ajoute(lot,{n:lot.n+1+Math.floor(Math.random()*1e6),...(g==null?{}:{id:String(g),nom:NOMS[g],m:z[g]})});prise=g==null?null:lot.p.at(-1);
  Mer.flottille(...NOMS,...z);if(prise){await peche({x:prise,nom:NOMS[g],qui:g?"t":"",vif});if(!vif())return}phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterTous(enTete(),fmt(z[0])+" m",{t:fmt(z[1])+" m"});if(vif())bilanDuo()}
@@ -1297,6 +1320,12 @@ const enTete=()=>Math.round(Math.max(marge().haut+150,Math.min(230+marge().haut,
 function bilanDuo(){const[A,B]=j.map(total),g=A>=B?0:1,y=enTete(),gens=NOMS.map((nom,i)=>({id:String(i),nom})),sacre=!!prise&&Concours.gagnant(lot)===prise[0];
  page({haut:y+78-marge().haut,tete:"À deux",titre:A===B?"Égalité parfaite":`${NOMS[g]} gagne${sacre?" le concours":""}`,dire:`${A===B?A?"Le poisson s'échappe.":"Rien n'a mordu.":sacre?"":`${fmt(Math.abs(A-B)*10)} m plus bas que ${NOMS[1-g]}.`} ${Concours.dire(lot,gens)}`.trim(),noms:NOMS,j,nu:1,tableau:tableau(prise,lot,gens),encore:m=>commence(A===B?0:1-g,m,true),sortir(){j=null;home()}});
  Mer.salon(y,NOMS[0],true);Mer.equipage([{id:"t",nom:NOMS[1]}]);gens.forEach((x,i)=>Mer.charge(i?"t":"",Concours.prises(lot,x.id),Concours.fanions(lot,x.id)));const l=j;if(!prise)Son.sourd();else if(sacre)setTimeout(()=>j===l&&phase==="end"&&Son.sacre(),1500)}
+// La carte d'une réponse au vote : la question, le mot, de qui il vient. Avec choix, on y répond par oui ou non ; un doigt déjà parti sur la carte d'avant ne compte pas
+function carte({q,nom,mot,choix}){const s=$("vote");for(const[b,t]of[["vQ",q.t],["vRep",nom],["vMot",mot]])$(b).textContent=t;$("vVoix").hidden=$("vDit").hidden=!!choix;$("vChoix").hidden=!choix;s.hidden=true;void s.offsetWidth;montre("vote");
+ if(!choix)return;const t0=performance.now();for(const[b,v]of[["vOui",1],["vNon",0]])$(b).onclick=()=>{if(performance.now()-t0>350)choix(v)};Son.demande();try{navigator.vibrate?.(30)}catch{}}
+// Le dépouillement : les voix une par une, puis le verdict. Il faut le temps de lire, même quand les animations sont réduites. voix : [[prénom, oui ou non]…]
+async function depouille({q,nom,mot,voix,dit,couleur,vite,vif}){carte({q,nom,mot});const l=voix.map(([n,v])=>{const e=document.createElement("span"),c=document.createElement("i");c.className=v?"oui":"";e.append(n,c);return e}),d=$("vDit");$("vVoix").replaceChildren(...l);$("vVoix").hidden=!l.length;d.textContent=dit;d.style.color=couleur;d.classList.remove("vu");
+ await lire(750*vite);for(const[n,e]of l.entries()){if(!vif())return;e.classList.add("vu");voix[n][1]?Son.corde(3,.5):Son.sourd();await lire(560*vite)}if(vif())d.classList.add("vu")}
 // Le plus profond a une touche : le poisson sort du noir et mord, puis on lit ce que c'est. Toucher l'eau déplace la lumière et laisse plus de temps.
 // Sinon, on remonte tout seul après neuf secondes : en ligne, les autres attendent. x : la prise (concours.js). qui : le bateau d'un autre, ou rien si c'est le mien
 function peche({x,moi,nom,qui,vif}){const[,,id,m,n]=x,e=Prises.DE(id),s=$("prise"),neuve=(moi||moi==null)&&garnit(x);phase="prise";$("pQui").textContent=`${moi?"Tu pêches":nom+" pêche"} à ${fmt(m)} m`;$("pNom").textContent=e.nom;$("pDit").textContent=`${Prises.long(Prises.taille(e,n))}. ${e.dit}${neuve?" Nouveau dans ton carnet.":""}`;
@@ -1314,12 +1343,12 @@ function page(o){const{j,noms,plus=[0,0],courts}=o,foule=j.length>2,el=$("end"),
  <p style="font-size:22px">${o.titre}</p><p>${o.dire}</p>
  <div class="ligne actes"><button class="go" id="encore">Nouvelles questions</button><button class="alt" id="meme">Mêmes questions</button></div><p id="voeu" aria-live="polite">${BIS}</p>${o.tableau||o.suite?`<div id="tableau">${o.suite?`<p>${esc(o.suite)}</p>`:""}${o.tableau||""}</div>`:""}
  <div class="deuxprofils${foule?" foule":""}">${j.map(cote).join("")}</div><button id="air" style="margin-bottom:14px">Réécouter la plongée</button>
- ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]||vide);return`<details>${foule?`<summary class="foule"><small>${esc(k.t)}</small>${x.map((v,n)=>`<i>${esc(courts[n])}</i><span>${v.t<0?"Rien":esc(v.name)}</span><span style="color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</span>`).join("")}</summary>`:`<summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${v.t<0?"Rien":esc(v.name)}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary>`}<p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}${foule?"":`<p id="bas">En haut, les réponses de ${esc(noms[0])}. En dessous, celles de ${esc(noms[1])}.</p>`}`;
+ ${j[0].ids.map((id,i)=>{const k=byId[id],p=pearl(k),x=j.map(r=>r.res[i]||vide);return`<details>${foule?`<summary class="foule"><small>${esc(k.t)}</small>${x.map((v,n)=>`<i>${esc(courts[n])}</i><span>${esc(dite(v))}</span><span style="color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</span>`).join("")}</summary>`:`<summary style="align-items:flex-end"><span><small>${esc(k.t)}</small>${x.map(v=>`<b style="display:block">${esc(dite(v))}</b>`).join("")}</span><span class="p" style="text-align:right"><small>&nbsp;</small>${x.map(v=>`<b style="display:block;color:${v.t<0?"inherit":TIERS[v.t].c}">${v.p}</b>`).join("")}</span></summary>`}<p class="perle"><b>${x.some(v=>v.t===5)?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p></details>`}).join("")}${foule?"":`<p id="bas">En haut, les réponses de ${esc(noms[0])}. En dessous, celles de ${esc(noms[1])}.</p>`}`;
  // Un bonus s'ajoute au profil comme une huitième marche
  el.scrollTop=0;const M=Math.max(...pts,60),C=plus.some(Boolean)?8:7,T=foule?104:144,svg=[...el.querySelectorAll(".deuxprofils svg")];svg.forEach((e,i)=>{const w=e.clientWidth/C;let y=0;e.innerHTML=[...j[i].res,...(plus[i]?[{t:9,p:plus[i]}]:[])].map((x,k)=>{const a=Math.round(y/2)*2+2,b=Math.round((y+=x.p/M*T)/2)*2+2,X=Math.round(k*w/2)*2,c=x.t===9?"#ece8da":x.t<0||!x.p?"rgba(236,232,218,.6)":TIERS[x.t].c;return`<g class="non"><path d="M${X} ${a}V${b}" stroke="${c}" stroke-width="4"/><path d="M${X} ${b}H${Math.round((k+1)*w/2)*2}" stroke="${c}" stroke-width="2" stroke-dasharray="2 4"/></g>`}).join("")});
  const air=()=>{airs.forEach(clearTimeout);airs=[];const g=svg.map(e=>[...e.querySelectorAll("g")]);g.flat().forEach(e=>e.classList.add("non"));g.forEach((l,i)=>l.forEach((e,k)=>airs.push(setTimeout(()=>{const x=j[i].res[k];e.classList.remove("non");!x?Son.lampe():x.t<0||!x.p?Son.sourd():Son.corde(x.t,.5)},260+k*360+i*180))))};air();
  const part=f=>()=>{airs.forEach(clearTimeout);f()};$("pont").onclick=e=>e.target.closest("button")||Mer.tape(e.clientX,e.clientY);$("air").onclick=air;$("ferme").onclick=part(o.sortir);$("encore").onclick=part(()=>o.encore(false));$("meme").onclick=part(()=>o.encore(true))}
-return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo,page,peche,tableau,enTete,touche:()=>touche?.(),_test:()=>({lot,prise})}})();
+return{nom,commence,recoit,suivant,pret(){if(phase==="tour")demande()},bilanDuo,page,peche,tableau,enTete,jury,carte,depouille,lire,touche:()=>touche?.(),_test:()=>({lot,prise})}})();
 </script>
 <script>
 // La liaison entre deux téléphones. Pas de serveur à nous : des relais publics gratuits (MQTT), tous à la fois, pour qu'une panne ne coupe rien.
@@ -1355,7 +1384,7 @@ return{ouvre,alea}})();
 // Pas d'arbitre : chaque téléphone envoie tout ce qu'il a joué, et tous font le même calcul. Chargé seulement dans l'appli (assemble.cjs).
 const Course=(()=>{
 // Deux téléphones ne jouent ensemble que s'ils ont le même jeu : les mêmes messages, et autant de questions
-const BONUS=500,VERSION="4-"+Q.length,PLACES=4,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,OUBLI=45000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
+const BONUS=500,VERSION="5-"+Q.length,PLACES=4,LETTRES="BCDFGHJKLMNPRSTVWXZ",SILENCE=9000,OUBLI=45000,ici=()=>Date.now(),pause=ms=>new Promise(f=>setTimeout(f,matchMedia("(prefers-reduced-motion:reduce)").matches?ms/5:ms));
 const ADRESSE=location.protocol==="https:"?location.origin+location.pathname:"https://rotorrrrr.github.io/abysse/";
 // etape : choix, code, attente (personne d'autre), ensemble, pret, depart, course, fini, monte, bilan
 let etape="",fil=null,code="",id="",num=0,relais=0,ouvertA=0,place=false,ecart=null,eveilA=0,voeu="",force=false,pretA=0,depart=null,P=null,bat=0,envoiA=0,plusTard=0,suite=0,copieA=0,ecran=null,note="";
@@ -1379,7 +1408,7 @@ const eau=()=>quai(),haut=()=>Math.round(marge().haut)+62;
 // --- La liaison ---
 function envoie(){clearTimeout(plusTard);plusTard=0;if(!fil)return;envoiA=ici();const c=chef();fil.envoie({v:VERSION,q:id,k:++num,h:c?1:0,nom:monNom(),c:envoiA,voeu,z:force?1:0,b:occupe()?1:0,
  ...(salle?{s:salle}:{}),...(lot.n&&!occupe()?{w:lot}:{}),...(c?{e:Object.fromEntries(autres().map(g=>[g.id,[g.c,envoiA-g.vu]])),...(depart?{d:{n:depart.n,g:depart.g,ids:depart.ids,qui:depart.qui,dans:depart.t0-envoiA,...(envoiA<depart.t0+2e4?{w:depart.w,...(depart.deja?{deja:depart.deja}:{})}:{})}}:{})}:{}),
- ...(P?{n:P.n,r:P.moi.res.map(x=>[x.t,x.t<0?"":x.name]),l:P.l,x:P.x,t:envoiA-P.t0,f:P.f}:{}),...(!c&&!P?{vu:Moi.recent}:{})})}
+ ...(P?{n:P.n,r:P.moi.res.map(x=>x.v||x.d!=null?[(x.v?x.t>=0:x.d)?ACCEPTE:-1,x.name,1]:[x.t,x.t===-1?"":x.name]),y:P.y,u:["depart","course","fini"].includes(etape)?0:1,l:P.l,x:P.x,t:envoiA-P.t0,f:P.f}:{}),...(!c&&!P?{vu:Moi.recent}:{})})}
 // Les lettres tapées font bouger mon hameçon chez les autres : pas plus de quatre envois par seconde
 const bientot=()=>{if(!plusTard)plusTard=setTimeout(envoie,Math.max(0,240-(ici()-envoiA)))};
 const occupe=()=>["depart","course","fini","monte"].includes(etape);
@@ -1390,9 +1419,9 @@ async function branche(c,h,qui){coupe();code=c;id=qui||Ligne.alea(8,"abcdefghijk
 const retiens=h=>save("salon",{code,hote:h,id,quand:Date.now()});
 function coupe(){clearInterval(bat);clearTimeout(plusTard);clearTimeout(suite);plusTard=0;const f=fil;fil=null;if(f){f.envoie({v:VERSION,q:id,k:++num,h:chef()?1:0,part:1});setTimeout(()=>f.ferme(),500)}salle=depart=P=null;gens=new Map;lot=Concours.neuf();voeu=id=code="";force=tient=place=false;ecran?.release?.().catch(()=>{});ecran=null;save("salon",null)}
 // Le temps passé en veille ne compte pas : les autres ne se sont pas tus, c'est moi qui dormais
-function reveil(){const d=ici()-eveilA;eveilA=ici();if(d>2500)for(const g of gens.values())g.vu=Math.min(eveilA,g.vu+d)}
+function reveil(){const d=ici()-eveilA;eveilA=ici();if(d>2500){for(const g of gens.values())g.vu=Math.min(eveilA,g.vu+d);if(P?.urne)P.urne+=d}}
 function tic(){reveil();if(ici()-envoiA>1100)envoie();let bouge=false;for(const g of gens.values())if(present(g)&&perdu(g)!==!!g.muet){g.muet=!g.muet;bouge=true;if(g.muet)fil.reveille()}
- const s=salle;range();releve();if(bouge||salle!==s){recale();maj()}else if(etape==="attente"||etape==="pret"||ecart)affiche();accord()}
+ const s=salle;range();releve();if(bouge||salle!==s){recale();maj()}else if(etape==="fini")maj();else if(etape==="attente"||etape==="pret"||ecart)affiche();accord()}
 const vit=x=>present(gens.get(x))&&!perdu(gens.get(x));
 function pose(t,l){const c=chef();salle={t,l};if(l.includes(id))place=true;if(chef()!==c)retiens(!c)}
 // La liste la plus récente l'emporte. À égalité, la même pour tout le monde
@@ -1474,7 +1503,7 @@ async function invite(){const url=ADRESSE+"?r="+code,text=`Viens jouer avec moi 
 // --- La course ---
 const milieu=()=>{const b=$("res").hidden?haut()+60:$("res").offsetTop+$("res").offsetHeight,v=vue();return Math.round(Math.max(Math.min(b+130,v-44),(b+v)/2))};
 function lance(d){lot=d.w||lot;const deja=d.g==="meme"?d.deja||(P?dejaDonnees(joueurs()):[]):null;clearTimeout(suite);run={day:0,ligne:1,theme:"",ids:d.ids,res:[],...(deja?{bis:1,deja}:{})};
- P={n:d.n,ids:d.ids,qui:d.qui,t0:d.t0,l:0,x:0,f:null,sans:false,prem:null,moi:run,eux:d.qui.filter(x=>x!==id).map(x=>{if(!gens.has(x))gens.set(x,{id:x,k:0,c:0,vu:ici(),nom:"",voeu:"",recent:[],n:0});return{id:x,nom:gens.get(x).nom||(d.qui.length>2?"Joueur "+(d.qui.indexOf(x)+1):"L'autre"),ids:d.ids,res:[],l:0,x:0,t:0,f:null,hors:false}})};
+ P={n:d.n,ids:d.ids,qui:d.qui,t0:d.t0,l:0,x:0,f:null,y:{},urne:0,la:0,carte:"",sans:false,prem:null,moi:run,eux:d.qui.filter(x=>x!==id).map(x=>{if(!gens.has(x))gens.set(x,{id:x,k:0,c:0,vu:ici(),nom:"",voeu:"",recent:[],n:0});return{id:x,nom:gens.get(x).nom||(d.qui.length>2?"Joueur "+(d.qui.indexOf(x)+1):"L'autre"),ids:d.ids,res:[],y:{},l:0,x:0,t:0,f:null,hors:false}})};
  const c=brefs(P.eux.map(e=>e.nom),P.eux.length>2?3:P.eux.length>1?4:12);P.eux.forEach((e,i)=>e.court=c[i]);vues(d.ids);garde();voeu="";force=false;etape="depart";affiche();const p=P;let s=0,jete=false;const top=()=>{if(P!==p||etape!=="depart")return;const r=p.t0-ici(),n=Math.ceil((r-800)/1e3);if(r<=0){etape="course";Mer.ecris("");$("rival").hidden=false;demande(true);return maj()}
   if(n>0&&n<4&&n!==s){s=n;Mer.ecris(String(n),innerHeight<700?6:8,true);Son.coeur(n)}else if(n<=0&&!jete){jete=true;Mer.ecris("");Mer.jette();Son.lance()}setTimeout(top,Math.min(40,r))};top()}
 // Le plus profond pêche le poisson, mais qui a quitté la course sans la finir ne peut pas la gagner
@@ -1483,29 +1512,61 @@ const joueurs=()=>[P.moi,...P.eux],absent=e=>!present(gens.get(e.id))||e.hors,mu
 // Le premier à finir, mesuré depuis le même départ : 0 c'est moi, puis les autres. null : quelqu'un a peut-être fini avant, on ne sait pas encore
 const premier=()=>{const l=[{id,f:P.f,t:ici()-P.t0,moi:1},...P.eux],c=l.filter(x=>x.f!=null).sort((a,b)=>a.f-b.f||P.qui.indexOf(a.id)-P.qui.indexOf(b.id))[0];return c&&l.every(x=>x===c||x.f!=null||x.t>=c.f||!x.moi&&(P.sans||absent(x)))?l.indexOf(c):null};
 const fond=i=>total(joueurs()[i])*10+(P.prem===i?BONUS:0),flotte=()=>Mer.equipage(P.eux.map((e,i)=>({...e,m:fond(i+1)})).filter(e=>!absent(e)));
-function lit(r){return(Array.isArray(r)?r:[]).slice(0,7).map(x=>{const t=Number.isInteger(x?.[0])&&x[0]>=0&&x[0]<6?x[0]:-1;return{t,p:t<0?0:PTS[t],name:t<0?"":String(x[1]??"").slice(0,70),raw:""}})}
+// Une réponse : [palier, mot], et un troisième champ quand les autres ont tranché
+function lit(r){return(Array.isArray(r)?r:[]).slice(0,7).map(x=>{const v=!!x?.[2],t=Number.isInteger(x?.[0])&&x[0]>=VOTE&&x[0]<6?x[0]:-1;return{t,p:t<0?0:PTS[t],name:t===-1&&!v?"":String(x[1]??"").slice(0,70),raw:"",...(v?{v}:{})}})}
 function joue(e,o){const n=e.res.length,r=lit(o.r);if(r.length<n)return;
+ // Une réponse au vote ne change que devant tout le monde, au dépouillement : son verdict attend (d)
+ r.forEach((x,i)=>{const a=e.res[i];if(a&&(a.v||a.t===VOTE)){if(x.v)a.d??=x.t>=0;r[i]=a}else if(x.v){r[i]={t:VOTE,p:0,name:x.name,raw:"",d:x.t>=0}}});
+ e.haut=!!o.u;for(const k in o.y||{})if(/^[0-3]\.[0-6]$/.test(k))e.y[k]=o.y[k]?1:0;
  e.t=Math.max(e.t,+o.t||0);if(r.length===7&&Number.isFinite(o.f)&&e.f==null){e.f=o.f;envoie()}e.res=r;if(o.x>e.x)Mer.autreRate(e.id);else if(o.l>e.l)Mer.autreLettre(e.id);e.l=+o.l||0;e.x=+o.x||0;
- if(r.length>n){const d=r.at(-1);d.t<0?Mer.autreRate(e.id):Mer.autre(e.id,fond(P.eux.indexOf(e)+1),d.t,e.f!=null)}maj()}
+ if(r.length>n){const d=r.at(-1),z=fond(P.eux.indexOf(e)+1);if(d.t===-1)Mer.autreRate(e.id);if(d.t!==-1||e.f!=null)Mer.autre(e.id,z,d.t<0?null:d.t,e.f!=null)}maj()}
+// --- Le vote : une réponse que le jeu ne connaît pas attend la fin de la course. Ceux qui ont fini votent en attendant les autres ---
+// Le téléphone de celui qui l'a donnée compte les voix, et tous lisent le même verdict chez lui. k : « joueur.question », la même clé partout
+const cle=(r,j,i)=>P.qui.indexOf(j?r.id:id)+"."+i,auVote=l=>l.sort((a,b)=>a.i-b.i||(a.k<b.k?-1:1)),mises=()=>joueurs().flatMap((r,j)=>r.res.flatMap((x,i)=>x.t===VOTE?[{r,j,x,i,k:cle(r,j,i)}]:[])),ouvertes=()=>auVote(mises().filter(o=>o.x.d==null&&!(o.j&&absent(o.r)))),cartes=()=>ouvertes().filter(o=>o.j&&P.y[o.k]==null);
+// À égalité, ou sans aucune voix, la réponse compte
+const voix=k=>[...P.eux.filter(e=>e.y[k]!=null).map(e=>[e.nom,e.y[k]]),...(P.y[k]==null?[]:[["Toi",P.y[k]]])],pour=k=>{const v=voix(k);return v.filter(x=>x[1]).length*2>=v.length};
+// Qui est remonté sans attendre ne votera plus
+const votera=(e,k)=>!absent(e)&&!e.haut&&e.y[k]==null;
+// Plus personne ne joue : je tranche mes réponses dès que tous ont voté. Qui tarde trop est compté comme d'accord
+function compte(){const l=ouvertes(),n=ici();let fait=false;if(!l.length)return;P.urne||=n+Math.min(45e3,12e3+8e3*l.length);
+ for(const o of l)if(o.j?P.sans:P.sans||n>P.urne||!P.eux.some(e=>votera(e,o.k)&&!muet(e))){o.x.d=pour(o.k);fait=true}if(fait)envoie()}
+function vote(k,v){if(!P||etape!=="fini"||P.carte!==k)return;P.y[k]=v;v?Son.corde(3,.5):Son.sourd();envoie();maj()}
+// Qui a dit la même chose que moi ne me pose pas la question
+function accordees(){for(const o of cartes()){const m=P.moi.res[o.i],q=byId[P.ids[o.i]];if(m?.t===VOTE&&nue(q,m.name)===nue(q,o.x.name))P.y[o.k]=1}}
+// Les voix une par une, puis le verdict. Une réponse acceptée coule devant tout le monde : le gagnant peut encore changer
+async function depouille(vif){const l=auVote(mises()),v=l.filter(o=>o.x.d!=null),vite=v.length>6?.45:v.length>3?.6:1;for(const o of l)if(o.x.d==null)Object.assign(o.x,{t:-1,name:"",v:true});
+ for(const{r,j,x,i,k}of v){const q=byId[P.ids[i]],z=fond(j),s=voix(k),m=PTS[ACCEPTE]*10;Mer.attente(fond(0),milieuFini(),j?0:9);if(j)Mer.regarde(r.id);
+  const lu=Duo.depouille({q,nom:x.name,mot:j?`Réponse ${lie("de",bas1(r.nom))}.`:"Ta réponse.",voix:s,dit:x.d?`${s.length?"Acceptée":"Personne n'a dit non"}, +${m}\u00a0m${j?` pour ${bas1(r.nom)}`:""}.`:"Refusée.",couleur:x.d?TIERS[ACCEPTE].c:"#ffb09d",vite,vif});cadre();await lu;if(!vif())return;
+  Object.assign(x,{v:true,t:x.d?ACCEPTE:-1,p:x.d?PTS[ACCEPTE]:0});if(x.d)Appris.ajoute(q.id,x.name,ACCEPTE);maj();
+  if(j)x.d?Mer.autre(r.id,fond(j),ACCEPTE,true):(Mer.autreRate(r.id),Son.non());else if(!x.d)Son.perdu();else{await Duo.lire(1000*vite);if(!vif())return;montre("drop");Son.lache();await Mer.lacher(x.name,ACCEPTE,z,milieuFini());if(!vif())return;Son.arrive(ACCEPTE);profondeur(fond(0));Mer.rejoindre(fond(0),milieuFini())}
+  await Duo.lire(1700*vite);if(!vif())return}}
 // Tout ce qui dépend des autres : le bonus, leurs lignes en haut de l'écran, l'attente, la fin
 function maj(){if(["choix","code","attente","ensemble","pret","depart"].includes(etape))return affiche();if(!P)return;const duel=P.eux.length<2;
  if(P.prem==null&&(P.prem=premier())!=null&&P.prem){const e=P.eux[P.prem-1];Mer.autre(e.id,fond(P.prem),null,true);Son.lampe();if(etape==="course"&&phase==="ask"&&!$("msg").textContent)dit(`${e.nom} a fini, +${BONUS}\u00a0m.${e.nom.length<10?" Coule plus bas\u00a0!":""}`)}
- const R=$("rival"),trois=P.eux.length>2,noms=duel?P.eux.map(e=>e.nom):brefs(P.eux.map(e=>e.nom),trois?3:6),h=P.eux.map((e,i)=>{const m=fond(i+1),z=absent(e)?duel?"a quitté":"×":muet(e)?duel?"hors réseau":"…":duel?fmt(m)+" m":trois&&innerWidth<390?m:fmt(m),nom=`<span>${esc(noms[i])}</span><b>${z}</b>`,pts=`<div class="pts">${points(e)}</div>`;return duel?nom+pts:`<div class="col${absent(e)?" parti":""}"><p>${nom}</p>${pts}</div>`}).join("");R.classList.toggle("flotte",!duel);if(R.dataset.h!==h){R.dataset.h=h;R.innerHTML=h}
+ const R=$("rival"),trois=P.eux.length>2,noms=duel?P.eux.map(e=>e.nom):brefs(P.eux.map(e=>e.nom),trois?3:6),h=P.eux.map((e,i)=>{const m=fond(i+1),z=absent(e)?duel?"a quitté":"×":muet(e)?duel?"hors réseau":"…":duel?fmt(m)+" m":trois&&innerWidth<390?m:fmt(m),nom=`<span>${esc(noms[i])}</span><b>${z}</b>`,pts=`<div class="pts">${points(e)}</div>`;return duel?nom+pts:`<div class="col${absent(e)?" parti":""}"><p>${nom}</p>${pts}</div>`}).join("");R.classList.toggle("flotte",!duel);if(R.dataset.h!==h&&!(R.dataset.dit&&performance.now()-sur<3500)){delete R.dataset.dit;R.dataset.h=h;R.innerHTML=h}
  if(etape==="course"||etape==="fini")flotte();if(etape==="bilan")return voeux();if(etape!=="fini")return;
- const reste=P.eux.filter(e=>e.f==null&&!absent(e)),vus=reste.filter(e=>!muet(e)),fini=P.sans||!reste.length&&P.eux.some(e=>e.f!=null),q=e=>`la question\u00a0${Math.min(7,e.res.length+1)}`;prime();
- $("sTitre").hidden=false;$("sTitre").textContent=P.prem===0?"Fini en tête":"Tout en bas";$("sMot").textContent=(P.prem===0?`+${BONUS}\u00a0m. `:"")+(fini?P.eux.some(e=>!absent(e))?"On remonte ensemble.":"On remonte.":vus.length?vus.map((e,i)=>i?`${e.nom} à ${q(e)}`:`${e.nom} en est à ${q(e)}`).join(", ")+".":reste.length?accorde(reste.map(e=>e.nom),"a perdu le réseau. Ça peut revenir.","ont perdu le réseau. Ça peut revenir."):duel?`${P.eux[0].nom} a quitté la course.`:"Tout le monde a quitté la course.");
- $("sOk").hidden=fini||vus.length>0;$("sOk").textContent="Remonter sans attendre";$("sOk").dataset.f="↑";if(fini)remonte()}
+ // Ceux qu'on attend encore : ils jouent, puis ils votent, puis leur téléphone compte les voix
+ const courent=P.eux.filter(e=>e.f==null&&!absent(e));accordees();if(P.sans||!courent.length)compte();
+ const l=ouvertes(),votent=P.eux.filter(e=>l.some(o=>o.r!==e&&votera(e,o.k))),reste=courent.length?courent:P.eux.filter(e=>votent.includes(e)||l.some(o=>o.r===e)),vus=reste.filter(e=>!muet(e)),fini=P.sans||!courent.length&&!l.length&&P.eux.some(e=>e.f!=null),scrutin=!fini&&!courent.length&&l.length>0;prime();
+ const q=e=>`la question\u00a0${Math.min(7,e.res.length+1)}`,miennes=l.filter(o=>!o.j).map(o=>o.x.name),lents=vus.filter(e=>votent.includes(e)).map(e=>e.nom);
+ $("sTitre").hidden=false;$("sTitre").textContent=scrutin?"Au vote":P.prem===0?"Fini en tête":"Tout en bas";if(performance.now()-sur>3500)$("sMot").textContent=(P.prem===0&&!scrutin?`+${BONUS}\u00a0m. `:"")+(fini?P.eux.some(e=>!absent(e))?"On remonte ensemble.":"On remonte.":vus.length?courent.length?vus.map((e,i)=>i?`${e.nom} à ${q(e)}`:`${e.nom} en est à ${q(e)}`).join(", ")+".":lents.length?`${accorde(lents,"vote","votent")}${miennes.length?` pour ou contre ${miennes.length>1?`tes ${miennes.length} réponses`:`«\u00a0${miennes[0]}\u00a0»`}`:""}.`:"On compte les voix.":reste.length?accorde(reste.map(e=>e.nom),"a perdu le réseau. Ça peut revenir.","ont perdu le réseau. Ça peut revenir."):duel?`${P.eux[0].nom} a quitté la course.`:"Tout le monde a quitté la course.");
+ $("sOk").hidden=fini||vus.length>0;$("sOk").textContent="Remonter sans attendre";$("sOk").dataset.f="↑";
+ // Une carte à la fois, après un instant pour voir où l'on est arrivé
+ const c=!fini&&ici()-P.la>(P.prem===0?2400:1500)?cartes()[0]:null;if((c?.k||"")!==P.carte){P.carte=c?.k||"";c?Duo.carte({q:byId[P.ids[c.i]],nom:c.x.name,mot:`Réponse ${lie("de",bas1(c.r.nom))}. Ça compte\u00a0?`,choix:v=>vote(c.k,v)}):montre("salon")}
+ if(phase==="attente")cadre();if(fini)remonte()}
 function prime(){if(P.prem!==0||P.fete||phase!=="attente")return;P.fete=true;Son.arrive(3);profondeur(fond(0));Mer.attente(fond(0),milieuFini())}
-const milieuFini=()=>Math.round((haut()+40+innerHeight-$("sBas").offsetHeight-18-marge().bas)/2);
+// En bas, l'image se cale au-dessus du texte, et s'efface dessous
+const cadre=()=>Mer.ancre(milieuFini(),0,$($("vote").hidden?"sBas":"vote").getBoundingClientRect().top);
+const milieuFini=()=>Math.round((haut()+40+innerHeight-$($("vote").hidden?"sBas":"vote").offsetHeight-18-marge().bas)/2);
 const rangs=z=>z.map(v=>1+z.filter(w=>w>v).length),monRang=()=>{const z=joueurs().map((_,i)=>fond(i)),r=rangs(z)[0];return r===1?"En tête":`${r}e sur ${z.length}`};
 // Ma réponse coule, puis la question suivante arrive toute seule. Le clavier reste ouvert : on enchaîne
 async function recoit(x,titre,mot){const r=run,p=P,z=total(r)*10;clearTimeout(suite);r.res.push(x);if(r.res.length===7)p.f=ici()-p.t0;envoie();perles();Mer.peur(false);$("sur").hidden=true;$("pied").hidden=false;phase="drop";$("res").hidden=true;montre("drop");
- const encore=()=>run===r&&P===p&&phase==="drop";if(x.t<0){Son.perdu();Mer.rien(milieu())}else{Son.lache();await Mer.lacher(x.name,x.t,z,milieu());if(!encore())return;Son.arrive(x.t);try{navigator.vibrate?.(x.t>3?[30,40,80]:25)}catch{}profondeur(z+x.p*10)}
+ const encore=()=>run===r&&P===p&&phase==="drop";if(x.t<0){x.t===VOTE?Son.demande():Son.perdu();Mer.rien(milieu())}else{Son.lache();await Mer.lacher(x.name,x.t,z,milieu());if(!encore())return;Son.arrive(x.t);try{navigator.vibrate?.(x.t>3?[30,40,80]:25)}catch{}profondeur(z+x.p*10)}
  if(r.res.length===7){await pause(x.t<0?500:900);return encore()&&arrivee()}
- phase="res";$("tier").textContent=titre;$("tier").style.color=$("gain").style.color=x.t<0?"":TIERS[x.t].c;$("gain").textContent=(x.p?"+":"")+fmt(x.p*10)+" m";$("mot").textContent=mot||(p.eux.length>1?monRang():"");montre("res");x.t<0?Mer.ancre(milieu()):Mer.rejoindre(z+x.p*10,milieu());suite=setTimeout(saute,mot?2300:1150)}
+ phase="res";$("tier").textContent=titre;$("tier").style.color=$("gain").style.color=x.t===-1?"":TIERS[x.t===VOTE?ACCEPTE:x.t].c;$("gain").textContent=x.t===VOTE?`${PTS[ACCEPTE]*10} m\u00a0?`:(x.p?"+":"")+fmt(x.p*10)+" m";$("mot").textContent=mot||(p.eux.length>1?monRang():"");montre("res");x.t<0?Mer.ancre(milieu()):Mer.rejoindre(z+x.p*10,milieu());suite=setTimeout(saute,mot?2300:1150)}
 function saute(){clearTimeout(suite);if(phase==="res"&&run?.ligne)demande()}
-function arrivee(){etape="fini";phase="attente";tient=false;$("ans").blur();$("sForm").hidden=$("sAlt").hidden=$("sSeul").hidden=$("sOk").hidden=$("sPars").hidden=true;$("sDit").textContent="";montre("salon");Mer.attente(total(run)*10,milieuFini());maj()}
-async function remonte(){if(etape!=="fini")return;etape="monte";const p=P,vif=()=>P===p&&etape==="monte";await pause(P.prem===0?2300:1300);if(!vif())return;
+function arrivee(){etape="fini";P.la=ici();phase="attente";tient=false;$("ans").blur();$("sForm").hidden=$("sAlt").hidden=$("sSeul").hidden=$("sOk").hidden=$("sPars").hidden=true;$("sDit").textContent="";montre("salon");Mer.attente(total(run)*10,milieuFini());maj()}
+async function remonte(){if(etape!=="fini")return;etape="monte";const p=P,vif=()=>P===p&&etape==="monte";await(mises().length?depouille(vif):pause(P.prem===0?2300:1300));if(!vif())return;
  const g=meneur(),e=g?P.eux[g-1]:null;lot=Concours.ajoute(lot,{n:p.n,...(g==null?{}:{id:e?e.id:id,nom:e?gens.get(e.id)?.nom||"":monNom(),m:fond(g)})});p.prise=lot.p.find(x=>x[4]===p.n)||null;
  if(p.prise){await Duo.peche({x:p.prise,moi:!e,nom:e?.nom,qui:e?e.id:"",vif});if(!vif())return}
  phase="rise";montre("");Son.plonge();Son.fond(-1);Son.remonte();await Mer.remonterTous(Duo.enTete(),fmt(fond(0))+" m",Object.fromEntries(P.eux.map((e,i)=>[e.id,fmt(fond(i+1))+" m"])));if(vif())bilan()}
@@ -1514,7 +1575,7 @@ async function remonte(){if(etape!=="fini")return;etape="monte";const p=P,vif=()
 function bilan(){etape="bilan";voeu="";tient=false;$("ans").blur();run=P.moi;const p=P,y=Duo.enTete(),l=joueurs(),n=l.length,z=l.map((_,i)=>fond(i)),k=cotes(),r=rangs(k),noms=[monNom()||"Toi",...P.eux.map(e=>e.nom)],ordre=z.map((_,i)=>i);if(n>2)ordre.sort((a,b)=>k[b]-k[a]||a-b);
  const tete=ordre.filter(i=>r[i]===1),seul=tete.length<2,g=tete[0],reste=ordre.filter(i=>i!==g&&k[i]>=0),second=ordre.filter(i=>r[i]===2&&k[i]>=0),sacre=!!p.prise&&Concours.gagnant(lot)===p.prise[0],prem=P.prem===0?`Tu as fini en premier, +${BONUS}\u00a0m.`:P.prem?`${P.eux[P.prem-1].nom} a fini en premier, +${BONUS}\u00a0m.`:"";
  const titre=!seul?n>2?`${liste(tete.map(i=>i?noms[i]:"Toi"))} à égalité`:"Égalité parfaite":(g?`${noms[g]} gagne`:"Tu gagnes")+(sacre?" le concours":"");
- const ecart=!seul?z[g]?"Le poisson s'échappe.":"Rien n'a mordu.":sacre?"":g?n>2?`Tu es ${r[0]}e, ${fmt(z[g]-z[0])} m plus haut.`:`${fmt(z[1]-z[0])} m de plus que toi.`:reste.length?`${fmt(z[0]-z[second[0]])} m plus bas que ${n>2?liste(second.map(i=>noms[i])):bas1(noms[1])}.`:n>2?"Personne d'autre n'a fini la course.":`${noms[1]} n'a pas fini la course.`;
+ const ecart=!seul?z[g]?"Le poisson s'échappe.":"Rien n'a mordu.":sacre?"":g?n>2?`Tu es ${r[0]}e, ${fmt(z[g]-z[0])} m plus haut.`:`${fmt(z[1]-z[0])} m de plus que toi.`:reste.length?`${fmt(z[0]-z[second[0]])} m plus bas ${lie("que",n>2?liste(second.map(i=>noms[i])):bas1(noms[1]))}.`:n>2?"Personne d'autre n'a fini la course.":`${noms[1]} n'a pas fini la course.`;
  Duo.page({haut:y+78-marge().haut,tete:["À deux","À trois","À quatre"][n-2],titre:esc(titre),dire:esc(`${ecart} ${ouEnEst()}`.trim()),suite:prem,tableau:Duo.tableau(p.prise,Concours.rattache(lot,equipe()),equipe().map((x,i)=>i?x:{id,nom:"Toi"})),noms:ordre.map(i=>noms[i]),courts:brefs(ordre.map(i=>noms[i]),4),j:ordre.map(i=>l[i]),plus:ordre.map(i=>P.prem===i?BONUS/10:0),nu:n<3,encore:m=>veut(m?"meme":"neuf"),sortir:quitte});Mer.salon(y,monNom()||"Toi",true);voeux();
  if(p.dit)return;p.dit=true;if(!p.prise)Son.sourd();else if(sacre)suite=setTimeout(()=>P===p&&etape==="bilan"&&Son.sacre(),1500)}
 function voeux(){const v=$("voeu");if(!v)return;const l=autres(),veulent=w=>l.filter(g=>g.voeu===w).map(surnom),a=veulent("neuf"),b=veulent("meme"),dits=[a.length&&accorde(a,"veut","veulent")+" de nouvelles questions.",b.length&&accorde(b,"veut","veulent")+" rejouer les mêmes questions."].filter(Boolean).join(" ");for(const x of["encore","meme"])$(x).disabled=!l.length;
@@ -1523,14 +1584,16 @@ function voeux(){const v=$("voeu");if(!v)return;const l=autres(),veulent=w=>l.fi
 // --- La croix, le réveil, le lien ---
 function quitte(){coupe();etape="";home()}
 function croix(){if(etape==="code"){etape="choix";return affiche()}if(etape==="pret"){voeu="";force=tient=false;$("ans").blur();envoie();if(P)return bilan();etape=autres().length?"ensemble":"attente";return affiche()}
- if(etape!=="choix"&&(autres().length||occupe()&&P.eux.some(e=>!absent(e)))&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";if(phase==="ask")dit(m,true);else if(etape==="depart")$("sDit").textContent=m;else if(phase==="salon"||phase==="attente")$("sMot").textContent=m;else{$("rival").textContent=m;delete $("rival").dataset.h}return}sur=-9e9;quitte()}
+ if(etape!=="choix"&&(autres().length||occupe()&&P.eux.some(e=>!absent(e)))&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";if(phase==="ask")dit(m,true);else if(etape==="depart")$("sDit").textContent=m;else if(phase==="salon"||phase==="attente"){const vote=!$("vote").hidden&&!$("vChoix").hidden,b=$(vote?"vMot":$("vote").hidden?"sMot":"vMot"),t=b.textContent,n=vote?m+QUITTE:m;b.textContent=n;if(b.id==="vMot")setTimeout(()=>{if(b.textContent===n)b.textContent=t},3500)}else{const R=$("rival");R.textContent=m;R.dataset.dit=1;delete R.dataset.h}return}sur=-9e9;quitte()}
 const relie=()=>!!fil;
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!fil)return;reveil();fil.reveille();envoie();veille()});addEventListener("online",()=>fil?.reveille());
 // Une invitation ouverte depuis un message, ou un salon que le téléphone a fermé pendant qu'on envoyait le code
 function rouvre(){const c=new URLSearchParams(location.search).get("r"),s=load("salon",null);if(c){try{history.replaceState(null,"",location.pathname)}catch{}if(rejoint(c))return true}if(s?.code&&s.hote&&Date.now()-s.quand<6e5){branche(String(s.code),true,String(s.id));return true}return false}
 // Rien n'est en cours dans le salon : on peut recharger la page. Qui tient la partie la retrouve avec le même code, un invité y rentre par le lien
 const perime=()=>decale()&&ecart.moi&&["attente","ensemble"].includes(etape),reviens=()=>{if(!chef())return location.replace(location.pathname+"?r="+code);retiens(true);location.reload()};
-return{BONUS,salon,rejoint,rouvre,perime,reviens,recoit,saute,croix,relie,envoie,place:()=>Mer.ancre(phase==="attente"?milieuFini():eau()),milieu,
+// Qui dira si une réponse inconnue compte
+const jury=()=>{const l=P.eux.filter(e=>!absent(e));return l.length>1?"les autres voteront":l.length?`${bas1(l[0].nom)} décidera`:"le jeu te croira"};
+return{BONUS,jury,salon,rejoint,rouvre,perime,reviens,recoit,saute,croix,relie,envoie,place:()=>phase==="attente"?cadre():Mer.ancre(eau()),milieu,
  lettre(){if(P){P.l++;bientot()}},rate(){if(P){P.x++;bientot()}},
  pret(){$("bDuo").textContent="À plusieurs";$("sOk").onclick=()=>{if(etape==="choix")cree();else if(etape==="attente")invite();else if(etape==="ensemble")veut("libre");else if(etape==="fini"){P.sans=true;maj()}};$("sAlt").onclick=()=>{if(etape==="ensemble")return invite();if(etape!=="choix")return;etape="code";affiche();$("sChamp").focus({preventScroll:true})};$("sSeul").onclick=()=>{etape="";Mer.accueil();Duo.commence()};$("sPars").onclick=()=>{$("ans").focus({preventScroll:true});force=true;envoie();accord();if(etape==="pret")affiche()};
   const va=()=>{if(etape!=="code")return $("sChamp").blur();if(!rejoint($("sChamp").value)){$("sDit").textContent="Un code a quatre lettres, sans voyelle.";Son.non()}};$("sVa").onclick=va;$("sChamp").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();va()}};
@@ -1540,6 +1603,8 @@ return{BONUS,salon,rejoint,rouvre,perime,reviens,recoit,saute,croix,relie,envoie
 <script>
 // Déroulé d'une plongée : question, correction à confirmer, chute de la réponse, résultat, bilan.
 const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g,"\u00a0"),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// « de » ou « que » devant un prénom : d'Alice, de Léa
+const lie=(m,n)=>/^[aeiouàâäéèêëîïôöùûü]/i.test(n)?m.slice(0,-1)+"'"+n:m+" "+n;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("abysse."+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem("abysse."+k,JSON.stringify(v))}catch{}};
 // run : la plongée du jour en cours. vieux : une plongée d'un jour passé, en cours. last : la dernière plongée du jour finie.
 const Moi=Object.assign({plays:0,sum:0,recent:[],son:true,last:null,run:null,vieux:null},load("v2",{})),garde=()=>save("v2",Moi);
@@ -1548,13 +1613,17 @@ const sain=r=>r&&Array.isArray(r.ids)&&r.ids.length===7&&r.ids.every(i=>byId[i])
 const vues=ids=>Moi.recent=[...Moi.recent.filter(i=>!ids.includes(i)),...ids].slice(-210),s1=(n,m)=>`${fmt(n)} ${m}${n>1?"s":""}`;
 const CROIX='<svg viewBox="0 0 11 11"><path d="M1 1h2v1h1v1h1v1h1V3h1V2h1V1h2v2H9v1H8v1H7v1h1v1h1v1h1v2H8V9H7V8H6V7H5v1H4v1H3v1H1V8h1V7h1V6h1V5H3V4H2V3H1z"/></svg>';
 const instant=()=>run?.ligne?Date.now():performance.now();
-let run=null,q=null,phase="home",reste=SEC,avant=0,horloge=0,idee=null,refus="",tic=99,retour=null,tient=false;
+let run=null,q=null,phase="home",reste=SEC,avant=0,horloge=0,idee=null,refus="",reponduA=0,tic=99,retour=null,tient=false;
 // tient : en ligne, le clavier reste ouvert d'une question à l'autre. Le champ reste donc en place, invisible
-function montre(id){const h=$("hud"),ciel=id==="salon"&&phase==="salon";for(const s of["home","ask","res","tour","duel","salon","prise","end","help","carnet"])$(s).hidden=s!==id&&!(tient&&s==="ask");$("ask").classList.toggle("fantome",id!=="ask");$("res").classList.toggle("court",!!run?.ligne);
- h.hidden=!["ask","res","drop","tour","duel","salon"].includes(id);h.classList.toggle("deux",!!run?.duo);h.classList.toggle("ciel",ciel);h.classList.toggle("course",!!run?.ligne&&!ciel);$("rival").hidden=!run?.ligne||ciel}
+function montre(id){const h=$("hud"),ciel=id==="salon"&&phase==="salon";for(const s of["home","ask","res","tour","duel","vote","salon","prise","end","help","carnet"])$(s).hidden=s!==id&&!(tient&&s==="ask");$("ask").classList.toggle("fantome",id!=="ask");$("res").classList.toggle("court",!!run?.ligne);
+ h.hidden=!["ask","res","drop","tour","duel","vote","salon"].includes(id);h.classList.toggle("deux",!!run?.duo);h.classList.toggle("ciel",ciel);h.classList.toggle("course",!!run?.ligne&&!ciel);$("rival").hidden=!run?.ligne||ciel}
 // Rejouer les mêmes questions : ce qui a été donné, et les perles dévoilées au bilan, ne comptent plus
 const BIS="Avec les mêmes questions, les réponses déjà données ne comptent plus, ni les perles.",dejaDonnees=l=>[...new Set([...(l[0].deja||[]),...l.flatMap(r=>r.res.flatMap((x,i)=>x.t<0?[]:[r.ids[i]+"|"+x.name])),...l[0].ids.map(i=>i+"|"+pearl(byId[i]).name)])],pris=e=>!!run.deja?.includes(q.id+"|"+e.name);
-function juge(raw){const r=judge(q,raw);if(!run.deja||r.s==="no")return r;const es=(r.es||[r.e]).filter(e=>!pris(e));return!es.length?{s:"no",dit:"Déjà donnée. Trouve autre chose !"}:r.s==="ok"?r:{...r,es}}
+const DEJA={s:"no",dit:"Déjà donnée. Trouve autre chose !"};
+function juge(raw){const r=judge(q,raw);
+ // Le jeu ne la connaît pas, mais elle a déjà été donnée, ou acceptée un autre jour
+ if(r.s!=="ok"&&(!r.dit||r.doute)){const n=nue(q,raw);if(run.deja?.some(d=>d.startsWith(q.id+"|")&&nue(q,d.slice(q.id.length+1))===n))return DEJA;const e=Appris.connait(q,raw,!jury());if(e)return{s:"ok",e}}
+ if(!run.deja||r.s==="no")return r;const es=(r.es||[r.e]).filter(e=>!pris(e));return!es.length?DEJA:r.s==="ok"?r:{...r,es}}
 const profondeur=z=>$("prof").textContent=(run.duo?Duo.nom(run)+" ":"")+fmt(z)+" m";
 
 // --- Accueil ---
@@ -1571,7 +1640,7 @@ function start(jour,theme){const n=auj();if(jour&&Moi.last?.day===n)return bilan
  plonge(jour?Moi.run?.day===n?Moi.run:{day:n,theme:"",ids:dailyIds(n),res:[]}:{day:0,theme:theme||"",ids:freeIds(theme,Moi.recent,n),res:[]})}
 
 // --- Question ---
-const points=p=>p.ids.map((_,i)=>{const r=p.res[i];return r?`<i ${r.t<0?'class="rate"':`style="background:${TIERS[r.t].c}"`}></i>`:`<i class="${i===p.res.length?"ici":""}"></i>`}).join(""),perles=()=>$("pts").innerHTML=points(run);
+const points=p=>p.ids.map((_,i)=>{const r=p.res[i];return r?`<i ${r.t<0?`class="${r.t===VOTE?"vote":"rate"}"`:`style="background:${TIERS[r.t].c}"`}></i>`:`<i class="${i===p.res.length?"ici":""}"></i>`}).join(""),perles=()=>$("pts").innerHTML=points(run);
 const dit=(t,err)=>{$("msg").textContent=t;$("pied").classList.toggle("err",!!err)};
 let plein=innerHeight;
 // Dans l'appli Claude, la page ne voit pas le clavier s'ouvrir : on lui réserve sa place. Dans l'appli Android, on connaît sa hauteur (appli.js)
@@ -1590,17 +1659,22 @@ setInterval(()=>{const n=instant(),d=Math.max(0,Math.min(run?.ligne?99:.5,(n-hor
  if(avant>0){avant-=d;if(pre)dit(avant>0?`Départ dans ${Math.min(3,Math.ceil(avant))}`:"");return}if(pre)dit("");
  reste=Math.max(0,reste-d);const s=Math.ceil(reste);if(s!==tic){$("sec").textContent=s;jauge();$("ask").classList.toggle("chaud",s<6);Mer.peur(s<6);if(s<6&&s)Son.coeur(s)}tic=s;if(!reste)fini()},50);
 
-const insiste=()=>q.open&&!run.ligne&&!run.duo;
-function envoie(){const raw=$("ans").value.trim();if(phase==="res"&&run?.ligne)return Course.saute();if(phase!=="ask"||!raw)return;avant=0;if(!$("sur").hidden&&idee)return lache(idee,raw);const r=juge(raw);if(r.s==="ok")return lache(r.e,raw);
- // Question ouverte : une réponse inconnue, ou dont on a refusé les propositions, va droit au résultat si on la renvoie. Le joueur peut y dire qu'elle était juste
- const libre=insiste()&&(!r.dit||r.doute);if(libre&&refus===raw)return rien(raw);if(r.s==="ask")return confirme(r.es.slice(0,3),raw);refus=raw;
- Son.non();Mer.rate();if(run.ligne)Course.rate();const c=$("ask");c.classList.remove("non","vient","loin");void c.offsetWidth;c.classList.add("non");dit(r.dit||(libre?"Pas d'écho. Si elle est juste, renvoie-la.":"Pas d'écho. Réessaie !"),true);$("ans").select()}
+// À plusieurs, une réponse que le jeu ne connaît pas attend le vote des autres. jury : qui en décidera, ou rien quand on joue seul
+const jury=()=>run.duo?Duo.jury():run.ligne?Course.jury():"",votable=r=>q.open&&(!r.dit||!!r.doute);
+const auVote=raw=>{const x={name:cap(raw),t:VOTE,p:0,raw};run.duo?Duo.recoit(x):Course.recoit(x,"Au vote",run.res.some(y=>y.t===VOTE)?"":"Verdict à la fin de la course.")};
+// Un doigt impatient touche deux fois : juste après un non ou une proposition, le deuxième appui ne confirme rien
+const troptot=()=>performance.now()-reponduA<350;
+function envoie(){const raw=$("ans").value.trim();if(phase==="res"&&run?.ligne)return Course.saute();if(phase!=="ask"||!raw||troptot())return;avant=0;if(!$("sur").hidden&&idee)return lache(idee,raw);const r=juge(raw);if(r.s==="ok")return lache(r.e,raw);
+ // Question ouverte : une réponse inconnue, ou dont on a refusé les propositions, part si on la renvoie. Seul, on peut ensuite dire qu'elle était juste. À plusieurs, les autres votent
+ const libre=votable(r);if(libre&&refus===raw)return jury()?auVote(raw):rien(raw);reponduA=performance.now();if(r.s==="ask")return confirme(r.es.slice(0,3),raw);refus=raw;
+ Son.non();Mer.rate();if(run.ligne)Course.rate();const c=$("ask");c.classList.remove("non","vient","loin");void c.offsetWidth;c.classList.add("non");dit(r.dit||`Pas d'écho. ${libre?renvoie():"Réessaie !"}`,true);$("ans").select()}
+const renvoie=()=>jury()?`Renvoie-la, ${jury()}.`:"Si elle est juste, renvoie-la.";
 // Une correction ne passe jamais sans un oui, et une seule est proposée à la fois. Un non montre la suivante, trois au plus
 function confirme([e,...autres],raw,encore){const b=$("sur"),p=document.createElement("p"),l=document.createElement("div"),bt=(t,c,f)=>{const x=Object.assign(document.createElement("button"),{type:"button",textContent:t,className:c,onclick:f});l.append(x);return x};
- idee=e;Son.demande();$("pied").hidden=true;b.hidden=false;p.append(encore?"Ou plutôt ":"Tu voulais dire ",Object.assign(document.createElement("b"),{textContent:e.name}),"\u00a0?");l.className="ligne";
- const oui=bt("Oui","go",()=>lache(e,raw));bt("Non","alt",()=>{if(autres.length)return confirme(autres,raw,true);idee=null;b.hidden=true;$("pied").hidden=false;refus=raw;dit(insiste()?"Si elle est juste, renvoie-la.":"À toi de corriger.");$("ans").focus({preventScroll:true});$("ans").select()});b.replaceChildren(p,l);
+ idee=e;reponduA=performance.now();Son.demande();$("pied").hidden=true;b.hidden=false;p.append(encore?"Ou plutôt ":"Tu voulais dire ",Object.assign(document.createElement("b"),{textContent:e.name}),"\u00a0?");l.className="ligne";
+ const oui=bt("Oui","go",()=>lache(e,raw));bt("Non","alt",()=>{if(troptot())return;if(autres.length)return confirme(autres,raw,true);idee=null;b.hidden=true;$("pied").hidden=false;refus=raw;dit(q.open?renvoie():"À toi de corriger.");$("ans").focus({preventScroll:true});$("ans").select()});b.replaceChildren(p,l);
  if(souris)return oui.focus({preventScroll:true});serre();if(bas()>vue()-6)$("ans").blur()}
-function fini(){const raw=$("ans").value.trim();if(idee)return lache(idee,raw);const r=raw?juge(raw):{s:"no"};if(r.s==="ok")return lache(r.e,raw);if(r.s==="ask"&&(r.sur||r.es.length===1))return lache(r.es[0],raw);rien(raw,r.dit)}
+function fini(){const raw=$("ans").value.trim();if(idee)return lache(idee,raw);const r=raw?juge(raw):{s:"no"};if(r.s==="ok")return lache(r.e,raw);if(r.s==="ask"&&(r.sur||r.es.length===1))return lache(r.es[0],raw);raw.length>1&&votable(r)&&jury()?auVote(raw):rien(raw,r.dit)}
 
 // --- Chute et résultat ---
 // La perle trouvée entre dans le carnet ; sinon, on dit combien de réponses étaient plus rares
@@ -1631,27 +1705,30 @@ function bilan(r,vu){run=r;const s=total(r),avantR=load("best",0),compte=!vu&&!r
  ${r.ids.map((id,i)=>{const k=byId[id],x=r.res[i]||{t:-1,p:0},p=pearl(k);return`<details data-i="${i}"><summary><span><small>${esc(k.t)}</small><b>${x.t<0?(x.raw?`${esc(x.raw)}, refusé`:"Pas de réponse"):esc(x.name)}</b></span><span class="p" style="color:${x.t<0?"inherit":TIERS[x.t].c}">${x.p}</span></summary><p class="perle"><b>${x.t===5?"Perle trouvée":"La perle"} : ${esc(p.name)}.</b> ${esc(k.fact)}</p><div class="tout"></div></details>`}).join("")}
  <p id="bas">${Moi.plays} plongée${Moi.plays>1?"s":""}, ${fmt(Moi.plays?Math.round(Moi.sum/Moi.plays)*10:0)} m en moyenne, record ${fmt(load("best",0)*10)} m.<br><span id="quand"></span></p>`;el.scrollTop=0;profil(r);joue(r);
  el.querySelectorAll("details").forEach(d=>d.ontoggle=()=>{const b=d.querySelector(".tout");if(!d.open||b.firstChild)return;const k=byId[r.ids[d.dataset.i]];b.innerHTML=[4,3,2,1,0].map(t=>{const l=k.e.filter(e=>e.t===t).map(e=>e.name).sort(ABC),n=l.length;return n?`<p><b style="color:${TIERS[t].c}">${PTS[t]}</b> ${l.filter((_,i)=>n<=LISTE||Math.floor(i*LISTE/n)>Math.floor((i-1)*LISTE/n)).map(esc).join(", ")}${n>LISTE?` et ${fmt(n-LISTE)} autres`:""}</p>`:""}).join("")});
- $("air").onclick=()=>joue(r);$("ferme").onclick=()=>{airs.forEach(clearTimeout);(retour||home)()};$("encore").onclick=()=>{airs.forEach(clearTimeout);start(false,r.theme)};$("meme").onclick=()=>{airs.forEach(clearTimeout);plonge({day:0,theme:r.theme||"",ids:r.ids,res:[],bis:1,deja:dejaDonnees([r]),avant:s})};$("copie").onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(rayon(r));b.textContent="Copié";Son.corde(3)}catch{const a=Object.assign(document.createElement("textarea"),{value:rayon(r),readOnly:true,rows:3,className:"copie"});$("outils").after(a);a.focus();a.select()}}}
+ $("air").onclick=()=>joue(r);$("ferme").onclick=()=>{airs.forEach(clearTimeout);(retour||home)()};$("encore").onclick=()=>{airs.forEach(clearTimeout);start(false,r.theme)};$("meme").onclick=()=>{airs.forEach(clearTimeout);plonge({day:0,theme:r.theme||"",ids:r.ids,res:[],bis:1,deja:dejaDonnees([r]),avant:s})};$("copie").onclick=e=>copieTexte(e.currentTarget,rayon(r),$("outils"))}
+// Si le presse-papiers est fermé, le texte s'affiche, prêt à être copié à la main
+async function copieTexte(b,t,ou=b){try{await navigator.clipboard.writeText(t);b.textContent="Copié";Son.corde(3)}catch{const a=Object.assign(document.createElement("textarea"),{value:t,readOnly:true,rows:3,className:"copie"});ou.after(a);a.focus();a.select()}}
 $("end").addEventListener("scroll",()=>Mer.defile($("end").scrollTop),{passive:true});
 setInterval(()=>{const u=$("quand");if(!u||$("end").hidden)return;const n=new Date,s=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1e3)),z=v=>String(v).padStart(2,"0");u.textContent=`Prochaine plongée dans ${z(s/3600|0)}:${z((s/60|0)%60)}:${z(s%60)}`},500);
 
 function regles(){phase="help";$("help").innerHTML=`<div class="ligne" style="justify-content:flex-end;margin-right:-12px"><button class="ic" id="ferme2" aria-label="Fermer">${CROIX}</button></div><h2>Règles</h2><p>Sept questions, 25 secondes chacune. Trouve une réponse juste à laquelle peu de gens penseraient, et regarde-la couler. Un point vaut 10 mètres.</p>
  <ol id="echelle">${TIERS.map((t,i)=>`<li><button data-i="${i}" style="color:${t.c}"><span>${t.n}</span><span>${PTS[i]}</span></button></li>`).join("")}</ol>
- <p>Une seule réponse par question vaut 100 points : la perle. Elle est dévoilée à la fin.</p><p>Une faute, un mot oublié ? Le jeu te propose la réponse la plus proche, et tu dis oui ou non. Une réponse inconnue ? Réessaie tant qu'il reste du temps. À zéro, ce que tu as écrit part tout seul.</p><p>Un jour manqué se rattrape dans le carnet. Les perles que tu trouves y restent aussi, et les poissons que tu pêches.</p><p>À plusieurs, le plus profond de chaque course pêche un poisson, une vraie espèce qui vit à cette profondeur. Le premier à trois poissons gagne le concours.</p><p>La rareté est estimée à l'avance, elle ne vient pas de vrais joueurs.</p><p>Les listes de réponses doivent beaucoup à Wikipédia, au Wiktionnaire, à JeuxDeMots, à l'Insee, à GeoNames, à Pantheon, à Google Livres et à Lexique. Les poissons viennent de FishBase.</p>`;montre("help");$("help").scrollTop=0;Mer.regles();$("ferme2").onclick=home;$("echelle").onclick=e=>{const b=e.target.closest("button");if(b)Son.corde(+b.dataset.i,.6)}}
+ <p>Une seule réponse par question vaut 100 points : la perle. Elle est dévoilée à la fin.</p><p>Une faute, un mot oublié ? Le jeu te propose la réponse la plus proche, et tu dis oui ou non. Une réponse inconnue ? Réessaie tant qu'il reste du temps. À zéro, ce que tu as écrit part tout seul.</p><p>Si le jeu ne connaît pas ta réponse et que tu la crois juste, renvoie-la. Seul, elle vaut 30 points sur ta parole. À plusieurs, les autres votent\u00a0: acceptée, elle en vaut 60, et le jeu la retient.</p><p>Un jour manqué se rattrape dans le carnet. Les perles que tu trouves y restent aussi, et les poissons que tu pêches.</p><p>À plusieurs, le plus profond de chaque course pêche un poisson, une vraie espèce qui vit à cette profondeur. Le premier à trois poissons gagne le concours.</p><p>La rareté est estimée à l'avance, elle ne vient pas de vrais joueurs.</p><p>Les listes de réponses doivent beaucoup à Wikipédia, au Wiktionnaire, à JeuxDeMots, à l'Insee, à GeoNames, à Pantheon, à Google Livres et à Lexique. Les poissons viennent de FishBase.</p>`;montre("help");$("help").scrollTop=0;Mer.regles();$("ferme2").onclick=home;$("echelle").onclick=e=>{const b=e.target.closest("button");if(b)Son.corde(+b.dataset.i,.6)}}
 
 // --- Commandes ---
 $("daily").onclick=()=>start(true);$("bFree").onclick=()=>{const o=$("themes").hidden;$("themes").hidden=!o;$("bFree").setAttribute("aria-expanded",o);pose()};$("themes").onclick=e=>{const b=e.target.closest("button");if(b)start(false,b.dataset.t)};$("bHelp").onclick=regles;$("bDuo").onclick=()=>typeof Course==="undefined"?Duo.commence():Course.salon();$("bCarnet").onclick=()=>carnet();$("tourOk").onclick=()=>Duo.pret();$("duelOk").onclick=()=>Duo.suivant();
 // Le clavier est lu directement : un cadre isolé peut bloquer l'envoi du formulaire
-$("form").onsubmit=e=>e.preventDefault();$("send").onclick=envoie;$("ans").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();envoie()}};$("skip").onclick=()=>{if(phase==="ask"){idee=null;rien("","",true)}};$("next").onclick=suite;$("claim").onclick=()=>{const x=run.res.at(-1);if(phase!=="res"||x.t>=0)return;run.res.pop();phase="ask";lache({name:cap(x.raw),t:2},x.raw)};
+$("form").onsubmit=e=>e.preventDefault();$("send").onclick=envoie;$("ans").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();envoie()}};$("skip").onclick=()=>{if(phase==="ask"){idee=null;rien("","",true)}};$("next").onclick=suite;$("claim").onclick=()=>{const x=run.res.at(-1);if(phase!=="res"||x.t>=0)return;run.res.pop();phase="ask";Appris.ajoute(q.id,cap(x.raw),2);lache({name:cap(x.raw),t:2},x.raw)};
 $("ans").addEventListener("input",()=>{if(phase!=="ask")return;if($("ans").value){avant=0;dit("")}if(run.ligne)Course.lettre();Mer.lettre();Son.touche();if(!$("sur").hidden){$("sur").hidden=true;$("pied").hidden=false;idee=null}});
-let sur=-9e9;$("quit").onclick=()=>{if(run?.ligne||phase==="salon")return Course.croix();if(!["ask","res","tour","duel"].includes(phase))return;if((phase==="ask"||run.duo)&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";return phase==="ask"?dit(m,true):phase==="tour"?$("tourMot").textContent=m:$("duelMot").textContent=m}sur=-9e9;garde();(retour||home)()};
+// Sur la carte du vote, Oui et Non répondent à la question, pas à la croix : on la répète
+const QUITTE=" Sinon, elle compte\u00a0?";let sur=-9e9;$("quit").onclick=()=>{if(run?.ligne||phase==="salon")return Course.croix();if(!["ask","res","tour","duel","vote"].includes(phase))return;if((phase==="ask"||run.duo)&&performance.now()-sur>3500){sur=performance.now();const m="Encore la croix pour quitter.";return phase==="ask"?dit(m,true):$({tour:"tourMot",vote:"vMot"}[phase]||"duelMot").textContent=phase==="vote"?m+QUITTE:m}sur=-9e9;garde();(retour||home)()};
 const bruit=()=>document.querySelectorAll(".son").forEach(b=>{b.setAttribute("aria-label",Moi.son?"Couper le son":"Remettre le son");b.innerHTML=`<svg viewBox="0 0 11 11"><path d="M0 4h2V3h1V2h1V1h1v9H4V9H3V8H2V7H0z"/><path d="${Moi.son?"M7 4h1v3H7zM9 2h1v7H9z":"M7 4h1v1h1v1H8v1H7V6h1V5H7zM10 4h1v1h-1v1h1v1h-1V6H9V5h1z"}"/></svg>`});
 document.querySelectorAll(".son").forEach(b=>b.onclick=()=>{Moi.son=!Moi.son;garde();Son.set(Moi.son);bruit();if(Moi.son)Son.corde(2)});Son.set(Moi.son);bruit();
 // Sur iPhone, seul un doigt qui se relève a le droit de lancer le son
 for(const n of["pointerdown","pointerup","touchend","click","keydown"])addEventListener(n,()=>Son.start(),true);
 Mer.on({metres(m){if(phase!=="drop")return;const b=total(run)*10,a=b-run.res.at(-1).p*10;profondeur(Math.max(a,Math.min(m,b)))},passe:i=>Son.corde(i,.6),corde:(i,v)=>Son.corde(i,v),eau:k=>Son.eau(k),lampe:()=>Son.lampe(),baleine:()=>Son.baleine(),autre:t=>Son.corde(t,.2),plouf:i=>Son.plouf(i),tire:i=>Son.tire(i),charge:i=>Son.charge(i),touche:m=>Son.poisson(m),bois:()=>Son.bois(),lampion(k){Son.eau(k);Duo.touche()}});
-const cale=()=>{Mer.bord(marge().haut);if(phase==="home")pose();if(phase==="ask")Mer.ancre(place(),bas());if(phase==="res")Mer.ancre(run.ligne?Course.milieu():hauteur());if(phase==="salon"||phase==="attente")Course.place();if(phase==="tour"||phase==="duel")Mer.ancre(hauteur(phase));if(phase==="end"&&run&&!run.duo)profil(run),document.querySelectorAll("#profil g").forEach(g=>g.classList.remove("non"))};let large=innerWidth;
-addEventListener("resize",()=>{plein=innerWidth===large?Math.max(plein,innerHeight):innerHeight;if(phase!=="end"||innerWidth!==large)cale();large=innerWidth});visualViewport?.addEventListener("resize",()=>(phase==="ask"||run?.ligne)&&cale());for(const s of["ask","res","tour","duel"])new ResizeObserver(()=>phase===s&&cale()).observe($(s));
+const cale=()=>{Mer.bord(marge().haut);if(phase==="home")pose();if(phase==="ask")Mer.ancre(place(),bas());if(phase==="res")Mer.ancre(run.ligne?Course.milieu():hauteur());if(phase==="salon"||phase==="attente")Course.place();if(["tour","duel","vote"].includes(phase))Mer.ancre(hauteur(phase));if(phase==="end"&&run&&!run.duo)profil(run),document.querySelectorAll("#profil g").forEach(g=>g.classList.remove("non"))};let large=innerWidth;
+addEventListener("resize",()=>{plein=innerWidth===large?Math.max(plein,innerHeight):innerHeight;if(phase!=="end"||innerWidth!==large)cale();large=innerWidth});visualViewport?.addEventListener("resize",()=>(phase==="ask"||run?.ligne)&&cale());for(const s of["ask","res","tour","duel","vote"])new ResizeObserver(()=>phase===s&&cale()).observe($(s));
 home();Mer.bord(marge().haut);Mer.poser(quai());(document.fonts?.load('22px "Departure Mono"')||Promise.resolve()).then(()=>{Eau.oublie();if(phase==="home"){Eau.ecrire("ABYSSE");pose()}}).catch(()=>{});
 </script>
 <script>
@@ -1659,7 +1736,7 @@ home();Mer.bord(marge().haut);Mer.poser(quai());(document.fonts?.load('22px "Dep
 // Android appelle bords() quand l'écran ou le clavier change. Entre deux questions, on garde la dernière hauteur du clavier : il va revenir.
 function bords(haut,bas,k){const s=document.documentElement.style;s.setProperty("--haut",haut+"px");s.setProperty("--bas",bas+"px");if(k>0||phase==="ask")window.clavier=k;cale()}
 // Le bouton retour fait comme la croix. À l'accueil, il n'y a plus rien à fermer : on répond false et Android range l'appli.
-function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",prise:"pOk",salon:"quit",attente:"quit",drop:run?.ligne?"quit":"",help:"ferme2",carnet:"ferme3",end:"ferme"}[phase]||(phase==="home"&&!$("themes").hidden?"bFree":"");if(b)$(b).click();return!!b||phase!=="home"}
+function recule(){const b={ask:"quit",res:"quit",tour:"quit",duel:"quit",vote:"quit",prise:"pOk",salon:"quit",attente:"quit",drop:run?.ligne?"quit":"",help:"ferme2",carnet:"ferme3",end:"ferme"}[phase]||(phase==="home"&&!$("themes").hidden?"bFree":"");if(b)$(b).click();return!!b||phase!=="home"}
 // L'appli reste en mémoire : au réveil, un nouveau jour ou un nouveau ciel demande de repartir de l'accueil
 const jourOuvert=auj();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!Course.relie()&&(["home","help","carnet","end"].includes(phase)&&auj()!==jourOuvert||phase==="home"&&Eau.heure()!==Eau.HEURE))location.reload()});
 if(window.Android){Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>Android.copie(t)},configurable:true});bords(...Android.bords().split(",").map(Number))}
